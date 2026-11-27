@@ -244,6 +244,9 @@
 
                 // Юридическая информация и конфиденциальность (152-ФЗ / GDPR)
                 footerPrivacyLink: '🔒 Политика конфиденциальности и 152-ФЗ',
+                footerSurveyTitle: 'Помогите сделать сайт лучше',
+                footerSurveyText: 'Пройдите небольшую анкету и расскажите, что вам понравилось и что стоит улучшить. Опрос добровольный.',
+                footerSurveyLink: 'Пройти анкету',
                 footerSourcesLink: '📚 Источники',
                 sourcesModalTitle: 'Источники',
                 sourcesModalSub: 'Красноуфимск: Сквозь эпохи • 2026',
@@ -496,6 +499,9 @@
 
                 // Legal & Privacy Compliance (152-FZ / GDPR)
                 footerPrivacyLink: '🔒 Privacy Policy & 152-FZ',
+                footerSurveyTitle: 'Help us improve the website',
+                footerSurveyText: 'Share what you liked and what could be improved. Participation is voluntary.',
+                footerSurveyLink: 'Take the survey',
                 footerSourcesLink: '📚 Sources',
                 sourcesModalTitle: 'Sources',
                 sourcesModalSub: 'Krasnoufimsk: Through the Ages • 2026',
@@ -1486,6 +1492,12 @@
         function setLanguage(lang, options = {}) {
             const prevScrollY = window.scrollY;
             currentLang = lang;
+            const surveyLink = document.querySelector('.footer-survey-link');
+            if (surveyLink) {
+                surveyLink.href = lang === 'en'
+                    ? 'https://docs.google.com/forms/d/e/1FAIpQLSf1843ZTvrz4JAWXa1UXNcl8RrQkDKUccxzthWJEzn9t7OySA/viewform'
+                    : 'https://docs.google.com/forms/d/e/1FAIpQLSfaRgweg7RePqVn1mUBe4G3vXqyi11Z3IK7AicK20P-5yYHxw/viewform';
+            }
             document.documentElement.lang = lang;
             document.title = (lang === 'en')
                 ? 'Krasnoufimsk: Through the Ages — Interactive Guide'

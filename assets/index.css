@@ -7797,3 +7797,12 @@ body.dark-theme .ambient-glow-orb.orb-bot { --ambient-mask:url(data:image/png;ba
     .pwa-install-section { display: none !important; }
 }
 html.pwa-standalone .pwa-install-section { display: none !important; }
+
+/* Добровольная анкета в подвале. */
+.footer-survey { width: min(100%, 520px); box-sizing: border-box; margin: 3px auto 0; padding: 15px 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.04); color: #e2e8f0; }
+.footer-survey strong { display: block; color: #fff; font-size: 14px; }
+.footer-survey p { margin: 7px 0 9px; font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+.footer-survey-link { display: inline-block; color: #fff; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.footer-survey-link:hover { color: #fbbf24; }
+.footer-survey-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+@media print { .footer-survey { display: none; } }
