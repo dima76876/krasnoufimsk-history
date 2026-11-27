@@ -7791,3 +7791,9 @@ body.dark-theme .ambient-glow-orb.orb-bot { --ambient-mask:url(data:image/png;ba
 .nav-more-menu a { display:flex; align-items:center; gap:10px; padding:8px 10px; transition:background-color .18s ease,color .18s ease; }
 .nav-more-icon { display:inline-flex; align-items:center; justify-content:center; flex:0 0 30px; width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.07); font-size:15px; }
 @media (prefers-reduced-motion:reduce) { .nav-more-button > span[aria-hidden], .nav-more-menu a { transition:none; } }
+
+/* В установленном приложении не предлагаем установить его повторно. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay) {
+    .pwa-install-section { display: none !important; }
+}
+html.pwa-standalone .pwa-install-section { display: none !important; }
