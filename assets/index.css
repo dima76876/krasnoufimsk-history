@@ -7806,3 +7806,8 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
 .footer-survey-link:hover { color: #fbbf24; }
 .footer-survey-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
 @media print { .footer-survey { display: none; } }
+
+/* На телефоне весенний фон смещён к собору. */
+@media (max-width: 600px) {
+    body.season-spring .hero::before { background-position: center, 18% center; }
+}
