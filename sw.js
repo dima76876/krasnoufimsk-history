@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (полный офлайн-пакет, 2026-10-19) */
-const CACHE = 'kuf-history-v131-offline-20261018';
+const CACHE = 'kuf-history-v132-offline-20261018';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const FONT_FILES = [
   'inter-cyrillic-ext-wght-normal.woff2',
@@ -31,7 +31,9 @@ const CORE = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.allSettled(CORE.map(url => cache.add(url)));
+    // Перезагружаем обновлённые изображения с теми же именами, минуя старый HTTP-кэш.
+    const refreshedHeroImages = new Set(['/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp']);
+    await Promise.allSettled(CORE.map(url => cache.add(refreshedHeroImages.has(url) ? new Request(url, { cache: 'reload' }) : url)));
     await self.skipWaiting();
   })());
 });
@@ -40,7 +42,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     // Сохраняем прежнюю офлайн-карту при обновлении с v121, v120, v119, v118, v117, v116, v115, v114, v113, v112, v111, v110, v109, v108, v107, v106, v105, v104 или v103.
-    for (const oldCacheName of ['kuf-history-v130-offline-20261018', 'kuf-history-v129-offline-20261018', 'kuf-history-v128-offline-20261018', 'kuf-history-v127-offline-20261018', 'kuf-history-v126-offline-20261018', 'kuf-history-v125-offline-20261018', 'kuf-history-v124-offline-20261018', 'kuf-history-v123-offline-20261018', 'kuf-history-v122-offline-20261018', 'kuf-history-v121-offline-20261018', 'kuf-history-v120-offline-20261018', 'kuf-history-v119-offline-20261018', 'kuf-history-v118-offline-20261018', 'kuf-history-v117-offline-20261018', 'kuf-history-v116-offline-20261018', 'kuf-history-v115-offline-20261018', 'kuf-history-v114-offline-20261018', 'kuf-history-v113-offline-20261018', 'kuf-history-v112-offline-20261018', 'kuf-history-v111-offline-20261018', 'kuf-history-v110-offline-20261018', 'kuf-history-v109-offline-20261018', 'kuf-history-v108-offline-20261018', 'kuf-history-v107-offline-20261018', 'kuf-history-v106-offline-20261018', 'kuf-history-v105-offline-20261018', 'kuf-history-v104-offline-20261018', 'kuf-history-v103-offline-20261018']) {
+    for (const oldCacheName of ['kuf-history-v131-offline-20261018', 'kuf-history-v130-offline-20261018', 'kuf-history-v129-offline-20261018', 'kuf-history-v128-offline-20261018', 'kuf-history-v127-offline-20261018', 'kuf-history-v126-offline-20261018', 'kuf-history-v125-offline-20261018', 'kuf-history-v124-offline-20261018', 'kuf-history-v123-offline-20261018', 'kuf-history-v122-offline-20261018', 'kuf-history-v121-offline-20261018', 'kuf-history-v120-offline-20261018', 'kuf-history-v119-offline-20261018', 'kuf-history-v118-offline-20261018', 'kuf-history-v117-offline-20261018', 'kuf-history-v116-offline-20261018', 'kuf-history-v115-offline-20261018', 'kuf-history-v114-offline-20261018', 'kuf-history-v113-offline-20261018', 'kuf-history-v112-offline-20261018', 'kuf-history-v111-offline-20261018', 'kuf-history-v110-offline-20261018', 'kuf-history-v109-offline-20261018', 'kuf-history-v108-offline-20261018', 'kuf-history-v107-offline-20261018', 'kuf-history-v106-offline-20261018', 'kuf-history-v105-offline-20261018', 'kuf-history-v104-offline-20261018', 'kuf-history-v103-offline-20261018']) {
       if (!keys.includes(oldCacheName)) continue;
       const oldCache = await caches.open(oldCacheName);
       const previousMap = await oldCache.match(PMTILES_PATH, { ignoreSearch: true });
