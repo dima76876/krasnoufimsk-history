@@ -7811,3 +7811,13 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
 @media (max-width: 600px) {
     body.season-spring .hero::before { background-position: center, 18% center; }
 }
+
+/* На телефоне зимняя иллюстрация видна целиком по ширине. */
+@media (max-width: 600px) {
+    body.season-winter .hero::before {
+        background-image: var(--gradient-hero), var(--bg-image-hero), linear-gradient(rgba(5, 15, 28, .68), rgba(5, 15, 28, .68)), var(--bg-image-hero);
+        background-size: 100% 100%, 100% auto, 100% 100%, cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+}
