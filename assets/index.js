@@ -154,15 +154,12 @@
                 g4Desc: 'Красноуфимск расположен на живописных холмах — выбирайте удобную обувь для прогулок. Исторический центр города компактен: ключевые особняки легко обойти пешком за 1,5–2 часа.',
                 g4Btn: '🚶 Выбрать пеший маршрут →',
                 g5Title: 'Лучшие фотолокации',
-                g5Desc: '1) Панорама с Дивьей горы на излучину реки Уфы; 2) Белоснежный амфитеатр набережной; 3) Арочный Рябиновский виадук; 4) Резные карнизы купеческих кирпичных особняков XIX века.',
+                g5Desc: '1) Панорама с Дивьей горы на излучину реки Уфы; 2) Видовой амфитеатр набережной; 3) Арочный Рябиновский виадук; 4) Фигурная кирпичная кладка купеческих особняков XIX века.',
                 g5Btn: '📷 Открыть Дивью гору на карте →',
                 g6Title: 'Сувениры и гостинцы',
                 g6Desc: 'Сувениры с серебряным соколом и древней спиралью геликоприона в краеведческом музее, знаменитая свежая красноуфимская выпечка, таёжный мёд и ферментированный иван-чай.',
                 g6Btn: '🏛️ Сувенирная лавка в музее →',
                 btnPrint: 'Сохранить памятку в PDF',
-                g2TitlePrint: 'История в датах',
-                g3TitlePrint: 'Топ-5 достопримечательностей',
-                g5TitlePrint: 'Практическая информация',
                 quizBadge: '💡 Проверь свои знания',
                 quizHeading: 'Викторина: «Знаток Красноуфимска»',
                 quizSub: 'Ответьте на вопросы 3 уровней сложности по истории города и получите именной диплом!',
@@ -278,10 +275,25 @@
                 sourceParkHistory: 'Государственный архив: парк «Целитель»',
                 sourceHospitalMuseum: 'Наш Урал: музей земской больницы',
                 sourceSharkTrial: 'КСК66: пробная установка скульптуры в 2019 году',
+                sourceCossackHut: 'Первая казачья изба',
+                sourceAzinHQ: 'штаб 28-й дивизии В. М. Азина',
+                sourceDistrictHeraldry: 'Геральдика.ру: герб Красноуфимского района (№ 1029)',
+                sourceCityHeraldry: 'Heraldicum: герб города Красноуфимска (№ 1027)',
+                sourceZemstvoMuseum: 'здание земской больницы М. И. Мизерова',
+                sourceMuseumMore: 'Краеведческий музей (объекты и история):',
+                sourceRedChurch: 'Александро-Невская (Красная) церковь',
+                sourceShevelin: 'доходный дом К. А. Шевелина',
+                sourceZemstvoBoard: 'здание бывшей земской управы',
+                sourceStasova: 'дом Е. Д. Стасовой',
+                sourceMuseumHistory: 'история музея',
+                sourceLocomotive30: 'КСК66: 30 лет памятнику паровозу Л-1699',
+                sourceWikiCity: 'Википедия: Красноуфимск',
+                sourceWikiRock: 'Соколовский (Соколиный) камень',
+                sourceWikiM12: 'автодорога М-12',
+                sourceRosaviatsiya: 'Росавиация (ФАВТ)',
                 sourceTech: 'Библиотеки карты и PDF, шрифты и погодные сервисы:',
                 sourceAi: 'Фотографические изображения, используемые в оформлении, сгенерированы с помощью ИИ и не являются документальными фотографиями.',
                 sourcesDoneBtn: 'Понятно',
-                footerTerms: 'Школьный образовательный краеведческий проект',
                 printHist1: '<strong>1736</strong> — Основание крепости Красный Яр полковником А. И. Тевкелевым',
                 printHist2: '<strong>1781 / 1783</strong> — Статус уездного города (1781 г.), высочайшее утверждение герба с соколом (1783 г.)',
                 printHist3: '<strong>1875</strong> — Реальное училище в Красноуфимске',
@@ -289,25 +301,14 @@
                 printHist5: '<strong>1915–1920</strong> — Здание вокзала (1915), первый паровоз (1916), открытие станции для движения (1919), сквозное движение (1920)',
                 printHist6: '<strong>1941–1945</strong> — Красноуфимцы на фронте и в тылу',
                 printHist7: '<strong>2026</strong> — 290-летие города',
-                printTop1: '🏛️ <strong>Краеведческий музей</strong> — ул. Советская, 42',
-                printTop2: '⛪ <strong>Свято-Троицкий собор</strong> — ул. Куйбышева, 5',
-                printTop3: '🚂 <strong>Вокзал (мастерская А. В. Щусева)</strong> — ул. Станционная, 11',
-                printTop4: '🌊 <strong>Набережная Красный Яр</strong>',
-                printTop5: '🌉 <strong>Рябиновский виадук</strong>',
-                printPrac1: '📍 <strong>Центр:</strong> пл. Ленина / ул. Советская',
-                printPrac2: '🏥 <strong>Красноуфимская ЦРБ:</strong> ул. Транспортная, 12',
-                printPrac3: '🏥 <strong>Музей земской больницы Мизерова:</strong> ул. Свободы, 16',
-                printPrac4: '🏨 <strong>Гостиницы:</strong> есть в центре города',
-                printPrac5: '🎁 <strong>Сувениры:</strong> Краеведческий музей (ул. Советская, 42)',
-                printPrac6: '🚕 <strong>Транспорт:</strong> Местные службы такси и автобусы',
                 skipLink: 'Перейти к основному содержанию',
                 mapAltText: 'Текстовая альтернатива карте: тот же каталог из 27 объектов находится выше — выбирайте объект кнопками, поиском или списком. Маркеры карты доступны с клавиатуры клавишей Tab.',
                 privacyModalTitle: "Политика конфиденциальности",
                 privacyModalSub: "Красноуфимск: Сквозь эпохи • 2026",
-                privacyP1: "<strong>1. О проекте.</strong> «Красноуфимск: Сквозь эпохи» — некоммерческий образовательный сайт, созданный в ходе индивидуального проекта. По вопросам работы сайта и обработки данных: <a href=\"mailto:krasnoufimsk.history.contact@mail.ru\">krasnoufimsk.history.contact@mail.ru</a>.",
-                privacyP2: "<strong>2. Данные в браузере.</strong> Локальное хранилище сохраняет настройки языка, темы и сезона, данные паспорта исследователя и достижения, отметки чек-листа, выбор о закрытии уведомления и некоторые временные данные, например погоду и результаты поиска. Для офлайн-доступа браузер может сохранять файлы сайта и карты. Удалить данные можно в настройках браузера, очистив данные сайта; настройки и достижения при этом могут быть потеряны. Срок хранения временных данных зависит от функции и настроек браузера.",
-                privacyP3: "<strong>3. Имя для диплома.</strong> Имя обрабатывается в браузере для отображения и создания диплома. Имя в паспорте исследователя может сохраняться в локальном хранилище на устройстве. На общем устройстве не вводите сведения, которые не хотите оставлять другим пользователям.",
-                privacyP4: "<strong>4. Внешние сервисы.</strong> Сайт размещён на GitHub Pages; GitHub сообщает, что записывает IP-адреса посетителей в целях безопасности. Для погоды используются Open-Meteo или Met.no с координатами Красноуфимска. При поиске населённого пункта введённый запрос отправляется в Open-Meteo; не вводите туда конфиденциальные сведения. Если локальная библиотека PDF недоступна, она может загружаться через Cloudflare CDN. Сторонние сервисы могут получать IP-адрес и другие технические сведения; сроки хранения и условия определяются соответствующими сервисами. При переходе на внешние сайты, в том числе Яндекс Карты и Яндекс Расписания, действуют их правила.",
+                privacyP1: "<strong>1. О проекте.</strong> «Красноуфимск: Сквозь эпохи» — некоммерческий образовательный сайт, созданный в ходе индивидуального проекта. По вопросам работы сайта и обработки данных: <span class=\"js-contact-email\"></span>.",
+                privacyP2: "<strong>2. Данные в браузере.</strong> Сайт не устанавливает собственные файлы cookie для отслеживания, не использует счётчики веб-аналитики и рекламные трекеры. Локальное хранилище (localStorage) сохраняет настройки языка, темы и сезона, данные паспорта исследователя и достижения, отметки чек-листа, выбор о закрытии уведомления и некоторые временные данные, например погоду и результаты поиска. Для офлайн-доступа браузер может сохранять файлы сайта и карты. Удалить данные можно в настройках браузера, очистив данные сайта; настройки и достижения при этом могут быть потеряны. Срок хранения временных данных зависит от функции и настроек браузера.",
+                privacyP3: "<strong>3. Имя для диплома и локальные инструменты.</strong> Имя обрабатывается в браузере для отображения и создания диплома; формирование одностраничной памятки (для печати и PDF) и расчёты планировщика поездки (кроме поиска города) также выполняются локально на устройстве без отправки на сервер сайта. Имя в паспорте исследователя может сохраняться в локальном хранилище на устройстве. На общем устройстве не вводите сведения, которые не хотите оставлять другим пользователям.",
+                privacyP4: "<strong>4. Внешние сервисы.</strong> Сайт размещён на GitHub Pages; GitHub сообщает, что записывает IP-адреса посетителей в целях безопасности. Встроенная карта работает по локальному файлу без запросов к внешним серверам при просмотре на сайте. Для погоды используются Open-Meteo или Met.no с координатами Красноуфимска. При поиске населённого пункта введённый запрос отправляется в Open-Meteo; не вводите туда конфиденциальные сведения. Если локальная библиотека PDF недоступна, она может загружаться через Cloudflare CDN. Сторонние сервисы могут получать IP-адрес и другие технические сведения по своим правилам. При переходе на внешние сайты — включая добровольную анкету обратной связи в Google Формах (указывать имя не требуется), Яндекс Карты, Яндекс Расписания, 2ГИС и ссылки из раздела «Источники» — действуют правила соответствующих сервисов.",
                 privacyP5: "<strong>5. Уведомление.</strong> Кнопка «Понятно» только закрывает уведомление и сохраняет этот выбор в браузере. Она не отключает обращения к внешним сервисам.",
                 privacyP6: "<strong>6. Обращения.</strong> Если вы напишете на указанную почту, адрес и содержание письма будут использованы для рассмотрения обращения и ответа. Данные также обрабатываются почтовым сервисом по его правилам. Пожалуйста, не присылайте паспортные данные, платёжные реквизиты и другие сведения, не необходимые для ответа.",
                 privacyP7: "<strong>7. Изменения.</strong> Политика может обновляться при изменении функций или сервисов. Актуальная версия доступна на сайте.",
@@ -361,7 +362,7 @@
                 heroBadge: '🏛️ Individual Web Project • 2026',
                 heroMain: 'KRASNOUFIMSK',
                 heroSeason: 'THROUGH THE AGES',
-                heroDesc: 'An interactive journey through centuries: from a frontier wooden fortress on the banks of the Ufa River to a charming modern city with rich cultural and natural heritage.',
+                heroDesc: 'An interactive journey through the centuries: from a frontier wooden fortress on the banks of the Ufa River to a modern Ural town with rich cultural and natural heritage.',
                 statFounded: 'Year founded',
                 statEpochs: 'Key epochs',
                 statYears: 'Years of history',
@@ -378,11 +379,11 @@
                 routesBadge: 'Routes for independent trips and walks',
                 routesHeading: 'Tourist Routes in Krasnoufimsk',
                 routesSub: 'Ready-made itineraries for exploring the city’s rich historical landmarks',
-                r1Title: '«Historic Core»',
+                r1Title: '“Historic Core”',
                 r1Desc: 'Explore historic stone merchant mansions and spiritual centres of the town.',
-                r2Title: '«Ufa River Panorama»',
+                r2Title: '“Ufa River Panorama”',
                 r2Desc: 'Scenic walk along the fortress hills to the Ufa River embankment and Krasny Yar area; check access to the lower level before your walk.',
-                r3Title: '«Early 20th-Century Viaducts»',
+                r3Title: '“Early 20th-Century Viaducts”',
                 r3Desc: 'A trip to early 20th-century arched concrete viaducts. Time and distance are approximate for driving between points, excluding visits. Check access roads and keep off railway tracks.',
                 rTime: 'Time:',
                 rDist: 'Distance:',
@@ -413,17 +414,14 @@
                 g4Desc: 'Krasnoufimsk is situated on scenic hills — wear comfortable walking shoes. The historic downtown is compact: all key merchant mansions can be easily explored on foot in 1.5–2 hours.',
                 g4Btn: '🚶 Choose walking route →',
                 g5Title: 'Top photo spots',
-                g5Desc: '1) Panorama from Divya Mountain over the Ufa River bend; 2) Embankment amphitheater; 3) Arched Ryabinovsky viaduct; 4) Elaborate brick masonry of 19th-century merchant mansions.',
+                g5Desc: '1) Panorama from Divya Mountain over the Ufa River bend; 2) Scenic embankment amphitheater; 3) Arched Ryabinovsky Viaduct; 4) Decorative brick masonry of 19th-century merchant mansions.',
                 g5Btn: '📷 Open Divya Mountain on map →',
                 g6Title: 'Souvenirs & Delicacies',
-                g6Desc: 'Silver falcon & helicoprion spiral souvenirs at the museum, famous local fresh bakery, natural Bashkir-Ural honey, and authentic fermented Ivan-tea.',
+                g6Desc: 'Silver falcon & Helicoprion spiral souvenirs at the museum, fresh Krasnoufimsk bakery goods, natural Ural-Bashkir honey, and fermented fireweed tea (Ivan-chai).',
                 g6Btn: '🏛️ Museum souvenir shop →',
                 btnPrint: 'Save guide as PDF',
-                g2TitlePrint: 'History in Dates',
-                g3TitlePrint: 'Top-5 Sights',
-                g5TitlePrint: 'Practical Information',
                 quizBadge: '💡 Test your knowledge',
-                quizHeading: 'Quiz: «Krasnoufimsk Expert»',
+                quizHeading: 'Quiz: “Krasnoufimsk Expert”',
                 quizSub: 'Answer questions across 3 difficulty levels on city history and claim your personalized diploma!',
                 btnStartQuiz: 'Start Quiz',
                 btnCollapseQuiz: 'Collapse Quiz',
@@ -451,7 +449,7 @@
                 navSightsDropdownHeader: 'Heritage Objects:',
 
                 // Sights & Heritage
-                sightsBadge: '🏛️ Cultural Heritage • Heritage Objects',
+                sightsBadge: '🏛️ Cultural Heritage • Historical, Architectural & Natural Sites',
                 sightsHeading: 'Krasnoufimsk Landmarks & Monuments',
                 sightsSub: 'Interactive catalogue of key historical, architectural and natural monuments. Choose an object to read its description, historical fact and address, and locate it on the map.',
                 sightsMapBadge: '📍 Interactive Map',
@@ -470,8 +468,8 @@
 
                 // Quiz
                 quizExplainerTitle: '💡 Historical Educational Fact:',
-                quizCounterLabel: 'QUESTION',
-                quizCounterOf: 'OF',
+                quizCounterLabel: 'Question',
+                quizCounterOf: 'of',
                 quizPrev: '← Back',
                 quizNext: 'Next →',
                 quizFinish: '🏆 Show Result',
@@ -480,9 +478,9 @@
                 quizCorrect: '✅ Correct!',
                 quizWrong: '❌ Incorrect!',
                 quizResult5: '🏆 Excellent! You are a true expert!',
-                quizResult4: '👍 Good! You know the city well.',
+                quizResult4: '👍 Good! You know the town’s history well.',
                 quizResult3: '📖 Not bad! Read more about the sights.',
-                quizResult2: '🔍 Worth studying! Check out the timeline.',
+                quizResult2: '🔍 Worth exploring! Check out the timeline.',
 
                 // Explorer Passport and Achievements
                 passportNav: 'Explorer Passport',
@@ -533,10 +531,25 @@
                 sourceParkHistory: 'State Archive: Tselitel Park',
                 sourceHospitalMuseum: 'Nash Ural: Zemstvo Hospital Museum',
                 sourceSharkTrial: 'KSK66: trial installation in 2019',
+                sourceCossackHut: 'First Cossack Hut',
+                sourceAzinHQ: "Azin’s 28th Division Headquarters",
+                sourceDistrictHeraldry: 'Geraldika.ru: Krasnoufimsk District Coat of Arms (No. 1029)',
+                sourceCityHeraldry: 'Heraldicum: Krasnoufimsk City Coat of Arms (No. 1027)',
+                sourceZemstvoMuseum: 'M. I. Mizerov Zemstvo Hospital Building',
+                sourceMuseumMore: 'Local History Museum (landmarks and history):',
+                sourceRedChurch: 'Alexander Nevsky (Red) Church',
+                sourceShevelin: 'K. A. Shevelin Revenue House',
+                sourceZemstvoBoard: 'Former Zemstvo Board Building',
+                sourceStasova: 'E. D. Stasova House',
+                sourceMuseumHistory: 'museum history',
+                sourceLocomotive30: 'KSK66: 30th anniversary of the L-1699 steam locomotive monument',
+                sourceWikiCity: 'Wikipedia: Krasnoufimsk',
+                sourceWikiRock: 'Sokolovsky Rock',
+                sourceWikiM12: 'M-12 highway',
+                sourceRosaviatsiya: 'Rosaviatsiya (Federal Air Transport Agency)',
                 sourceTech: 'Map and PDF libraries, fonts and weather services:',
                 sourceAi: 'The photo-style images used in the design were generated with AI and are not documentary photographs.',
                 sourcesDoneBtn: 'Got it',
-                footerTerms: 'School educational local history project',
                 printHist1: '<strong>1736</strong> — Krasny Yar fortress founded by Colonel A. I. Tevkelev',
                 printHist2: '<strong>1781 / 1783</strong> — District-town status (1781) and imperial approval of the falcon coat of arms (1783)',
                 printHist3: '<strong>1875</strong> — Real School in Krasnoufimsk',
@@ -544,25 +557,14 @@
                 printHist5: '<strong>1915–1920</strong> — Station building (1915), first locomotive (1916), station opened to traffic (1919), through traffic (1920)',
                 printHist6: '<strong>1941–1945</strong> — Krasnoufimsk at the front and on the home front',
                 printHist7: '<strong>2026</strong> — 290th anniversary of the town',
-                printTop1: '🏛️ <strong>Local History Museum</strong> — 42 Sovetskaya St.',
-                printTop2: '⛪ <strong>Holy Trinity Cathedral</strong> — 5 Kuybysheva St.',
-                printTop3: '🚂 <strong>Railway station (Shchusev workshop)</strong> — 11 Stantsionnaya St.',
-                printTop4: '🌊 <strong>Krasny Yar Embankment</strong>',
-                printTop5: '🌉 <strong>Ryabinovsky Viaduct</strong>',
-                printPrac1: '📍 <strong>Centre:</strong> Lenin Square / Sovetskaya St.',
-                printPrac2: '🏥 <strong>Krasnoufimsk Central District Hospital:</strong> 12 Transportnaya St.',
-                printPrac3: '🏥 <strong>Mizerov Zemstvo Hospital Museum:</strong> 16 Svobody St.',
-                printPrac4: '🏨 <strong>Hotels:</strong> available in the town centre',
-                printPrac5: '🎁 <strong>Souvenirs:</strong> Local History Museum (42 Sovetskaya St.)',
-                printPrac6: '🚕 <strong>Transport:</strong> Local taxi services and buses',
                 skipLink: 'Skip to main content',
                 mapAltText: 'Text alternative to the map: the same catalogue of 27 sights is above — choose a sight with the buttons, search or list. Map markers can be reached with the Tab key.',
                 privacyModalTitle: "Privacy Policy",
                 privacyModalSub: "Krasnoufimsk: Through the Ages • 2026",
-                privacyP1: "<strong>1. About the project.</strong> “Krasnoufimsk: Through the Ages” is a non-commercial educational website created as part of an individual project. Questions about the website and data processing: <a href=\"mailto:krasnoufimsk.history.contact@mail.ru\">krasnoufimsk.history.contact@mail.ru</a>.",
-                privacyP2: "<strong>2. Data stored in your browser.</strong> Local storage saves language, theme and season preferences, explorer passport data and achievements, checklist items, notice dismissal, and some temporary data such as weather and city search results. Your browser may cache site and map files for offline use. You can clear site data in your browser settings; this may remove preferences and achievements. Temporary data retention depends on the feature and browser settings.",
-                privacyP3: "<strong>3. Certificate name.</strong> The name is processed in your browser to display and create a certificate. The explorer passport name may be saved in local storage on your device. On a shared device, avoid entering information you do not want other users to see.",
-                privacyP4: "<strong>4. External services.</strong> The site is hosted on GitHub Pages; GitHub states that it logs visitor IP addresses for security. Weather uses Open-Meteo or Met.no with Krasnoufimsk coordinates. City searches are sent to Open-Meteo; do not enter confidential information. If the local PDF library is unavailable, it may load from Cloudflare CDN. External services may receive your IP address and other technical information; their terms and retention periods apply. External sites, including Yandex Maps and Yandex Schedules, have their own rules.",
+                privacyP1: "<strong>1. About the project.</strong> “Krasnoufimsk: Through the Ages” is a non-commercial educational website created as part of an individual project. Questions about the website and data processing: <span class=\"js-contact-email\"></span>.",
+                privacyP2: "<strong>2. Data stored in your browser.</strong> This website does not set its own tracking cookies and does not use web analytics counters or advertising trackers. Browser storage (localStorage) saves language, theme and season preferences, explorer passport data and achievements, checklist items, notice dismissal, and some temporary data such as weather and city search results. Your browser may cache site and map files for offline use. You can clear site data in your browser settings; this may remove preferences and achievements. Temporary data retention depends on the feature and browser settings.",
+                privacyP3: "<strong>3. Diploma name and local tools.</strong> Your name is processed in your browser to display and generate a diploma; the single-page summary (for printing and PDF) and trip planner calculations (except city search) also run locally on your device without being sent to a project server. The explorer passport name may be saved in local storage on your device. On a shared device, avoid entering details you do not want other users to see.",
+                privacyP4: "<strong>4. External services.</strong> The site is hosted on GitHub Pages; GitHub states that it logs visitor IP addresses for security. The built-in map loads from a local file without sending map requests to external servers while browsing the site. Weather uses Open-Meteo or Met.no with Krasnoufimsk coordinates. City searches are sent to Open-Meteo; do not enter confidential information. If the local PDF library is unavailable, it may load from Cloudflare CDN. External services may receive your IP address and other technical details under their own terms. When following external links — including the optional Google Forms feedback survey (no name required), Yandex Maps, Yandex Schedules, 2GIS and links in the “Sources” section — the respective services’ policies apply.",
                 privacyP5: "<strong>5. Notice.</strong> The “Got it” button only dismisses the notice and saves that choice in your browser. It does not disable requests to external services.",
                 privacyP6: "<strong>6. Contact.</strong> If you email the address above, your email address and message will be used to review and answer your inquiry. The email provider also processes them under its own rules. Please do not send passport details, payment information or other information not needed for a response.",
                 privacyP7: "<strong>7. Changes.</strong> This policy may be updated when features or services change. The current version is available on the website.",
@@ -586,15 +588,6 @@
             }
         };
 
-
-        /* ==========================================================================
-           АВТОНОМНЫЙ РЕЗЕРВНЫЙ БУФЕР ИЗОБРАЖЕНИЙ (IMAGE FALLBACK)
-           Гарантирует, что даже если папка images не выгружена на хостинг или возникла ошибка 404,
-           фотографии всё равно отобразятся в высоком качестве из встроенного резерва.
-           ========================================================================== */
-        window.fallbackImages = {};
-
-        
 
         /* ==========================================================================
            МОБИЛЬНОЕ МЕНЮ (АДАПТИВНАЯ НАВИГАЦИЯ ДЛЯ СМАРТФОНОВ)
@@ -692,7 +685,7 @@
                 },
                 fact: {
                     ru: 'По описаниям краеведов, крепость опоясывали деревянные стены с башнями, а по каменному гребню Камешек (прежде — Болгары) были возведены бастионы с пушками. Гарнизону не раз приходилось отражать набеги.',
-                    en: 'Krasny Yar fortress was built as a timber quadrangle with corner guard towers and artillery cannons to repel nomadic raids.'
+                    en: 'According to local historians, timber walls with towers surrounded the fortress, while cannon bastions stood along the rocky Kameshek ridge (formerly Bolgary). The garrison repelled repeated raids.'
                 },
                 icon: '🏰',
                 mapTitle: { ru: 'Набережная «Красный Яр» — место основания крепости', en: 'Krasny Yar Embankment — site of the original fortress' },
@@ -728,7 +721,7 @@
                 title: { ru: '1774 год — В огне Пугачёвского бунта', en: '1774 — In the Fire of Pugachev\'s Rebellion' },
                 desc: {
                     ru: 'В январе 1774 года отряды Салавата Юлаева захватили Красноуфимскую крепость. В феврале правительственные войска временно вернули её, но в марте повстанцы вновь заняли город. Эти события происходили во время Крестьянской войны под предводительством Емельяна Пугачёва.',
-                    en: 'In January 1774, forces led by Salavat Yulayev captured Krasnoufimsk fortress. Government troops temporarily retook it in February, but rebel forces captured the town again in March. These events took place during Yemelyan Pugachev’s Peasant War.'
+                    en: 'In January 1774, forces led by Salavat Yulaev captured Krasnoufimsk fortress. Government troops temporarily retook it in February, but rebel forces captured the town again in March. These events took place during Yemelyan Pugachev’s Peasant War.'
                 },
                 fact: {
                     ru: 'Памятный знак Салавату Юлаеву установлен не на Дивьей горе, а на улице Салавата Юлаева. Его открыли 28 июня 2008 года; выбор места предание связывает с юртой Салавата 12 января 1774 года.',
@@ -865,16 +858,16 @@
                 badge: { ru: '🏪 Торговля • Каменная застройка', en: '🏪 Commerce • Stone Architecture' },
                 title: { ru: '1890-е годы — Купеческий расцвет и каменная застройка', en: '1890s — Merchant Golden Age & Stone Construction' },
                 desc: {
-                    ru: 'Конец XIX века стал золотым временем Красноуфимска. Купеческие династии — Серебренниковы, Шевелины, Кузнецовы — возводили каменные особняки и торговые ряды. Улица Советская (бывшая Соболевская) превратилась в процветающий торговый центр с аптеками, типографиями и фотоателье.',
-                    en: 'The late 19th century was Krasnoufimsk\'s golden age. Prominent merchant dynasties — Serebrennikovs, Shevelins, Kuznetsovs — built stone estates and trading rows. Sovetskaya Street (former Sobolevskaya) became a bustling commercial avenue.'
+                    ru: 'Конец XIX века стал временем активного городского строительства в Красноуфимске. Купцы — в том числе братья Шевелины — и городские предприниматели возводили каменные особняки и доходные дома. Улица Советская (бывшая Соболевская) сложилась как торговый центр уездного города.',
+                    en: 'The late 19th century brought active urban building in Krasnoufimsk. Merchants—including the Shevelin brothers—and local entrepreneurs built brick mansions and revenue houses, while Sovetskaya Street (formerly Sobolevskaya) developed into the town’s commercial street.'
                 },
                 fact: {
-                    ru: 'Особняк земского врача Э. М. Сенкевича (ул. Мизерова, 50 / ул. Октября, 29) — выдающийся памятник деревянного модерна. Красноуфимский краеведческий музей был основан в 1912 году земством и сегодня располагается по ул. Советская, 42.',
-                    en: 'The mansion of Zemstvo physician E. M. Senkevich (50 Mizerova St. / 29 Oktyabrya St.) is a masterpiece of wooden Art Nouveau. The Krasnoufimsk Museum of Local Lore was founded in 1912 by the Zemstvo and is located today at 42 Sovetskaya St.'
+                    ru: 'Особняк земского врача Э. М. Сенкевича (ул. Мизерова, 50 / ул. Октября, 29) — исторический полукаменный особняк (каменный низ и деревянный верх). Красноуфимский краеведческий музей был основан в 1912 году земством и сегодня располагается по ул. Советская, 42.',
+                    en: 'The mansion of Zemstvo physician E. M. Senkevich (50 Mizerova St. / 29 Oktyabrya St.) is a historic half-stone mansion (stone ground floor and timber upper story). The Krasnoufimsk Museum of Local Lore was founded in 1912 by the Zemstvo and is located today at 42 Sovetskaya St.'
                 },
                 icon: '🏪',
                 mapTitle: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Museum of Local Lore (42 Sovetskaya St.)' },
-                address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Regional Museum)' },
+                address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Museum of Local Lore)' },
                 directUrl: 'https://yandex.ru/maps/org/krasnoufimskiy_krayevedcheskiy_muzey/1023339938/',
                 mapQuery: 'Красноуфимск музей Советская 42'
             },
@@ -966,7 +959,7 @@
                 title: { ru: '1941–1945 годы — Фронт, тыл, победа!', en: '1941–1945 — Front, Home Front, Victory!' },
                 desc: {
                     ru: 'С первых дней войны тысячи красноуфимцев ушли на фронт. Город стал важным тыловым центром: сюда эвакуировали заводы, госпитали разместили в школах и больнице Мизерова. Женщины и дети работали на полях и предприятиях. Многие земляки были отмечены за боевые заслуги; мемориал «Аллея Памяти» и Вечный огонь у площади Свято-Троицкого собора посвящены памяти погибших и участников войны.',
-                    en: 'From the first days of war thousands of Krasnoufimsk residents went to the front. The city became an important rear center: factories were evacuated here, and hospitals occupied schools and Mizerov\'s clinic. Women and children worked fields and factories. Residents of Krasnoufimsk and the surrounding district served at the front and on the home front during the Great Patriotic War. The Alley of Memory memorial commemorates local people.'
+                    en: 'From the first days of war thousands of Krasnoufimsk residents went to the front. The city became an important rear center: factories were evacuated here, and hospitals occupied schools and Mizerov\'s clinic. Women and children worked fields and factories. Residents of Krasnoufimsk and the surrounding district served at the front and on the home front, and the Alley of Memory memorial and Eternal Flame near Holy Trinity Cathedral square commemorate them.'
                 },
                 fact: {
                     ru: 'Жители Красноуфимска и района сражались на фронте и трудились в тылу. Мемориал «Аллея Памяти» у площади Свято-Троицкого собора (ул. Куйбышева, 3) открыт в 2010 году и посвящён памяти земляков.',
@@ -1004,8 +997,8 @@
                 badge: { ru: '🏗️ Строительство • Городская среда', en: '🏗️ Construction • Urban Development' },
                 title: { ru: '1970-е годы — Советский расцвет Красноуфимска', en: '1970s — Soviet Heyday of Krasnoufimsk' },
                 desc: {
-                    ru: 'В 1970-е годы Красноуфимск стал полноценным районным центром с населением около 40 000 человек. Строились многоэтажные жилые дома, новые школы, Дом культуры. Благоустраивалась набережная у Красного Яра (по воспоминаниям старожилов). Появились первые предприятия перерабатывающей промышленности. Город переживал подлинный демографический и культурный расцвет.',
-                    en: 'In the 1970s Krasnoufimsk became a full-scale district center with about 40,000 residents. Multi-story housing, new schools and a House of Culture were built. Older residents recall improvements to the Krasny Yar embankment. Processing enterprises appeared. The city experienced true demographic and cultural flourishing.'
+                    ru: 'В 1970-е годы население Красноуфимска (города областного подчинения с 1946 года и центра Красноуфимского района) приблизилось к 40 000 человек и достигло 41,2 тыс. по переписи 1979 года. Строились многоэтажные жилые дома, школы, здания культуры; старожилы вспоминают и благоустройство набережной у Красного Яра. Развивались предприятия пищевой и лёгкой промышленности.',
+                    en: 'In the 1970s the population of Krasnoufimsk (a city of regional subordination since 1946 and administrative centre of Krasnoufimsky District) approached 40,000, reaching 41,246 in the 1979 census. Multi-storey housing, schools and cultural buildings were built, and food-processing and light industries expanded.'
                 },
                 fact: {
                     ru: 'В 1970-е годы в Красноуфимске работали молочный завод, хлебокомбинат, мясокомбинат и несколько предприятий лёгкой промышленности — основа районной экономики.',
@@ -1024,7 +1017,7 @@
                 title: { ru: '1990-е годы — Новая Россия: трудный путь', en: '1990s — New Russia: A Difficult Path' },
                 desc: {
                     ru: 'Распад СССР ударил по Красноуфимску, как и по всей стране. Многие предприятия закрылись, население сократилось. Но именно в это время возродилась духовная жизнь: церковь Александра Невского вернули Екатеринбургской епархии в конце 1990-х и повторно освятили 8 сентября 1999 года, а в 2001 году был вновь зарегистрирован приход Свято-Троицкого собора.',
-                    en: 'The collapse of the USSR hit Krasnoufimsk hard. Many enterprises closed and the population fell. But spiritual life saw revival: the Alexander Nevsky Church was restored and returned in the 1990s. The Holy Trinity Cathedral parish was officially registered again in 2001, beginning its restoration.'
+                    en: 'The collapse of the USSR hit Krasnoufimsk hard. Many enterprises closed and the population fell. But spiritual life saw revival: the Alexander Nevsky Church was returned to the Yekaterinburg Diocese in the late 1990s and re-consecrated on 8 September 1999. The Holy Trinity Cathedral parish was officially registered again in 2001, beginning its restoration.'
                 },
                 fact: {
                     ru: 'В 1990-е годы в Красноуфимске была восстановлена казачья традиция: основано Красноуфимское казачье общество, возродившее связь с историей города-крепости 1736 года.',
@@ -1043,16 +1036,16 @@
                 badge: { ru: '🔨 Возрождение наследия • Туризм', en: '🔨 Heritage Revival • Tourism' },
                 title: { ru: '2000-е годы — Реставрация и туристическое развитие', en: '2000s — Restoration \u0026 Tourism Development' },
                 desc: {
-                    ru: 'В 2000-е годы началась систематическая реставрация исторических зданий Красноуфимска. Были отремонтированы фасады купеческих особняков на Советской улице, обновлена набережная. Краеведческий музей создал новые экспозиции. Красноуфимск вошёл в туристические маршруты Свердловской области как город купеческой истории и природных красот.',
-                    en: 'The 2000s brought systematic restoration of Krasnoufimsk\'s historic buildings. Merchant mansion facades on Sovetskaya St. were renovated, the embankment updated. The Regional Museum created new exhibitions. Krasnoufimsk joined Sverdlovsk Oblast tourist routes as a city of merchant heritage and natural beauty.'
+                    ru: 'В 2000-е годы развивалось краеведческое и туристическое направление: после переезда в здание на ул. Советской, 42 (1998 г.) Красноуфимский краеведческий музей развернул новые экспозиции, а в городе устанавливались новые памятные объекты, включая знак Салавату Юлаеву (2008 г.). Постепенно складывались экскурсионные маршруты по памятникам архитектуры и природы.',
+                    en: 'The 2000s saw steady growth in local-history preservation and tourism: following its 1998 move to 42 Sovetskaya St., the Museum of Local Lore developed new exhibitions, and new commemorative markers—such as the 2008 Salavat Yulaev memorial—were installed alongside curated architectural and nature routes.'
                 },
                 fact: {
-                    ru: 'В 2000-х годах Красноуфимск впервые появился на туристических картах Урала: «Город купцов и соколов» стал брендом, привлекающим путешественников из Екатеринбурга и Перми.',
-                    en: 'In the 2000s Krasnoufimsk first appeared on Ural tourist maps: "City of Merchants and Falcons" became a brand attracting visitors from Yekaterinburg and Perm.'
+                    ru: 'В августе 2002 года был утверждён герб Красноуфимского района (Государственный геральдический регистр № 1029), продолживший историческую символику сокола на зелёном поле; купеческое и природное наследие стало основой туристической привлекательности города.',
+                    en: 'In August 2002 the Krasnoufimsk District coat of arms (State Heraldic Register No. 1029) was adopted, continuing the historic silver-falcon heraldry; the town’s merchant architecture and natural landmarks form the core of its appeal for visitors from across the Urals.'
                 },
                 icon: '🔨',
-                mapTitle: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Regional Museum (42 Sovetskaya St.)' },
-                address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Regional Museum)' },
+                mapTitle: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Museum of Local Lore (42 Sovetskaya St.)' },
+                address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Museum of Local Lore)' },
                 directUrl: 'https://yandex.ru/maps/org/krasnoufimskiy_krayevedcheskiy_muzey/1023339938/',
                 mapQuery: 'Красноуфимск музей Советская 42'
             },
@@ -1111,7 +1104,7 @@
             { difficulty: 'easy', q: { ru: 'Какое восстание поддержали казаки Красноуфимска в 1774 году?', en: 'Which rebellion did the Krasnoufimsk Cossacks support in 1774?' }, options: [{ t: { ru: 'Восстание Емельяна Пугачева', en: 'Yemelyan Pugachev\'s rebellion' }, correct: true }, { t: { ru: 'Восстание Степана Тимофеевича Разина', en: 'Rebellion of Stepan Timofeyevich Razin' }, correct: false }, { t: { ru: 'Восстание декабристов', en: 'Decembrist revolt' }, correct: false }, { t: { ru: 'Медный бунт', en: 'Copper Riot' }, correct: false }], explainer: { ru: 'Красноуфимцы примкнули к армии Пугачева и участвовали в Крестьянской войне.', en: 'Krasnoufimsk people joined Pugachev\'s army.' } },
 
             // --- MEDIUM (15 questions) ---
-            { difficulty: 'medium', q: { ru: 'Для защиты от чьих набегов была построена Красноуфимская крепость?', en: 'Whose raids was the fortress built to guard against?' }, options: [{ t: { ru: 'Кочевых племен башкир', en: 'Nomadic Bashkir tribes' }, correct: true }, { t: { ru: 'Монголо-татар', en: 'Mongol-Tatars' }, correct: false }, { t: { ru: 'Шведов', en: 'Swedes' }, correct: false }, { t: { ru: 'Войск Сибирского ханства', en: 'Troops of the Siberian Khanate' }, correct: false }], explainer: { ru: 'Она защищала уральские заводы от набегов восставших племен.', en: 'It protected Ural plants from rebel tribes.' } },
+            { difficulty: 'medium', q: { ru: 'Для защиты от чьих набегов была построена Красноуфимская крепость?', en: 'Whose raids was the fortress built to guard against?' }, options: [{ t: { ru: 'Восставших башкирских отрядов', en: 'Rebellious Bashkir detachments' }, correct: true }, { t: { ru: 'Монголо-татар', en: 'Mongol-Tatars' }, correct: false }, { t: { ru: 'Шведов', en: 'Swedes' }, correct: false }, { t: { ru: 'Войск Сибирского ханства', en: 'Troops of the Siberian Khanate' }, correct: false }], explainer: { ru: 'Она защищала уральские заводы от набегов восставших племен.', en: 'It protected Ural plants from rebel tribes.' } },
             { difficulty: 'medium', q: { ru: 'Кем была основана Красноуфимская крепость в 1736 году по предписанию Оренбургской экспедиции?', en: 'Who founded the Krasnoufimsk fortress in 1736 under orders of the Orenburg Expedition?' }, options: [{ t: { ru: 'Полковником А. И. Тевкелевым', en: 'Colonel A. I. Tevkelev' }, correct: true }, { t: { ru: 'Атаманом Ермаком Тимофеевичем', en: 'Ataman Yermak Timofeyevich' }, correct: false }, { t: { ru: 'Никитой Демидовым', en: 'Nikita Demidov' }, correct: false }, { t: { ru: 'Емельяном Пугачевым', en: 'Yemelyan Pugachev' }, correct: false }], explainer: { ru: 'Именно полковник Алексей Иванович Тевкелев заложил крепость летом 1736 года.', en: 'Colonel Alexey Ivanovich Tevkelev founded the fortress in summer 1736.' } },
             { difficulty: 'medium', q: { ru: 'В каком году Красноуфимск получил статус уездного города Пермского наместничества?', en: 'In what year did Krasnoufimsk receive the status of a district town of the Perm Viceroyalty?' }, options: [{ t: { ru: '1781', en: '1781' }, correct: true }, { t: { ru: '1736', en: '1736' }, correct: false }, { t: { ru: '1812', en: '1812' }, correct: false }, { t: { ru: '1905', en: '1905' }, correct: false }], explainer: { ru: 'По указу Екатерины II в 1781 году крепость стала городом.', en: 'By Catherine II decree in 1781, it became a city.' } },
             { difficulty: 'medium', q: { ru: 'К какому геологическому периоду относятся знаменитые красноуфимские ископаемые?', en: 'To which geological period do the famous Krasnoufimsk fossils belong?' }, options: [{ t: { ru: 'Пермский', en: 'Permian' }, correct: true }, { t: { ru: 'Юрский', en: 'Jurassic' }, correct: false }, { t: { ru: 'Меловой', en: 'Cretaceous' }, correct: false }, { t: { ru: 'Кембрийский', en: 'Cambrian' }, correct: false }], explainer: { ru: 'Эти отложения сформировались около 290 млн лет назад в пермском периоде.', en: 'Formed about 290 million years ago in the Permian period.' } },
@@ -1206,7 +1199,7 @@
                 ],
                 explainer: {
                     ru: 'Красноуфимское реальное училище (официально открыто 12 августа 1875 года) имело горнозаводское и сельскохозяйственное отделения и стало одним из первых центров аграрного образования на Урале. С 1893 по 1899 год здесь учился будущий Маршал Советского Союза Б. М. Шапошников.',
-                    en: 'The Krasnoufimsk Real School (opened 12 August 1875) had mining and agricultural departments and became one of the first centres of agrarian education in the Urals. Future Marshal of the Soviet Union B. Shaposhnikov studied here from 1893 to 1899.'
+                    en: 'The Krasnoufimsk Real School (opened 12 August 1875) had mining and agricultural departments and became one of the first centres of agrarian education in the Urals. Future Marshal of the Soviet Union B. M. Shaposhnikov studied here from 1893 to 1899.'
                 }
             },
             {
@@ -1217,7 +1210,7 @@
                 options: [
                     { t: { ru: 'Зубную спираль геликоприона', en: 'A Helicoprion tooth whorl' }, correct: true },
                     { t: { ru: 'Полный скелет шерстистого мамонта', en: 'A complete skeleton of a woolly mammoth' }, correct: false },
-                    { t: { ru: 'Клад золотых монет сарматов', en: 'Sarmatian gold coin horde' }, correct: false },
+                    { t: { ru: 'Клад золотых монет сарматов', en: 'Sarmatian gold coin hoard' }, correct: false },
                     { t: { ru: 'Череп шерстистого носорога', en: 'A skull of a woolly rhinoceros' }, correct: false }
                 ],
                 explainer: {
@@ -1264,7 +1257,7 @@
                 },
                 options: [
                     { t: { ru: 'Лиственничный сруб с бойницей', en: 'A larch log frame with a loophole' }, correct: true },
-                    { t: { ru: 'Двухэтажный кирпичный цоколь с бойницами', en: 'Two-story brick basement with loop-holes' }, correct: false },
+                    { t: { ru: 'Двухэтажный кирпичный цоколь с бойницами', en: 'Two-story brick basement with loopholes' }, correct: false },
                     { t: { ru: 'Купольную крышу из листового чугуна', en: 'A dome roof made of cast iron' }, correct: false },
                     { t: { ru: 'Подземный ход к реке Уфе', en: 'An underground passage leading to the Ufa River' }, correct: false }
                 ],
@@ -1297,7 +1290,7 @@
                 options: [
                     { t: { ru: 'Сортами зерновых для Урала', en: 'Grain cultivars for the Urals' }, correct: true },
                     { t: { ru: 'Выращиванием винограда на Урале', en: 'Cultivating wine grapes in the Urals' }, correct: false },
-                    { t: { ru: 'Первой в стране фабрикой минеральных удобрений', en: 'Country’s first mineral fertilizer plant' }, correct: false },
+                    { t: { ru: 'Первой в стране фабрикой минеральных удобрений', en: 'The country’s first mineral fertilizer plant' }, correct: false },
                     { t: { ru: 'Селекцией тропических цитрусовых культур', en: 'Breeding tropical citrus fruits' }, correct: false }
                 ],
                 explainer: {
@@ -1399,7 +1392,7 @@
                 ],
                 explainer: {
                     ru: 'Строительство линии Казань — Екатеринбург (Казанбургская дорога) шло через Красноуфимск с 1915 года: первый паровоз пришёл в 1916-м, а станция открыта для движения в 1919-м. Вокзал возведён по проекту архитектурной мастерской А. В. Щусева — автора Казанского вокзала в Москве и Мавзолея Ленина.',
-                    en: 'The Kazan–Yekaterinburg (Kazanburg) railway was built through Krasnoufimsk from 1915: the first locomotive arrived in 1916 and the station opened to traffic in 1919. The station building was designed by the workshop of Alexei Shchusev, author of the Kazansky station in Moscow and of Lenin\'s Mausoleum.'
+                    en: 'The Kazan–Yekaterinburg (Kazanburg) railway was built through Krasnoufimsk from 1915: the first locomotive arrived in 1916 and the station opened to traffic in 1919. The station building was designed by the workshop of Alexey Shchusev, architect of Kazansky Railway Station in Moscow and Lenin’s Mausoleum.'
                 }
             },
             {
@@ -1437,7 +1430,7 @@
             {
                 difficulty: 'hard', q: {
                     ru: 'Из чего построен Рябиновский железнодорожный виадук под Красноуфимском?',
-                    en: 'What is the Ryabinovka Railway Viaduct near Krasnoufimsk made of?'
+                    en: 'What is the Ryabinovsky Railway Viaduct near Krasnoufimsk made of?'
                 },
                 options: [
                     { t: { ru: 'Железобетонные арки', en: 'Reinforced-concrete arches' }, correct: true },
@@ -1447,7 +1440,7 @@
                 ],
                 explainer: {
                     ru: 'Рябиновский виадук (1915–1919 гг.) — железобетонный арочный мост длиной 283,454 м. С октября 2008 года он законсервирован: поезда идут по новому мосту рядом, а старый стал памятником инженерной архитектуры и точкой туристических маршрутов.',
-                    en: 'The Ryabinovka Viaduct (1915–1919) is a reinforced-concrete arch bridge 283.454 m long. Since October 2008 it has been mothballed: trains run over the new bridge nearby, while the old one has become an engineering monument and tourist attraction.'
+                    en: 'The Ryabinovsky Viaduct (1915–1919) is a reinforced-concrete arch bridge 283.454 m long. Since October 2008 it has been mothballed: trains run over the new bridge nearby, while the old one has become an engineering monument and tourist attraction.'
                 }
             }
         ];
@@ -1489,8 +1482,21 @@
                    ФУНКЦИЯ [1]: ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА (RU / EN)
                    Обновляет весь интерфейс, карточки и викторину.
                    ========================================================================== */
+        function getContactEmailAddress() {
+            return ['krasnoufimsk', 'history', 'contact'].join('.') + String.fromCharCode(64) + ['mail', 'ru'].join('.');
+        }
+
+        function hydrateContactEmails(root = document) {
+            const addr = getContactEmailAddress();
+            root.querySelectorAll('.js-contact-email').forEach(slot => {
+                const link = document.createElement('a');
+                link.href = 'mailto:' + addr;
+                link.textContent = addr;
+                slot.replaceChildren(link);
+            });
+        }
+
         function setLanguage(lang, options = {}) {
-            const prevScrollY = window.scrollY;
             currentLang = lang;
             const surveyLink = document.querySelector('.footer-survey-link');
             if (surveyLink) {
@@ -1544,6 +1550,8 @@
                     }
                 }
             });
+            hydrateContactEmails();
+            renderPrintMemo(lang);
 
             // Сохраняем и переводим актуальную подсказку установки, а не возвращаем её к инструкции для iPhone.
             updatePwaHintLanguage();
@@ -2645,6 +2653,7 @@
         let currentQuizIndex = 0;
         let quizAnswers = {};
         let quizSelected = {};
+        let quizFinished = false;
 
         function renderQuiz() {
             const quizContainer = document.getElementById('quiz-container');
@@ -2711,9 +2720,14 @@
                 return;
             }
 
-            quizAnswers = {};
-            quizSelected = {};
-            currentQuizIndex = 0;
+            if (quizFinished) {
+                finishQuiz(true);
+                return;
+            }
+
+            if (currentQuizIndex >= quizData.length) {
+                currentQuizIndex = 0;
+            }
 
             renderQuizQuestion();
             const banner = document.getElementById('quiz-results');
@@ -2722,6 +2736,10 @@
 
         window.startQuizWithDifficulty = function (diff) {
             window.currentQuizDifficulty = diff;
+            quizAnswers = {};
+            quizSelected = {};
+            currentQuizIndex = 0;
+            quizFinished = false;
             const pool = quizDataMaster.filter(q => q.difficulty === diff);
             const limit = diff === 'easy' ? 10 : (diff === 'medium' ? 15 : 20); // medium: 15 questions per run
             const poolCopy = pool.slice();
@@ -2750,6 +2768,7 @@
             currentQuizIndex = 0;
             quizAnswers = {};
             quizSelected = {};
+            quizFinished = false;
             window.currentQuizDifficulty = null;
             const banner = document.getElementById('quiz-results');
             if (banner) banner.style.display = 'none';
@@ -2799,6 +2818,11 @@
                         `).join('')}
                     </div>
                     <div class="question-feedback" id="feedback-${qNum}" style="${answered ? 'display: block;' : ''}">
+                        ${answered ? `
+                            <div class="${quizAnswers[qNum] ? 'feedback-correct' : 'feedback-wrong'}">
+                                ${quizAnswers[qNum] ? (dict.quizCorrect || '✅ Верно!') : (dict.quizWrong || '❌ Неверно!')}
+                            </div>
+                        ` : ''}
                         ${answered && qItem.explainer ? `
                             <div class="quiz-explainer-box">
                                 <strong>${dict.quizExplainerTitle || '💡 Интересный факт:'}</strong>
@@ -2893,16 +2917,17 @@
             if (pctText) pctText.textContent = pct + '%';
         }
 
-        function finishQuiz() {
+        function finishQuiz(preserveView = false) {
             const total = quizData.length;
             const answered = Object.keys(quizAnswers).length;
-            if (answered < total) {
+            if (!preserveView && answered < total) {
                 const left = total - answered;
                 const msg = currentLang === 'en'
                     ? `You still have ${left} unanswered question(s). Finish now? Unanswered questions will count as wrong.`
                     : `У вас осталось неотвеченных вопросов: ${left}. Завершить сейчас? Они будут засчитаны как неверные.`;
                 if (!confirm(msg)) return;
             }
+            quizFinished = true;
             const correct = Object.values(quizAnswers).filter(v => v === true).length;
             const dict = i18n[currentLang] || i18n.ru;
 
@@ -2936,7 +2961,6 @@
             const pct = total > 0 ? (correct / total) : 0;
             window.lastQuizScore = correct;
             window.lastQuizTotal = total;
-            window.lastQuizPercent = Math.round(pct * 100);
 
             if (pct >= 0.9) desc = dict.quizResult5 || '🏆 Отлично! Вы настоящий знаток истории Красноуфимска!';
             else if (pct >= 0.7) desc = dict.quizResult4 || '👍 Хорошо! Вы хорошо знаете историю города.';
@@ -2956,20 +2980,17 @@
 
             const nameInp = document.getElementById('cert-name-input');
             if (nameInp) {
-                nameInp.placeholder = (currentLang === 'en') ? 'Enter your name and surname' : 'Введите ваше имя и фамилию';
+                nameInp.placeholder = (currentLang === 'en') ? 'Enter your full name' : 'Введите ваше имя и фамилию';
                 if (!nameInp.value && typeof passportState !== 'undefined' && passportState.name && passportState.name !== 'Исследователь' && passportState.name !== 'Explorer') {
                     nameInp.value = passportState.name;
                 }
             }
 
-            window.lastQuizDesc = desc;
-
-            // Показываем блок именного диплома при результате от 70%
             const certBox = document.getElementById('cert-box');
             if (certBox) {
                 if (pct >= 0.7) {
                     certBox.style.display = 'block';
-                    if (typeof launchConfetti === 'function') {
+                    if (!preserveView && typeof launchConfetti === 'function') {
                         launchConfetti({ count: 110 });
                     }
                 } else {
@@ -2987,7 +3008,9 @@
 
             if (banner) {
                 banner.style.display = 'block';
-                banner.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+                if (!preserveView) {
+                    banner.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+                }
             }
         }
 
@@ -3186,19 +3209,25 @@
 
         let scrollRafId = null;
         let scrollPauseTimer = null;
-        const compactScreen = window.matchMedia('(max-width: 768px)');
+        let cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        const refreshScrollMetrics = () => {
+            cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        };
+        window.addEventListener('resize', refreshScrollMetrics, { passive: true });
+        window.addEventListener('load', refreshScrollMetrics, { once: true });
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(refreshScrollMetrics).observe(document.documentElement);
+        }
         window.addEventListener('scroll', function () {
-            if (compactScreen.matches) {
-                if (!document.body.classList.contains('page-is-scrolling')) document.body.classList.add('page-is-scrolling');
-                clearTimeout(scrollPauseTimer);
-                scrollPauseTimer = setTimeout(() => document.body.classList.remove('page-is-scrolling'), 160);
-            }
+            if (!document.body.classList.contains('page-is-scrolling')) document.body.classList.add('page-is-scrolling');
+            clearTimeout(scrollPauseTimer);
+            scrollPauseTimer = setTimeout(() => document.body.classList.remove('page-is-scrolling'), 140);
             if (scrollRafId) return;
             scrollRafId = requestAnimationFrame(() => {
-                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-                if (progressBar) progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, scrolled / 100))})`;
+                const winScroll = window.scrollY || document.documentElement.scrollTop || 0;
+                if (cachedMaxScroll <= 0) refreshScrollMetrics();
+                const scrolled = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, winScroll / cachedMaxScroll)) : 0;
+                if (progressBar) progressBar.style.transform = `scaleX(${scrolled})`;
 
                 if (backToTopBtn) {
                     if (winScroll > 400) {
@@ -3462,7 +3491,7 @@
                 id: 'mizerov', hasMapMark: true, cat: 'architecture', icon: '🏥', year: '1886 г.',
                 directUrl: 'https://yandex.ru/maps/org/muzey_filial_krasnoufimskaya_zemskaya_bolnitsa/200501672404/',
                 lat: '56.616173', lon: '57.763080',
-                style: { ru: 'Деревянный больничный городок в парке «Целитель»', en: 'Wooden Hospital Estate in Pine Grove' },
+                style: { ru: 'Деревянный больничный городок в парке «Целитель»', en: 'Wooden Hospital Complex in Tselitel Park' },
                 siteLabel: { ru: 'Комплекс земской медицины', en: 'Zemstvo medicine complex' },
                 registryId: '661710757870005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757870005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757870005 in the open heritage list — verify current details and boundaries in the state register' },
@@ -3574,9 +3603,9 @@
                 lat: '56.552628', lon: '57.712260',
                 style: { ru: 'Инженерный неоклассицизм', en: 'Engineering Neoclassicism' },
                 siteLabel: { ru: 'Шедевр мостостроения • Памятник техники', en: 'Monument of Engineering & Architecture' },
-                title: { ru: 'Рябиновский железнодорожный виадук', en: 'Ryabinovka Railway Viaduct' },
+                title: { ru: 'Рябиновский железнодорожный виадук', en: 'Ryabinovsky Railway Viaduct' },
                 desc: { ru: 'Главный железнодорожный виадук Красноуфимского района, возведённый в 1915–1919 годах при прокладке магистрали Казань–Екатеринбург. Железобетонная многоарочная конструкция длиной 283,454 м. Строился в суровых условиях Первой мировой войны и стал триумфом инженерной мысли начала XX века.', en: 'The main railway viaduct of Krasnoufimsk district, built in 1915–1919 for the Kazan–Yekaterinburg railroad: a multi-arch reinforced concrete structure 283.454 m long. Erected under WWI conditions, it became a triumph of early 20th-century engineering.' },
-                fact: { ru: 'В окрестностях Красноуфимска сохранились исторические арочные виадуки — памятники инженерного искусства начала XX века. С октября 2008 года Рябиновский виадук законсервирован: поезда идут по новому мосту рядом.', en: 'Historic arched viaducts survive in the Krasnoufimsk area as monuments of early 20th-century engineering. Since October 2008 the Ryabinovka viaduct has been mothballed: trains now run over the new bridge nearby.' },
+                fact: { ru: 'В окрестностях Красноуфимска сохранились исторические арочные виадуки — памятники инженерного искусства начала XX века. С октября 2008 года Рябиновский виадук законсервирован: поезда идут по новому мосту рядом.', en: 'Historic arched viaducts survive in the Krasnoufimsk area as monuments of early 20th-century engineering. Since October 2008 the Ryabinovsky Viaduct has been mothballed: trains now run over the new bridge nearby.' },
                 address: { ru: 'Красноуфимский округ, д. Рябиновка', en: 'Krasnoufimsky District, Ryabinovka village' },
                 queryRu: 'Рябиновский виадук Красноуфимск', queryEn: 'Ryabinovsky viaduct Krasnoufimsk'
             },
@@ -3599,7 +3628,7 @@
                 style: { ru: 'Геологический памятник природы', en: 'Geological Natural Monument' },
                 siteLabel: { ru: 'Рифовые известняки пермского периода', en: 'Permian Reef Limestone Monument' },
                 title: { ru: 'Скала «Соколиный (Соколовский) камень»', en: '“Sokoliniy (Sokolovsky) Rock” Permian Cliff' },
-                desc: { ru: 'Величественный скальный массив на правом берегу реки Уфы, ниже д. Рябиновки и в окрестностях посёлка Сарана, — обнажение древнейшего кораллового и мшанкового рифа Пермского моря (~280–290 миллионов лет). Три скальных выхода высотой до 80 м, белые известняковые утёсы отвесно падают в воду. Памятник природы и популярная точка сплавов. Спирали ископаемой акулы Helicoprion bessonowi А. Г. Бессонов нашёл не здесь, а в карьере на склоне Дивьей горы в Красноуфимске и передал их А. П. Карпинскому в 1898 году.', en: 'A majestic rock massif on the Ufa riverbank — an exposed reef of the ancient Permian sea (~280–290 million years old). White limestone cliffs drop vertically to the water. A. G. Bessonov found the Helicoprion bessonowi whorls not here but in a quarry on the slope of Divya Mountain in Krasnoufimsk, and passed them to A. P. Karpinsky in 1898.' },
+                desc: { ru: 'Величественный скальный массив на правом берегу реки Уфы, ниже д. Рябиновки и в окрестностях посёлка Сарана, — обнажение древнейшего кораллового и мшанкового рифа Пермского моря (~280–290 миллионов лет). Три скальных выхода высотой до 80 м, белые известняковые утёсы отвесно падают в воду. Памятник природы и популярная точка сплавов. Спирали ископаемой акулы Helicoprion bessonowi А. Г. Бессонов нашёл не здесь, а в карьере на склоне Дивьей горы в Красноуфимске и передал их А. П. Карпинскому в 1898 году.', en: 'A majestic rock massif on the Ufa riverbank, below Ryabinovka village and near Sarana — an exposed reef of the ancient Permian sea (~280–290 million years old). Three rock outcrops reach up to 80 m in height, with white limestone cliffs dropping vertically to the water. A protected natural monument and popular rafting spot. A. G. Bessonov found the Helicoprion bessonowi whorls not here but in a quarry on the slope of Divya Mountain in Krasnoufimsk, and passed them to A. P. Karpinsky in 1898.' },
                 fact: { ru: 'Памятник природы регионального значения площадью 200 га включает скальные выходы и окружающие леса; соблюдайте режим охраняемой территории.', en: 'This 200-hectare regional nature monument includes the rock outcrops and surrounding forests; please follow the protected-area rules.' },
                 address: { ru: 'Правый берег р. Уфы, ниже д. Рябиновки, в окрестностях пос. Сарана', en: 'Right bank of the Ufa River, below Ryabinovka village, near Sarana settlement' },
                 queryRu: 'Соколиный Соколовский камень Красноуфимский район скала', queryEn: 'Sokoliniy Sokolovsky Rock Krasnoufimsk district cliff'
@@ -3612,7 +3641,7 @@
                 title: { ru: 'Скульптура «Бравый казак»', en: 'Brave Cossack Sculpture' },
                 desc: { ru: 'Скульптурная композиция казака Красноуфимской крепости и инсталляция крепости на набережной. По описанию городского туристического портала, образ связан с историей казаков Красноуфимской крепости. Представитель изготовителя называл его собирательным: точных сведений об одежде и снаряжении недостаточно.', en: 'A sculptural composition of a Cossack of the Krasnoufimsk fortress, together with a fortress installation on the embankment. According to the city tourism portal, the figure refers to the Cossacks of Krasnoufimsk fortress. A representative of the maker described it as a composite image because precise details of their clothing and equipment are limited.' },
                 fact: { ru: 'Рядом со скульптурой находится пушка, изготовленная по историческим эскизам.', en: 'A cannon made from historical sketches stands near the sculpture.' },
-                address: { ru: 'Набережная реки Уфы (Красный Яр)', en: 'Ufa River Embankment (Krasny Yar)' },
+                address: { ru: 'Набережная реки Уфы (Красный Яр, район ул. Куйбышева, 2)', en: 'Ufa River Embankment (Krasny Yar, near 2 Kuybysheva St.)' },
                 queryRu: 'Бравый казак Красноуфимск', queryEn: 'Krasnoufimsk Brave Cossack'
             },
             {
@@ -3655,7 +3684,7 @@
                 id: 'girl_airplane', lat: '56.622223', lon: '57.775552', hasMapMark: true, cat: 'monuments', icon: '✈️', year: '2019 г.',
                 style: { ru: 'Современная городская скульптура', en: 'Modern Urban Sculpture' },
                 siteLabel: { ru: 'Арт-объект', en: 'Art Object' },
-                title: { ru: 'Скульптура «Девочка с самолётиком»', en: 'Sculpture "Girl with an Airplane"' },
+                title: { ru: 'Скульптура «Девочка с самолётиком»', en: '“Girl with an Airplane” Sculpture' },
                 desc: { ru: 'Бронзовый арт-объект на набережной, установленный в 2019 году в честь уроженки Красноуфимска Ираиды Фёдоровны Вертипраховой — советской лётчицы и заслуженного пилота СССР. Фигура девочки с игрушечным самолётиком рассказывает о детской мечте, которой покорилось небо.', en: 'A bronze art object on the embankment, installed in 2019 in honour of Krasnoufimsk-born Iraida Fyodorovna Vertiprakhova, a Soviet aviator and Honoured Pilot of the USSR. The figure of a girl with a toy aeroplane tells of a childhood dream that reached the sky.' },
                 fact: { ru: 'В 2016 году памятную доску И. Ф. Вертипраховой открыли на доме по ул. Ухтомского, 23, где она жила в последние годы.', en: 'In 2016 a memorial plaque to I. F. Vertiprakhova was unveiled at 23 Ukhtomskogo St., where she lived in her final years.' },
                 address: { ru: 'Верхний уровень набережной реки Уфы, Красный Яр', en: 'Upper level of the Ufa River embankment, Krasny Yar' },
@@ -4609,20 +4638,30 @@
                 }
             };
             setTimeout(openHashModal, 150);
-            // Ссылки из планировщика ведут к соответствующему разделу, а не к началу страницы.
-            const targetHash = window.location.hash.slice(1);
-            if (['intro', 'timeline', 'sights', 'routes', 'guide', 'quiz'].includes(targetHash)) {
-                const goToInitialSection = () => {
-                    const target = document.getElementById(targetHash === 'timeline' ? 'timeline-top-marker' : targetHash);
-                    if (!target || window.location.hash.slice(1) !== targetHash) return;
-                    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 85);
-                    window.scrollTo({ top, behavior: 'instant' });
-                };
+            // Ссылки из планировщика и со страницы 404 ведут к соответствующему разделу, а не к началу страницы.
+            const hashTargetMap = {
+                timeline: 'timeline-top-marker',
+                map: 'sights-map-card'
+            };
+            const validSectionHashes = new Set(['intro', 'timeline', 'sights', 'sights-map-card', 'map', 'routes', 'guide', 'quiz']);
+            const scrollToInitialHashSection = () => {
+                const targetHash = window.location.hash.slice(1);
+                if (!validSectionHashes.has(targetHash)) return;
+                const resolvedId = hashTargetMap[targetHash] || targetHash;
+                const target = document.getElementById(resolvedId);
+                if (!target) return;
+                const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 85);
+                window.scrollTo({ top, behavior: 'instant' });
+            };
+            if (validSectionHashes.has(window.location.hash.slice(1))) {
                 // Шрифты могут изменить высоту блоков; дождаться их перед переходом.
-                if (document.fonts && document.fonts.ready) document.fonts.ready.then(goToInitialSection);
-                else setTimeout(goToInitialSection, 100);
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(scrollToInitialHashSection);
+                else setTimeout(scrollToInitialHashSection, 100);
             }
-            window.addEventListener('hashchange', openHashModal);
+            window.addEventListener('hashchange', () => {
+                openHashModal();
+                scrollToInitialHashSection();
+            });
         });
 
 
@@ -4952,7 +4991,7 @@
             // Название проекта
             ctx.font = '600 27px "Segoe UI", Arial, sans-serif';
             ctx.fillStyle = '#334155';
-            ctx.fillText(currentLang === 'en' ? '«KRASNOUFIMSK: THROUGH THE AGES»' : '«КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ»', W / 2, 507);
+            ctx.fillText(currentLang === 'en' ? '“KRASNOUFIMSK: THROUGH THE AGES”' : '«КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ»', W / 2, 507);
 
             // Декоративная разделительная черта с ромбом
             ctx.save();
@@ -5064,7 +5103,7 @@
 
             ctx.font = 'bold 31px "Segoe UI", Arial, sans-serif';
             ctx.fillStyle = diffTextColor;
-            ctx.fillText(diffText, W / 2, plaqueY + 56);
+            ctx.fillText(diffText, W / 2, plaqueY + 56, plaqueW - 72);
             ctx.restore();
 
             // Оценка экспертной коллегии
@@ -5079,7 +5118,7 @@
                         : (certDict.quizResult2 || '🔍 Стоит изучить историю города! Пройдите ленту времени.');
             ctx.font = 'italic 32px "Playfair Display", Georgia, serif';
             ctx.fillStyle = '#172536';
-            ctx.fillText(`«${appraisal}»`, W / 2, 1025);
+            ctx.fillText(currentLang === 'en' ? appraisal : `«${appraisal}»`, W / 2, 1025, W - 360);
 
             // 7. Сбалансированный нижний официальный блок:
             // Слева: Реестровый номер, дата, защита и формат А4
@@ -5245,7 +5284,7 @@
             ctx.font = 'bold 25px "Segoe UI", Arial, sans-serif';
             ctx.fillStyle = '#0f172a';
             ctx.fillText(currentLang === 'en' ? 'Heritage Project' : 'Краеведческий проект', W - 220, baseLineY - 76);
-            ctx.fillText(currentLang === 'en' ? '«Krasnoufimsk: Through the Ages»' : '«Красноуфимск: Сквозь эпохи»', W - 220, baseLineY - 45);
+            ctx.fillText(currentLang === 'en' ? '“Krasnoufimsk: Through the Ages”' : '«Красноуфимск: Сквозь эпохи»', W - 220, baseLineY - 45);
 
             ctx.font = '500 25px "Segoe UI", Arial, sans-serif';
             ctx.fillStyle = '#334155';
@@ -5456,6 +5495,149 @@
 // ==========================================
         // ГЕНЕРАЦИЯ И СКАЧИВАНИЕ PDF ЧЕРЕЗ PDFMAKE
         // ==========================================
+        // ==========================================
+        // ЕДИНАЯ ОДНОСТРАНИЧНАЯ ПАМЯТКА (CTRL+P И PDFMAKE)
+        // ==========================================
+        function getUnifiedMemoData(isRu) {
+            const langKey = isRu ? 'ru' : 'en';
+            const dict = i18n[langKey] || i18n.ru;
+            const strip = value => String(value || '').replace(/<[^>]+>/g, '');
+            const chronicle = [1, 2, 3, 4, 5, 6, 7].map(n => {
+                const raw = dict['printHist' + n] || '';
+                const match = raw.match(/<strong>(.*?)<\/strong>\s*[—-]\s*(.*)/);
+                return {
+                    year: match ? strip(match[1]) : '',
+                    text: match ? strip(match[2]) : strip(raw)
+                };
+            });
+            const routes = [1, 2, 3].map(n => ({
+                num: n,
+                title: dict['r' + n + 'Title'],
+                meta: `${dict.rTime} ${dict['r' + n + 'TimeVal']}   |   ${dict.rDist} ${dict['r' + n + 'DistVal']}`,
+                points: `${dict.rPoints} ${dict['r' + n + 'PointsVal'].replace(/ → /g, ' — ')}`,
+                desc: dict['r' + n + 'Desc']
+            }));
+            const topSights = ['museum', 'sobor', 'vokzal', 'mizerov', 'naberezhnaya']
+                .map(id => (typeof sightsData !== 'undefined' ? sightsData.find(sight => sight.id === id) : null))
+                .filter(Boolean)
+                .map(sight => {
+                    const rawTitle = sight.title[langKey] || sight.title.ru;
+                    const shortTitle = rawTitle.replace(/\s*\([^)]*42[^)]*\)/i, '');
+                    const rawAddr = sight.address[langKey] || sight.address.ru;
+                    const addr = rawAddr.replace(/\s*\((?:Музей земской больницы|Zemstvo Hospital Museum)\)/i, '');
+                    return { title: shortTitle, addr };
+                });
+            const practical = isRu ? [
+                { label: 'Единая служба спасения:', text: '112 (бесплатно)' },
+                { label: 'Красноуфимская ЦРБ:', text: 'ул. Транспортная, 12' },
+                { label: 'Вокзалы (ул. Станционная, 11 и 12А):', text: 'ж/д (8 800 775-00-00) и автовокзал' },
+                { label: 'Центр, отели и кафе:', text: 'пл. Ленина / ул. Советская (уральские шаньги)' },
+                { label: 'Сувениры и транспорт:', text: 'музей (ул. Советская, 42); местное такси и автобусы' }
+            ] : [
+                { label: 'Emergency dispatch:', text: '112 (toll-free)' },
+                { label: 'Central District Hospital:', text: '12 Transportnaya St.' },
+                { label: 'Stations (11 & 12A Stantsionnaya St.):', text: 'railway (8 800 775-00-00) & bus terminal' },
+                { label: 'Centre, hotels & cafes:', text: 'Lenin Sq. / Sovetskaya St. (traditional Ural shangi)' },
+                { label: 'Souvenirs & transport:', text: 'Museum shop (42 Sovetskaya St.); local taxis & buses' }
+            ];
+            return {
+                isRu,
+                brandTitle: isRu ? 'КРАСНОУФИМСК' : 'KRASNOUFIMSK',
+                brandSubtitle: isRu ? 'СКВОЗЬ ЭПОХИ • ЕДИНАЯ ПАМЯТКА ТУРИСТА' : 'THROUGH THE AGES • UNIFIED TOURIST GUIDE',
+                brandTag: isRu ? '290 ЛЕТ ИСТОРИИ (1736–2026) • СВЕРДЛОВСКАЯ ОБЛАСТЬ' : '290 YEARS OF HISTORY (1736–2026) • SVERDLOVSK REGION',
+                brandCoords: isRu ? 'Координаты: 56,6167° с.ш., 57,7667° в.д. | Живописный берег реки Уфы' : 'Coordinates: 56.6167° N, 57.7667° E | Scenic banks of the Ufa River',
+                qrDomain: 'krasnoufimsk-history.site',
+                qrHint: isRu ? 'Наведите камеру' : 'Scan with camera',
+                chronicleTitle: isRu ? 'ХРОНИКА И ВЕХИ ГОРОДА' : 'CHRONICLE & HISTORICAL MILESTONES',
+                chronicle,
+                routesTitle: isRu ? '3 ТУРИСТИЧЕСКИХ МАРШРУТА' : '3 SIGHTSEEING ROUTES',
+                routes,
+                sightsTitle: isRu ? 'ТОП-5 ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ' : 'TOP 5 SIGHTS & ADDRESSES',
+                topSights,
+                practicalTitle: isRu ? 'ПРАКТИЧЕСКАЯ СПРАВКА И СВЯЗЬ' : 'PRACTICAL INFO & CONTACTS',
+                practical,
+                onlineTitle: isRu ? 'ИССЛЕДУЙТЕ КРАСНОУФИМСК ОНЛАЙН' : 'EXPLORE KRASNOUFIMSK ONLINE',
+                onlineDesc: isRu
+                    ? 'Интерактивная лента времени (21 эпоха), 27 объектов на карте, викторина, паспорт и планировщик:'
+                    : 'Interactive timeline (21 epochs), 27 sights on the map, quiz, explorer passport and planner:',
+                onlineUrl: 'https://krasnoufimsk-history.site/',
+                credit: isRu
+                    ? 'Красноуфимск • Сквозь эпохи  |  Выполнен в ходе индивидуального проекта • 2026'
+                    : 'Krasnoufimsk • Through the Ages  |  Completed as part of an individual project • 2026'
+            };
+        }
+
+        function renderPrintMemo(lang) {
+            const container = document.getElementById('guide-print-sheet');
+            if (!container) return;
+            const memo = getUnifiedMemoData(lang !== 'en');
+            const esc = value => typeof escapeHtml === 'function'
+                ? escapeHtml(value)
+                : String(value || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+            const chronicleRowsHtml = memo.chronicle.map(item =>
+                `<tr><td class="memo-year">${esc(item.year)}</td><td>${esc(item.text)}</td></tr>`
+            ).join('');
+
+            const routesHtml = memo.routes.map(route => `
+                <div class="memo-route-row ${route.num % 2 ? 'is-alt' : ''}">
+                    <div class="memo-route-title">${route.num}. ${esc(route.title)}</div>
+                    <div class="memo-route-meta r${route.num}">${esc(route.meta)}</div>
+                    <div class="memo-route-points">${esc(route.points)}</div>
+                    <div class="memo-route-desc">${esc(route.desc)}</div>
+                </div>
+            `).join('');
+
+            const sightsHtml = memo.topSights.map(s =>
+                `<li><strong>${esc(s.title)}:</strong> ${esc(s.addr)}</li>`
+            ).join('');
+
+            const practicalHtml = memo.practical.map(p =>
+                `<li><strong>${esc(p.label)}</strong> ${esc(p.text)}</li>`
+            ).join('');
+
+            container.innerHTML = `
+                <div class="memo-sheet-header">
+                    <div class="memo-brand-col">
+                        <div class="memo-brand-title">${esc(memo.brandTitle)}</div>
+                        <div class="memo-brand-subtitle">${esc(memo.brandSubtitle)}</div>
+                        <div class="memo-brand-tag">${esc(memo.brandTag)}</div>
+                        <div class="memo-brand-coords">${esc(memo.brandCoords)}</div>
+                    </div>
+                    <div class="memo-qr-col">
+                        <img src="images/qr_code_site.png" alt="QR ${esc(memo.qrDomain)}" class="memo-qr-img">
+                        <div class="memo-qr-domain">${esc(memo.qrDomain)}</div>
+                        <div class="memo-qr-hint">${esc(memo.qrHint)}</div>
+                    </div>
+                </div>
+                <div class="memo-accent-rule"></div>
+                <div>
+                    <div class="memo-section-title">${esc(memo.chronicleTitle)}</div>
+                    <table class="memo-chronicle-table">${chronicleRowsHtml}</table>
+                </div>
+                <div>
+                    <div class="memo-section-title">${esc(memo.routesTitle)}</div>
+                    <div class="memo-routes-box">${routesHtml}</div>
+                </div>
+                <div class="memo-two-cols">
+                    <div>
+                        <div class="memo-sub-title">${esc(memo.sightsTitle)}</div>
+                        <ul class="memo-list">${sightsHtml}</ul>
+                    </div>
+                    <div>
+                        <div class="memo-sub-title">${esc(memo.practicalTitle)}</div>
+                        <ul class="memo-list">${practicalHtml}</ul>
+                    </div>
+                </div>
+                <div class="memo-online-box">
+                    <div class="memo-online-title">${esc(memo.onlineTitle)}</div>
+                    <div class="memo-online-desc">${esc(memo.onlineDesc)}</div>
+                    <div class="memo-online-url">${esc(memo.onlineUrl)}</div>
+                </div>
+                <div class="memo-credit">${esc(memo.credit)}</div>
+            `;
+        }
+
         function downloadGuidePDF() {
             const btnText = document.querySelector('.guide-download-btn span:last-child');
             const originalText = btnText ? btnText.innerText : 'Сохранить';
@@ -5494,51 +5676,46 @@
                     unlockAchievement('guide_reader');
                 }
                 const isRu = typeof currentLang !== 'undefined' ? currentLang === 'ru' : true;
-                const dict = i18n[isRu ? 'ru' : 'en'];
-                const routeRows = [1, 2, 3].map(n => ([{
-                    fillColor: n % 2 ? '#f8fafc' : '#ffffff',
-                    margin: [4, 4, 4, 4],
+                const memo = getUnifiedMemoData(isRu);
+                const routeRows = memo.routes.map(route => ([{
+                    fillColor: route.num % 2 ? '#f8fafc' : '#ffffff',
+                    margin: [4, 3.5, 4, 3.5],
                     stack: [
-                        { text: `${n}. ${dict['r' + n + 'Title']}`, bold: true, fontSize: 9.5, color: '#0f172a' },
-                        { text: `${dict.rTime} ${dict['r' + n + 'TimeVal']}   |   ${dict.rDist} ${dict['r' + n + 'DistVal']}`, fontSize: 8, color: n === 1 ? '#b45309' : (n === 2 ? '#0284c7' : '#059669'), bold: true, margin: [0, 1, 0, 1] },
-                        { text: `${dict.rPoints} ${dict['r' + n + 'PointsVal'].replace(/ → /g, ' — ')}`, fontSize: 8, color: '#334155' },
-                        { text: dict['r' + n + 'Desc'], fontSize: 7.5, color: '#64748b', italics: true, margin: [0, 1, 0, 0] }
+                        { text: `${route.num}. ${route.title}`, bold: true, fontSize: 9.2, color: '#0f172a' },
+                        { text: route.meta, fontSize: 7.8, color: route.num === 1 ? '#b45309' : (route.num === 2 ? '#0284c7' : '#059669'), bold: true, margin: [0, 1, 0, 1] },
+                        { text: route.points, fontSize: 7.8, color: '#334155' },
+                        { text: route.desc, fontSize: 7.2, color: '#64748b', italics: true, margin: [0, 1, 0, 0] }
                     ]
                 }]));
-                const chronicleRows = [1, 2, 3, 4, 5, 6, 7].map(n => {
-                    const raw = dict['printHist' + n] || '';
-                    const match = raw.match(/<strong>(.*?)<\/strong>\s*[—-]\s*(.*)/);
-                    const strip = value => String(value || '').replace(/<[^>]+>/g, '');
-                    return [
-                        { text: match ? strip(match[1]) : '', bold: true, color: '#b45309', fontSize: 8.5 },
-                        { text: match ? strip(match[2]) : strip(raw), fontSize: 8.5 }
-                    ];
-                });
-                const pdfSightDirectory = ['museum', 'mizerov', 'vokzal', 'sobor', 'naberezhnaya']
-                    .map(id => sightsData.find(sight => sight.id === id))
-                    .filter(Boolean)
-                    .map(sight => `${sight.title[isRu ? 'ru' : 'en']}: ${sight.address[isRu ? 'ru' : 'en']}`);
+                const chronicleRows = memo.chronicle.map(item => [
+                    { text: item.year, bold: true, color: '#b45309', fontSize: 8.2 },
+                    { text: item.text, fontSize: 8.2, color: '#1e293b' }
+                ]);
+                const pdfSightDirectory = memo.topSights.map(s => ({
+                    text: [{ text: `${s.title}: `, bold: true }, s.addr]
+                }));
+                const pdfPracticalList = memo.practical.map(p => ({
+                    text: [{ text: `${p.label} `, bold: true }, p.text]
+                }));
 
                 const docDefinition = {
                     pageSize: 'A4',
-                    pageMargins: [ 36, 36, 36, 42 ],
+                    pageMargins: [ 32, 26, 32, 32 ],
                     footer: function(currentPage, pageCount) {
                         return {
                             columns: [
                                 {
-                                    text: isRu 
-                                        ? 'Красноуфимск • Сквозь эпохи  |  Выполнен в ходе индивидуального проекта • 2026' 
-                                        : 'Krasnoufimsk • Through the Ages  |  Completed as part of an individual project • 2026',
-                                    fontSize: 8,
+                                    text: memo.credit,
+                                    fontSize: 7.5,
                                     color: '#94a3b8',
-                                    margin: [36, 0, 0, 0]
+                                    margin: [32, 0, 0, 0]
                                 },
                                 {
                                     text: `${currentPage} / ${pageCount}`,
                                     alignment: 'right',
-                                    fontSize: 8,
+                                    fontSize: 7.5,
                                     color: '#94a3b8',
-                                    margin: [0, 0, 36, 0]
+                                    margin: [0, 0, 32, 0]
                                 }
                             ]
                         };
@@ -5550,23 +5727,23 @@
                                 {
                                     width: '*',
                                     stack: [
-                                        { text: isRu ? 'КРАСНОУФИМСК' : 'KRASNOUFIMSK', style: 'brandTitle' },
-                                        { text: isRu ? 'СКВОЗЬ ЭПОХИ • ПУТЕВОДИТЕЛЬ ИНДИВИДУАЛЬНОГО ПРОЕКТА' : 'THROUGH THE AGES • INDIVIDUAL PROJECT GUIDE', style: 'brandSubtitle' },
-                                        { text: isRu ? '290 ЛЕТ ИСТОРИИ (1736–2026) • СВЕРДЛОВСКАЯ ОБЛАСТЬ' : '290 YEARS OF HISTORY (1736–2026) • SVERDLOVSK REGION', style: 'brandTag' },
-                                        { text: isRu ? 'Координаты: 56,6167° с.ш., 57,7667° в.д. | Живописный берег реки Уфы' : 'Coordinates: 56.6167° N, 57.7667° E | Scenic banks of the Ufa River', style: 'brandCoords' }
+                                        { text: memo.brandTitle, style: 'brandTitle' },
+                                        { text: memo.brandSubtitle, style: 'brandSubtitle' },
+                                        { text: memo.brandTag, style: 'brandTag' },
+                                        { text: memo.brandCoords, style: 'brandCoords' }
                                     ]
                                 },
                                 {
-                                    width: 95,
+                                    width: 90,
                                     alignment: 'right',
                                     stack: [
-                                        { qr: 'https://krasnoufimsk-history.site/', fit: 68, alignment: 'right' },
-                                        { text: 'krasnoufimsk-history.site', fontSize: 6.5, color: '#475569', alignment: 'right', margin: [0, 3, 0, 0] },
-                                        { text: isRu ? 'Наведите камеру' : 'Scan with camera', fontSize: 6.5, color: '#b45309', bold: true, alignment: 'right' }
+                                        { qr: memo.onlineUrl, fit: 60, alignment: 'right' },
+                                        { text: memo.qrDomain, fontSize: 6.5, color: '#475569', alignment: 'right', margin: [0, 2, 0, 0] },
+                                        { text: memo.qrHint, fontSize: 6.5, color: '#b45309', bold: true, alignment: 'right' }
                                     ]
                                 }
                             ],
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 7]
                         },
 
                         // Золотая акцентная линия
@@ -5576,11 +5753,11 @@
                                 body: [[{ text: '', fillColor: '#d97706', height: 2 }]]
                             },
                             layout: 'noBorders',
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 7]
                         },
 
                         // Блок 1: Хроника и вехи истории
-                        { text: isRu ? 'ХРОНИКА И ВЕХИ ГОРОДА' : 'CHRONICLE & HISTORICAL MILESTONES', style: 'sectionTitle' },
+                        { text: memo.chronicleTitle, style: 'sectionTitle' },
                         {
                             table: {
                                 widths: ['18%', '82%'],
@@ -5590,14 +5767,14 @@
                                 hLineWidth: () => 0.5,
                                 vLineWidth: () => 0,
                                 hLineColor: () => '#e2e8f0',
-                                paddingTop: () => 2.5,
-                                paddingBottom: () => 2.5
+                                paddingTop: () => 2,
+                                paddingBottom: () => 2
                             },
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 7]
                         },
 
                         // Блок 2: 3 Официальных пешеходных маршрута с сайта
-                        { text: isRu ? '3 ТУРИСТИЧЕСКИХ МАРШРУТА' : '3 SIGHTSEEING ROUTES', style: 'sectionTitle' },
+                        { text: memo.routesTitle, style: 'sectionTitle' },
                         {
                             table: {
                                 widths: ['*'],
@@ -5609,7 +5786,7 @@
                                 hLineColor: () => '#cbd5e1',
                                 vLineColor: () => '#cbd5e1'
                             },
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 7]
                         },
 
                         // Блок 3: 2 Колонки: Адреса достопримечательностей + Памятка и связь
@@ -5618,41 +5795,29 @@
                                 {
                                     width: '52%',
                                     stack: [
-                                        { text: isRu ? 'АДРЕСА ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ' : 'SIGHTS DIRECTORY', style: 'sectionSubTitle' },
+                                        { text: memo.sightsTitle, style: 'sectionSubTitle' },
                                         {
                                             ul: pdfSightDirectory,
-                                            fontSize: 7.5,
+                                            fontSize: 7.4,
                                             color: '#334155',
-                                            lineHeight: 1.25
+                                            lineHeight: 1.24
                                         }
                                     ]
                                 },
                                 {
                                     width: '48%',
                                     stack: [
-                                        { text: isRu ? 'ПАМЯТКА И ЭКСТРЕННАЯ СВЯЗЬ' : 'TRAVEL MEMO & CONTACTS', style: 'sectionSubTitle' },
+                                        { text: memo.practicalTitle, style: 'sectionSubTitle' },
                                         {
-                                            ul: isRu ? [
-                                                'Единая служба спасения: 112 (бесплатно)',
-                                                'Автовокзал Красноуфимск: ул. Станционная, 12А',
-                                                'Ж/д вокзал Красноуфимск: единый тел. 8 (800) 775-00-00',
-                                                'Сувениры: Сувенирная лавка Краеведческого музея',
-                                                'Гастрономия: Уральские шаньги в кафе центра города'
-                                            ] : [
-                                                'Emergency dispatch: 112 (toll-free)',
-                                                'Central Bus Station: 12A Stantsionnaya St.',
-                                                'Railway Station: 11 Stantsionnaya St.',
-                                                'Souvenirs: Museum Gift Shop (42 Sovetskaya St.)',
-                                                'Gastronomy: Traditional Ural shangi in downtown cafes'
-                                            ],
-                                            fontSize: 7.5,
+                                            ul: pdfPracticalList,
+                                            fontSize: 7.4,
                                             color: '#334155',
-                                            lineHeight: 1.25
+                                            lineHeight: 1.24
                                         }
                                     ]
                                 }
                             ],
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 8]
                         },
 
                         // Нижняя плашка с вечной ссылкой: светлый вариант для ч/б печати
@@ -5663,12 +5828,12 @@
                                     [
                                         {
                                             fillColor: '#ffffff',
-                                            margin: [6, 7, 6, 7],
+                                            margin: [6, 5, 6, 5],
                                             alignment: 'center',
                                             stack: [
-                                                { text: isRu ? 'ИССЛЕДУЙТЕ КРАСНОУФИМСК ОНЛАЙН' : 'EXPLORE KRASNOUFIMSK ONLINE', bold: true, fontSize: 9, color: '#0f172a' },
-                                                { text: isRu ? 'Интерактивная лента времени, викторина, паспорт исследователя и погода:' : 'Interactive timeline, quiz, explorer passport, and live 7-day weather:', fontSize: 7.5, color: '#334155', margin: [0, 2, 0, 2] },
-                                                { text: 'https://krasnoufimsk-history.site/', link: 'https://krasnoufimsk-history.site/', fontSize: 8.5, bold: true, color: '#0f172a' }
+                                                { text: memo.onlineTitle, bold: true, fontSize: 8.8, color: '#0f172a' },
+                                                { text: memo.onlineDesc, fontSize: 7.2, color: '#334155', margin: [0, 1.5, 0, 1.5] },
+                                                { text: memo.onlineUrl, link: memo.onlineUrl, fontSize: 8.2, bold: true, color: '#0f172a' }
                                             ]
                                         }
                                     ]
@@ -5683,12 +5848,12 @@
                         }
                     ],
                     styles: {
-                        brandTitle: { fontSize: 18, bold: true, color: '#0f172a', letterSpacing: 0.5 },
+                        brandTitle: { fontSize: 18, bold: true, color: '#0f172a', letterSpacing: 0.4 },
                         brandSubtitle: { fontSize: 8.5, bold: true, color: '#d97706', margin: [0, 1, 0, 1] },
                         brandTag: { fontSize: 7, bold: true, color: '#475569' },
                         brandCoords: { fontSize: 6.5, color: '#64748b', margin: [0, 1, 0, 0] },
-                        sectionTitle: { fontSize: 10, bold: true, color: '#0f172a', margin: [0, 4, 0, 4] },
-                        sectionSubTitle: { fontSize: 8.5, bold: true, color: '#0f172a', margin: [0, 2, 0, 2] }
+                        sectionTitle: { fontSize: 9.5, bold: true, color: '#0f172a', margin: [0, 2, 0, 3] },
+                        sectionSubTitle: { fontSize: 8.3, bold: true, color: '#0f172a', margin: [0, 1, 0, 2.5] }
                     },
                     defaultStyle: { font: 'Roboto' }
                 };
@@ -6344,7 +6509,7 @@
             unlockLegalPageScroll();
             restoreDialogFocus();
         }
-        window.openPrivacyModal = function() { openLegalDialog('privacy-modal'); };
+        window.openPrivacyModal = function() { hydrateContactEmails(); openLegalDialog('privacy-modal'); };
         window.closePrivacyModal = function() { closeLegalDialog('privacy-modal'); };
         window.openSourcesModal = function() { openLegalDialog('sources-modal'); };
         window.closeSourcesModal = function() { closeLegalDialog('sources-modal'); };
@@ -6407,7 +6572,7 @@
                 hint.textContent = en ? '✅ The app is already installed and running!' : '✅ Приложение уже установлено и запущено на вашем устройстве!';
             } else if (pwaHintState === 'ios') {
                 hint.innerHTML = en
-                    ? '📲 In Safari, tap the <strong>Share</strong> button ⎋ (bottom of screen), then select <strong>«Add to Home Screen ➕»</strong>.'
+                    ? '📲 In Safari, tap the <strong>Share</strong> button ⎋ (bottom of screen), then select <strong>“Add to Home Screen ➕”</strong>.'
                     : '📲 В Safari нажмите кнопку <strong>«Поделиться» ⎋</strong> (внизу экрана) и выберите <strong>«На экран "Домой" ➕»</strong>.';
             } else if (pwaHintState === 'local') {
                 hint.innerHTML = en
@@ -6415,7 +6580,7 @@
                     : '🌐 Установка в 1 клик работает на опубликованном сайте (<a href="https://krasnoufimsk-history.site" target="_blank" rel="noopener noreferrer" style="color:var(--main-color);font-weight:600;text-decoration:underline;">krasnoufimsk-history.site</a>). Локальные файлы с диска браузер блокирует ради безопасности.';
             } else if (pwaHintState === 'browser') {
                 hint.innerHTML = en
-                    ? '🖥️ Click the <strong>Install icon ⬇️</strong> in the browser address bar (top right) or open menu (⋮) ➔ <strong>«Install app»</strong>.'
+                    ? '🖥️ Click the <strong>Install icon ⬇️</strong> in the browser address bar (top right) or open menu (⋮) → <strong>“Install app”</strong>.'
                     : '🖥️ Нажмите на <strong>значок установки ⬇️</strong> в адресной строке браузера (вверху справа) или откройте меню (⋮) ➔ <strong>«Установить приложение»</strong>.';
             }
         }

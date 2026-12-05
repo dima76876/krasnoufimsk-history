@@ -79,15 +79,7 @@
                 id: 'moscow', name: { ru: 'Москва', en: 'Moscow' },
                 distKm: 1488, lat: 55.7558, lon: 37.6173, isPopular: true,
                 options: [
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт до Екатеринбурга (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Finist express' },
-                        badge: { ru: 'Самый быстрый способ', en: 'Fastest Travel Option' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 5400,
-                        priceMin: 4300, priceMax: 6750,
-                        desc: { ru: 'Перелёт Москва → Екатеринбург (2 ч 20 мин, от 4 600 ₽) + скорый «Финист» в Красноуфимск (~3 ч 22 мин, ~650 ₽).', en: 'Flight to Yekaterinburg (Koltsovo) Airport + connecting express train to Krasnoufimsk (~3 h 22 min).' }
-                    },
+                    { type: 'plane_train' },
                     {
                         type: 'train_direct', icon: '🚆',
                         title: { ru: 'Прямой поезд (Казанский вокзал)', en: 'Direct Train (Kazan Station)' },
@@ -95,16 +87,11 @@
                         time: { ru: '20 ч 44 мин – 22 ч 06 мин', en: '20 h 44 min – 22 h 06 min' },
                         priceOneWay: 2800,
                         priceMin: 2250, priceMax: 3500,
-                        desc: { ru: 'Прямые фирменные поезда Москва — Екатеринбург/Тюмень делают остановку на ст. Красноуфимск. Романтика поезда и вид на Урал.', en: 'Direct long-distance trains from Moscow Kazansky terminal stop directly at Krasnoufimsk.' }
+                        desc: { ru: 'Прямые поезда Москва — Екатеринбург/Тюмень делают остановку на ст. Красноуфимск. Романтика железной дороги и вид на Урал.', en: 'Direct long-distance trains from Moscow Kazansky terminal stop at Krasnoufimsk station.' }
                     },
                     {
                         type: 'plane_bus', icon: '✈️+🚌',
-                        title: { ru: 'Самолёт в Екатеринбург (Кольцово) + автобус/такси', en: 'Flight to Yekaterinburg (Koltsovo) + Bus' },
-                        badge: { ru: 'Гибкий график', en: 'Flexible departure' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 5600,
-                        priceMin: 4500, priceMax: 7000,
-                        desc: { ru: 'Перелёт до Екатеринбурга (Кольцово) + междугородний автобус от Южного автовокзала или трансфер.', en: 'Flight to Yekaterinburg (Koltsovo Airport) plus intercity bus or car transfer.' }
+                        title: { ru: 'Самолёт в Екатеринбург (Кольцово) + автобус/такси', en: 'Flight to Yekaterinburg (Koltsovo) + Bus' }
                     },
                     {
                         type: 'car', icon: '🚗',
@@ -121,15 +108,7 @@
                 id: 'spb', name: { ru: 'Санкт-Петербург', en: 'Saint Petersburg' },
                 distKm: 2187, lat: 59.9343, lon: 30.3351, isPopular: true,
                 options: [
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт до Екатеринбурга (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Finist express' },
-                        badge: { ru: 'Оптимально по времени', en: 'Best travel time' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 6200,
-                        priceMin: 4950, priceMax: 7750,
-                        desc: { ru: 'Прямой перелёт Пулково → Екатеринбург (2 ч 40 мин) + пересадка на комфортный экспресс «Финист».', en: 'Direct flight from Pulkovo to Yekaterinburg + fast connection to Krasnoufimsk.' }
-                    },
+                    { type: 'plane_train' },
                     {
                         type: 'train_transfer', icon: '🚆',
                         title: { ru: 'Поезд с пересадкой (Москва или Екатеринбург)', en: 'Train with a transfer (Moscow or Yekaterinburg)' },
@@ -185,7 +164,7 @@
                         time: { ru: '~4 ч 48 мин', en: '~4 h 48 min' },
                         priceOneWay: 1500,
                         priceMin: 1200, priceMax: 1900,
-                        desc: { ru: 'Живописная региональная трасса через Башкирию и долину реки Ай. Расход ~24 л топлива.', en: 'Scenic regional road through northern Bashkortostan and Ay River valley.' }
+                        desc: { ru: 'Живописная региональная трасса через Башкирию и долину реки Ай. Расход ~24 л топлива.', en: 'Scenic regional road through northern Bashkortostan and the Ay River valley. ~24 liters of fuel.' }
                     },
                     {
                         type: 'bus', icon: '🚌',
@@ -274,23 +253,15 @@
                 id: 'novosibirsk', name: { ru: 'Новосибирск', en: 'Novosibirsk' },
                 distKm: 1760, lat: 55.0084, lon: 82.9357, isPopular: true,
                 options: [
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт до Екатеринбурга (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Train' },
-                        badge: { ru: 'Быстро через Урал', en: 'Quick flight' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 6800,
-                        priceMin: 5450, priceMax: 8500,
-                        desc: { ru: 'Прямой перелёт Толмачёво → Кольцово (2 ч 10 мин) + электропоезд до Красноуфимска.', en: 'Direct flight to Yekaterinburg + train to Krasnoufimsk.' }
-                    },
+                    { type: 'plane_train' },
                     {
                         type: 'train_direct', icon: '🚆',
                         title: { ru: 'Прямой транзитный поезд (проверяйте дату)', en: 'Direct transit train (check your date)' },
-                        badge: { ru: 'Транссиб / Казанбургская ветка', en: 'Classic route' },
+                        badge: { ru: 'Транссиб / Казанбургская ветка', en: 'Trans-Siberian / Kazanburg route' },
                         time: { ru: '~27 ч 30 мин', en: '~27 h 30 min' },
                         priceOneWay: 3200,
                         priceMin: 2550, priceMax: 4000,
-                        desc: { ru: 'Поезда, следующие в Москву южным ходом через Красноуфимск.', en: 'Direct train traveling westward to Krasnoufimsk.' }
+                        desc: { ru: 'Поезда, следующие в Москву южным ходом через Красноуфимск.', en: 'Through trains heading toward Moscow via the southern route through Krasnoufimsk.' }
                     }
                 ]
             },
@@ -316,15 +287,7 @@
                         priceMin: 3850, priceMax: 6000,
                         desc: { ru: 'Скоростной маршрут по М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска.', en: 'Expressway route via M-12 Vostok to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk.' }
                     },
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт в Екатеринбург + экспресс «Финист»', en: 'Flight to Yekaterinburg + Train' },
-                        badge: { ru: 'Быстро по воздуху', en: 'Fast flight combo' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 5200,
-                        priceMin: 4150, priceMax: 6500,
-                        desc: { ru: 'Авиарейс Стригино → Екатеринбург (Кольцово) (1 ч 45 мин) + комфортный электропоезд до Красноуфимска.', en: 'Flight from Strigino to Yekaterinburg (Koltsovo) + Finist express electric train.' }
-                    }
+                    { type: 'plane_train' }
                 ]
             },
             {
@@ -340,30 +303,14 @@
                         priceMin: 2000, priceMax: 3100,
                         desc: { ru: 'Прямой поезд Омск — Москва с остановкой на станции Красноуфимск.', en: 'Direct train from Omsk to Krasnoufimsk.' }
                     },
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт до Екатеринбурга (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Train' },
-                        badge: { ru: 'Быстро по воздуху', en: 'Fast air connection' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 6200,
-                        priceMin: 4950, priceMax: 7750,
-                        desc: { ru: 'Рейс Омск → Екатеринбург (1 ч 30 мин) + экспресс «Финист» в Красноуфимск.', en: 'Flight Omsk to Yekaterinburg + Finist express train.' }
-                    }
+                    { type: 'plane_train' }
                 ]
             },
             {
                 id: 'krasnoyarsk', name: { ru: 'Красноярск', en: 'Krasnoyarsk' },
                 distKm: 2535, lat: 56.0153, lon: 92.8932, isPopular: false,
                 options: [
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт в Екатеринбург + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Train' },
-                        badge: { ru: 'Оптимально по времени', en: 'Best travel time' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 7900,
-                        priceMin: 6300, priceMax: 9900,
-                        desc: { ru: 'Перелёт Красноярск → Екатеринбург (3 ч) + скорый электропоезд в Красноуфимск.', en: 'Flight to Yekaterinburg + express train to Krasnoufimsk.' }
-                    },
+                    { type: 'plane_train' },
                     {
                         type: 'train_direct', icon: '🚆',
                         title: { ru: 'Прямой поезд Транссибирской магистрали', en: 'Trans-Siberian Direct Train' },
@@ -380,31 +327,22 @@
                 distKm: 1970, lat: 47.2357, lon: 39.7015, isPopular: false,
                 options: [
                     {
-                        type: 'train_transfer', icon: '🚆',
-                        title: { ru: 'Поезд с пересадкой в Москве или Екатеринбурге', en: 'Train with a transfer in Moscow or Yekaterinburg' },
-                        badge: { ru: 'Требуется пересадка', en: 'Transfer required' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
+                        type: 'train_direct', icon: '🚆',
+                        title: { ru: 'Транзитный поезд или пересадка', en: 'Through train or transfer' },
+                        badge: { ru: 'Есть прямой № 116С (проверьте дату)', en: 'Direct #116C (check dates)' },
+                        time: { ru: 'зависит от маршрута и даты', en: 'depends on route and date' },
                         priceOneWay: 3600,
                         priceMin: 2900, priceMax: 4500,
-                        desc: { ru: 'Подтверждённого прямого поезда до Красноуфимска нет в проверенных источниках: планируйте пересадку и сверяйтесь с датой.', en: 'No confirmed direct train to Krasnoufimsk was found: plan a transfer and verify your date.' }
-                    },
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт в Екатеринбург (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Finist express' },
-                        badge: { ru: 'Оптимально по времени', en: 'Fastest connection' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 7200,
-                        priceMin: 5750, priceMax: 9000,
-                        desc: { ru: 'Вылет через хаб Сочи/Минводы в Екатеринбург (Кольцово) + экспресс «Финист» в Красноуфимск (или прямой скорый поезд).', en: 'Flight via Sochi/MinVody hub to Yekaterinburg (Koltsovo) + Finist express to Krasnoufimsk (or direct train).' }
+                        desc: { ru: 'Через Ростов-Главный в сторону Красноуфимска ходит прямой поезд № 116С «Адлер — Томск» и сезонные составы; в даты без прямого рейса планируйте пересадку в Москве или Екатеринбурге.', en: 'Direct through train #116C Adler–Tomsk and seasonal trains serve Rostov-Glavny to Krasnoufimsk; on other dates plan a transfer via Moscow or Yekaterinburg.' }
                     },
                     {
                         type: 'car', icon: '🚗',
-                        title: { ru: 'Автомобиль через Поволжье и Башкирию', en: 'Car via Volga & Bashkiria' },
+                        title: { ru: 'Автомобиль через Поволжье и Башкирию', en: 'Car via Volga & Bashkortostan' },
                         badge: { ru: 'Маршрут через Самару', en: 'Via Samara highway' },
                         time: { ru: '~27 ч 48 мин', en: '~27 h 48 min' },
                         priceOneWay: 9500,
                         priceMin: 7600, priceMax: 11900,
-                        desc: { ru: 'Маршрут по федеральным трассам через Саратов, Самару и Уфу прямо в Красноуфимск. Расход ~160 л бензина.', en: 'Via federal highways through Saratov, Samara, and Ufa to Krasnoufimsk.' }
+                        desc: { ru: 'Маршрут по федеральным трассам через Саратов, Самару и Уфу прямо в Красноуфимск. Расход ~160 л бензина.', en: 'Via federal highways through Saratov, Samara, and Ufa to Krasnoufimsk. ~160 liters of fuel.' }
                     }
                 ]
             },
@@ -414,21 +352,12 @@
                 options: [
                     {
                         type: 'train_transfer', icon: '🚆',
-                        title: { ru: 'Поезд с пересадкой в Москве или Екатеринбурге', en: 'Train with a transfer in Moscow or Yekaterinburg' },
-                        badge: { ru: 'Требуется пересадка', en: 'Transfer required' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
+                        title: { ru: 'Сезонный транзитный поезд или пересадка', en: 'Seasonal through train or transfer' },
+                        badge: { ru: 'По сезону / пересадка', en: 'Seasonal / transfer' },
+                        time: { ru: 'зависит от рейса и стыковки', en: 'depends on train and connection' },
                         priceOneWay: 3900,
                         priceMin: 3100, priceMax: 4900,
-                        desc: { ru: 'Подтверждённого прямого поезда до Красноуфимска нет в проверенных источниках: планируйте пересадку и сверяйтесь с датой.', en: 'No confirmed direct train to Krasnoufimsk was found: plan a transfer and verify your date.' }
-                    },
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт (Сочи/Минводы) в Кольцово + поезд', en: 'Flight + Express Train' },
-                        badge: { ru: 'Быстро по воздуху', en: 'Fast air connection' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 7500,
-                        priceMin: 6000, priceMax: 9400,
-                        desc: { ru: 'Перелёт до Екатеринбурга (Кольцово) + пересадка на скорый электропоезд «Финист».', en: 'Flight to Yekaterinburg (Koltsovo) + fast Finist express train to Krasnoufimsk.' }
+                        desc: { ru: 'От станции Краснодар-1 до Красноуфимска курсируют сезонные транзитные поезда (напр., № 522С, № 336С), а часть южных рейсов идёт через узловые станции края; вне сезона планируйте пересадку в Москве или Екатеринбурге.', en: 'Seasonal through trains (such as #522C, #336C) connect Krasnodar-1 to Krasnoufimsk, while other southern trains pass regional junctions; outside peak season plan a transfer via Moscow or Yekaterinburg.' }
                     },
                     {
                         type: 'car', icon: '🚗',
@@ -487,15 +416,7 @@
                         priceMin: 2150, priceMax: 3400,
                         desc: { ru: 'Прямое ж/д сообщение с вокзала Волгоград-1 до исторического вокзала в Красноуфимске (мастерская А. В. Щусева).', en: 'Direct train from Volgograd-1 terminal to the historic station in Krasnoufimsk (Shchusev workshop).' }
                     },
-                    {
-                        type: 'plane_train', icon: '✈️+🚆',
-                        title: { ru: 'Самолёт Волгоград → Екатеринбург (Кольцово) + экспресс «Финист»', en: 'Flight to Yekaterinburg (Koltsovo) + Finist express' },
-                        badge: { ru: 'Оптимально по времени', en: 'Best travel time' },
-                        time: { ru: 'зависит от стыковки', en: 'depends on the connection' },
-                        priceOneWay: 6400,
-                        priceMin: 5100, priceMax: 8000,
-                        desc: { ru: 'Перелёт Волгоград (Гумрак) → Екатеринбург (Кольцово, 2 ч) + электропоезд до Красноуфимска (~3 ч 22 мин).', en: 'Flight Volgograd to Yekaterinburg (2 h) + connecting express train to Krasnoufimsk (~3 h 22 min).' }
-                    },
+                    { type: 'plane_train' },
                     {
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль вдоль Волги через Самару', en: 'Car along Volga via Samara' },
@@ -652,8 +573,8 @@
                     "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
                 },
                 {
-                    "ru": "18:00 — Свободное время; при однодневной поездке — отъезд.",
-                    "en": "18:00 — Free time; departure for a one-day trip."
+                    "ru": "18:00 — Свободное время и отдых.",
+                    "en": "18:00 — Free time and rest."
                 }
             ]
         },
@@ -678,11 +599,11 @@
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
-                    "en": "14:30 — Former real and industrial school, 79 Lenina St.: view the building from outside."
+                    "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
                     "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s former apartment house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -720,8 +641,8 @@
                     "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
                 },
                 {
-                    "ru": "18:00 — Свободное время; при однодневной поездке — отъезд.",
-                    "en": "18:00 — Free time; departure for a one-day trip."
+                    "ru": "18:00 — Свободное время и отдых.",
+                    "en": "18:00 — Free time and rest."
                 }
             ]
         },
@@ -746,11 +667,11 @@
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
-                    "en": "14:30 — Former real and industrial school, 79 Lenina St.: view the building from outside."
+                    "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
                     "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s former apartment house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -817,8 +738,8 @@
                     "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
                 },
                 {
-                    "ru": "18:00 — Свободное время; при однодневной поездке — отъезд.",
-                    "en": "18:00 — Free time; departure for a one-day trip."
+                    "ru": "18:00 — Свободное время и отдых.",
+                    "en": "18:00 — Free time and rest."
                 }
             ]
         },
@@ -843,11 +764,11 @@
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
-                    "en": "14:30 — Former real and industrial school, 79 Lenina St.: view the building from outside."
+                    "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
                     "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s former apartment house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -893,7 +814,7 @@
             "places": [
                 {
                     "ru": "10:30 — Памятный знак Салавату Юлаеву на улице Салавата Юлаева.",
-                    "en": "10:30 — Salavat Yulaev memorial marker on Salavat Yulaev Street."
+                    "en": "10:30 — Salavat Yulayev memorial marker on Salavat Yulayev Street."
                 },
                 {
                     "ru": "12:00 — Казачья изба на ул. Риммы Горбуновой, 35: осмотр снаружи; доступ внутрь уточните заранее.",
@@ -992,7 +913,6 @@
                 footerLinkGuide: 'Памятка туриста',
                 footerLinkQuiz: 'Викторина',
                 footerCopy: '© 2026 «Красноуфимск: Сквозь эпохи». Выполнен в ходе индивидуального проекта.',
-                footerSchool: 'Школьный образовательный краеведческий проект',
                 footerLinkPrivacy: '🔒 Политика конфиденциальности и 152-ФЗ',
                 footerLinkSources: '📚 Источники',
                 daysOpt1: '1 день',
@@ -1058,7 +978,7 @@
                 mobileSeasonSummer: '☀️ Summer',
                 heroBadge: 'Smart Travel Calculator • 2026',
                 pageHeroTitle: 'How to get to & <span class="highlight">plan your trip</span> to Krasnoufimsk',
-                pageHeroDesc: 'Select your departure city, transport mode, and length of stay. The system instantly calculates travel time, transportation expenses, hotel stays, meal costs, and generates a personalized daily itinerary.',
+                pageHeroDesc: 'Select your departure city, transport mode, and length of stay. The system estimates travel time, approximate transport, accommodation and meal costs, and builds a recommended itinerary.',
                 citySectionTitle: 'Step 1. Where are you departing from?',
                 transSectionTitle: 'Step 2. Choose your transport mode',
                 transHint: '💡 Click any option below to apply it to your trip estimate',
@@ -1089,7 +1009,6 @@
                 footerLinkGuide: 'Tourist memo',
                 footerLinkQuiz: 'Historical quiz',
                 footerCopy: '© 2026 "Krasnoufimsk: Through the Ages". Completed as part of an individual project.',
-                footerSchool: 'School educational local history project',
                 footerLinkPrivacy: '🔒 Privacy Policy & 152-FZ',
                 footerLinkSources: '📚 Sources',
                 daysOpt1: '1 day',
@@ -1209,8 +1128,15 @@
 
             // Если в строке поиска указано имя выбранного города, обновляем его под язык
             const curSelectedCity = CITIES_DATA.find(c => c.id === currentCityId);
+            const prevCityNames = curSelectedCity ? [curSelectedCity.name.ru, curSelectedCity.name.en] : [];
+            if (curSelectedCity && curSelectedCity.isDynamic) {
+                if (curSelectedCity.regionByLang && curSelectedCity.regionByLang[currentLang]) {
+                    curSelectedCity.region = curSelectedCity.regionByLang[currentLang];
+                }
+                resolveDynamicCityTranslation(curSelectedCity, currentLang);
+            }
             if (searchInput && searchInput.value && curSelectedCity) {
-                if (searchInput.value === curSelectedCity.name.ru || searchInput.value === curSelectedCity.name.en) {
+                if (prevCityNames.includes(searchInput.value.trim())) {
                     searchInput.value = curSelectedCity.name[currentLang] || curSelectedCity.name.ru;
                 }
             }
@@ -1352,9 +1278,8 @@
                     }
                 }
                 const wrap = document.getElementById('season-dropdown-wrap');
-                const menu = document.getElementById('season-dropdown-menu');
-                if (wrap && menu && !wrap.contains(e.target)) {
-                    menu.classList.remove('show');
+                if (wrap && !wrap.contains(e.target)) {
+                    closeSeasonMenu(false);
                 }
                 const citySearchWrap = document.querySelector('.city-search-container');
                 const cityDropdown = document.getElementById('city-search-dropdown');
@@ -1362,18 +1287,12 @@
                     cityDropdown.classList.remove('show');
                 }
                 const hotelWrap = document.getElementById('hotel-custom-wrap');
-                const hotelMenu = document.getElementById('hotel-menu');
-                if (hotelWrap && hotelMenu && !hotelWrap.contains(e.target)) {
-                    hotelWrap.classList.remove('open');
-                    hotelMenu.classList.remove('show');
-                    document.getElementById('hotel-trigger')?.classList.remove('active');
+                if (hotelWrap && !hotelWrap.contains(e.target) && closeCustomSelect('hotel', false)) {
+                    syncCustomSelectAria();
                 }
                 const foodWrap = document.getElementById('food-custom-wrap');
-                const foodMenu = document.getElementById('food-menu');
-                if (foodWrap && foodMenu && !foodWrap.contains(e.target)) {
-                    foodWrap.classList.remove('open');
-                    foodMenu.classList.remove('show');
-                    document.getElementById('food-trigger')?.classList.remove('active');
+                if (foodWrap && !foodWrap.contains(e.target) && closeCustomSelect('food', false)) {
+                    syncCustomSelectAria();
                 }
             });
 
@@ -1417,10 +1336,28 @@
             return 'autumn';
         }
 
+        function closeSeasonMenu(restoreFocus = false) {
+            const menu = document.getElementById('season-dropdown-menu');
+            const toggle = document.getElementById('btn-season-toggle');
+            const wasOpen = !!(menu && menu.classList.contains('show'));
+            const focusInside = !!(wasOpen && menu && document.activeElement && menu.contains(document.activeElement));
+            if (menu) menu.classList.remove('show');
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', 'false');
+                if (restoreFocus && wasOpen && (focusInside || document.activeElement === toggle)) {
+                    toggle.focus();
+                }
+            }
+            return wasOpen;
+        }
+
         function toggleSeasonMenu(e) {
             if (e) e.stopPropagation();
             const menu = document.getElementById('season-dropdown-menu');
-            if (menu) menu.classList.toggle('show');
+            const toggle = document.getElementById('btn-season-toggle');
+            if (!menu) return;
+            const isOpen = menu.classList.toggle('show');
+            if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
 
         function applySeason(season, save = true) {
@@ -1464,8 +1401,7 @@
             });
 
             // Закрываем меню в шапке
-            const menu = document.getElementById('season-dropdown-menu');
-            if (menu) menu.classList.remove('show');
+            closeSeasonMenu(false);
 
             // Обновляем чек-лист сборов в дорогу под новый сезон
             if (typeof renderChecklist === 'function') {
@@ -1824,14 +1760,21 @@
 
         // Поддержка закрытия модальных окон и меню по клавише Escape
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeWeatherModal();
-                if (typeof closeMobilePanel === 'function') closeMobilePanel();
-                const hotelWrap = document.getElementById('hotel-custom-wrap');
-                const foodWrap = document.getElementById('food-custom-wrap');
-                if (hotelWrap) hotelWrap.classList.remove('open');
-                if (foodWrap) foodWrap.classList.remove('open');
+            if (e.key !== 'Escape') return;
+            closeWeatherModal();
+            if (typeof closeMobilePanel === 'function') closeMobilePanel();
+            closeSeasonMenu(true);
+            const cityDropdown = document.getElementById('city-search-dropdown');
+            if (cityDropdown && cityDropdown.classList.contains('show')) {
+                const searchInput = document.getElementById('city-search-input');
+                const insideSearch = !!(searchInput && (document.activeElement === searchInput || cityDropdown.contains(document.activeElement)));
+                cityDropdown.classList.remove('show');
+                if (insideSearch && document.activeElement !== searchInput) searchInput.focus();
             }
+            const hotelClosed = closeCustomSelect('hotel', true);
+            const foodClosed = closeCustomSelect('food', true);
+            if (hotelClosed || foodClosed) syncCustomSelectAria();
+            closeTripCalendar(true);
         });
 
         async function refreshWeatherWithAnimation() {
@@ -2129,7 +2072,7 @@
             safeStorageSet(GEOCODING_CACHE_KEY, JSON.stringify(cache));
         }
 
-        // Расчёт расстояния между координатами с учётом извилистости уральских дорог (~1.25)
+        // Расчёт расстояния по прямой (формула гаверсинуса) и ориентировочной дороги (~1.4×)
         function calculateHaversineKm(lat1, lon1, lat2 = 56.6160, lon2 = 57.7660) {
             const R = 6371; // Радиус Земли в км
             const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -2138,16 +2081,107 @@
                       Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
                       Math.sin(dLon / 2) * Math.sin(dLon / 2);
             const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            const straight = R * c;
-            return Math.max(15, Math.round(straight * 1.25));
+            return Math.max(1, Math.round(R * c));
+        }
+
+        function estimateDynamicRoadKm(straightKm) {
+            return Math.max(15, Math.round(straightKm * 1.4));
+        }
+
+        const geoTranslatedNamesCache = {};
+        const geoTranslationInFlight = new Set();
+
+        function transliterateRuToLat(text) {
+            if (!text || !/[А-Яа-яЁё]/.test(text)) return text;
+            const singleMap = {
+                'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'ж': 'zh', 'з': 'z',
+                'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+                'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh',
+                'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ъ': '', 'ы': 'y', 'ь': '',
+                'э': 'e', 'ю': 'yu', 'я': 'ya', 'ё': 'yo'
+            };
+            const vowelsAndSigns = /[аеёиоуыэюяьъ]/i;
+            let out = '';
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const low = ch.toLowerCase();
+                let mapped = null;
+                if (low === 'е') {
+                    const prev = i > 0 ? text[i - 1] : '';
+                    const isSoftStart = i === 0 || !/[А-Яа-яЁё]/.test(prev) || vowelsAndSigns.test(prev);
+                    mapped = isSoftStart ? 'ye' : 'e';
+                } else if (Object.prototype.hasOwnProperty.call(singleMap, low)) {
+                    mapped = singleMap[low];
+                }
+                if (mapped === null) {
+                    out += ch;
+                } else if (ch !== low && mapped.length > 0) {
+                    out += mapped.charAt(0).toUpperCase() + mapped.slice(1);
+                } else {
+                    out += mapped;
+                }
+            }
+            return out;
+        }
+
+        async function resolveDynamicCityTranslation(city, targetLang) {
+            if (!city || !city.isDynamic || !city.geoId) return;
+            const langParam = (targetLang === 'en') ? 'en' : 'ru';
+            if (city.localizedLangs && city.localizedLangs[langParam]) return;
+
+            const cacheKey = `${city.geoId}_${langParam}`;
+            if (geoTranslatedNamesCache[cacheKey] && geoTranslatedNamesCache[cacheKey].name) {
+                city.name[langParam] = geoTranslatedNamesCache[cacheKey].name;
+                if (geoTranslatedNamesCache[cacheKey].region && city.regionByLang) {
+                    city.regionByLang[langParam] = geoTranslatedNamesCache[cacheKey].region;
+                }
+                city.localizedLangs = city.localizedLangs || {};
+                city.localizedLangs[langParam] = true;
+                return;
+            }
+
+            if (navigator.onLine === false || geoTranslationInFlight.has(cacheKey)) return;
+            geoTranslationInFlight.add(cacheKey);
+            try {
+                const url = `https://geocoding-api.open-meteo.com/v1/get?id=${encodeURIComponent(city.geoId)}&language=${langParam}&format=json`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || typeof data.name !== 'string' || !data.name.trim()) return;
+                const localizedName = data.name.trim().slice(0, 160);
+                const localizedRegion = String(data.admin1 || data.country || '').slice(0, 160);
+                const prevName = city.name[langParam];
+                city.name[langParam] = localizedName;
+                city.localizedLangs = city.localizedLangs || {};
+                city.localizedLangs[langParam] = true;
+                if (localizedRegion && city.regionByLang) city.regionByLang[langParam] = localizedRegion;
+                geoTranslatedNamesCache[cacheKey] = { name: localizedName, region: localizedRegion };
+
+                if (currentCityId === city.id && currentLang === langParam) {
+                    if (localizedRegion) city.region = localizedRegion;
+                    const searchInput = document.getElementById('city-search-input');
+                    if (searchInput) {
+                        const v = searchInput.value.trim();
+                        if (v === prevName || v === city.name.ru || v === city.name.en) {
+                            searchInput.value = localizedName;
+                        }
+                    }
+                    renderCitySelectors();
+                    updateCityView(currentCityId);
+                }
+            } catch (_) {
+                // Keep existing or transliterated fallback quietly when offline or unavailable.
+            } finally {
+                geoTranslationInFlight.delete(cacheKey);
+            }
         }
 
         // Динамическое создание объекта города с логистикой и ценами для любого населённого пункта
-        function createDynamicCity(geoItem) {
+        function createDynamicCity(geoItem, sourceLang = 'ru') {
             const lat = geoItem.latitude;
             const lon = geoItem.longitude;
             const straightKm = calculateHaversineKm(lat, lon);
-            const roadKm = Math.max(1, Math.round(straightKm * 1.3));
+            const roadKm = estimateDynamicRoadKm(straightKm);
             const cityName = geoItem.name;
             const regionName = geoItem.admin1 || geoItem.country || '';
             const carHours = Math.max(1, Math.round(roadKm / 70));
@@ -2166,8 +2200,8 @@
                     time: { ru: carTimeRu, en: carTimeEn },
                     priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
                     desc: {
-                        ru: `Расчётная базовая дистанция ${straightKm} км × коэффициент 1,3. Базовая дистанция получена из расстояния по прямой с коэффициентом 1,25 и минимумом 15 км. Топливо ≈${fuelLiters.toFixed(0)} л при 8,5 л/100 км; платные участки, пробки и остановки не учтены. Постройте фактический маршрут в навигаторе.`,
-                        en: `Estimated base distance ${straightKm} km × a factor of 1.3. The base distance is calculated from the straight-line distance using a factor of 1.25 and a minimum of 15 km. Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km; tolls, traffic and stops are excluded. Build the actual route in a navigator.`
+                        ru: `Расчёт от расстояния по прямой (~${straightKm} км) с дорожным коэффициентом 1,4 и минимумом 15 км. Топливо ≈${fuelLiters.toFixed(0)} л при 8,5 л/100 км; платные участки, пробки и остановки не учтены. Постройте фактический маршрут в навигаторе.`,
+                        en: `Estimated from the straight-line distance (~${straightKm} km) using a 1.4 road factor and a 15 km minimum. Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km; tolls, traffic and stops are excluded. Build the actual route in a navigator.`
                     }
                 },
                 {
@@ -2183,7 +2217,26 @@
                 }
             ];
             options.push(makeFlightOption(null));
-            return { id: 'geo_' + geoItem.id, name: { ru: cityName, en: cityName }, region: regionName, distKm: roadKm, straightKm: straightKm, distanceKind: 'road-estimate', lat: lat, lon: lon, isPopular: false, isDynamic: true, options: options };
+            const langKey = (sourceLang === 'en') ? 'en' : 'ru';
+            const nameRu = cityName;
+            const nameEn = (langKey === 'en') ? cityName : transliterateRuToLat(cityName);
+            const regionEn = (langKey === 'en') ? regionName : transliterateRuToLat(regionName);
+            return {
+                id: 'geo_' + geoItem.id,
+                geoId: geoItem.id,
+                name: { ru: nameRu, en: nameEn },
+                localizedLangs: { [langKey]: true },
+                regionByLang: { [langKey]: regionName, en: regionEn },
+                region: regionName,
+                distKm: roadKm,
+                straightKm: straightKm,
+                distanceKind: 'road-estimate',
+                lat: lat,
+                lon: lon,
+                isPopular: false,
+                isDynamic: true,
+                options: options
+            };
         }
 
         // Запрос к Open-Meteo Geocoding API (без ключей, бесплатный и надёжный)
@@ -2259,13 +2312,15 @@
         function selectDynamicCity(cityId) {
             const geoItem = externalGeoResults.find(g => ('geo_' + g.id) === cityId);
             if (geoItem) {
-                const fullCity = createDynamicCity(geoItem);
+                const sourceLang = (currentLang === 'en') ? 'en' : 'ru';
+                const fullCity = createDynamicCity(geoItem, sourceLang);
                 const existingIdx = CITIES_DATA.findIndex(c => c.id === fullCity.id);
                 if (existingIdx === -1) {
                     CITIES_DATA.unshift(fullCity);
                 } else {
                     CITIES_DATA[existingIdx] = fullCity;
                 }
+                resolveDynamicCityTranslation(fullCity, sourceLang === 'en' ? 'ru' : 'en');
             }
             selectCity(cityId);
         }
@@ -2345,7 +2400,7 @@
                 html += `<div class="city-search-divider">${dict.geoSearchDivider || '🌍 Найденные города и населённые пункты:'}</div>`;
                 externalGeoResults.forEach(item => {
                     count++;
-                    const dist = calculateHaversineKm(item.latitude, item.longitude);
+                    const dist = estimateDynamicRoadKm(calculateHaversineKm(item.latitude, item.longitude));
                     const regionLabel = item.admin1 ? `${item.admin1}, ${item.country}` : item.country;
                     html += `
                         <div class="city-search-dropdown-item" data-city-id="geo_${item.id}" data-city-action="dynamic">
@@ -2724,11 +2779,18 @@
             txt.textContent = tripDate ? formatTripDateDisplay(tripDate) : (currentLang === 'en' ? 'dd.mm.yyyy' : 'дд.мм.гггг');
             txt.classList.toggle('is-placeholder', !tripDate);
         }
-        function closeTripCalendar() {
+        function closeTripCalendar(restoreFocus = false) {
             const cal = document.getElementById('trip-calendar');
             const btn = document.getElementById('trip-date-btn');
+            const wasOpen = !!(cal && !cal.hidden);
+            const focusInside = !!(wasOpen && cal && document.activeElement && cal.contains(document.activeElement));
             if (cal) cal.hidden = true;
-            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                if (restoreFocus && wasOpen && (focusInside || document.activeElement === btn)) {
+                    btn.focus();
+                }
+            }
         }
         function toggleTripCalendar(ev) {
             if (ev) ev.stopPropagation();
@@ -2754,7 +2816,7 @@
         function pickTripDate(iso) {
             const hidden = document.getElementById('trip-date-input');
             if (hidden) hidden.value = iso || '';
-            closeTripCalendar();
+            closeTripCalendar(true);
             onTripDateChange(iso || '');
             updateTripDateButtonText();
         }
@@ -2811,10 +2873,7 @@
             if (!wrap || !cal || cal.hidden) return;
             const path = typeof e.composedPath === 'function' ? e.composedPath() : null;
             const inside = path ? path.indexOf(wrap) !== -1 : wrap.contains(e.target);
-            if (!inside) closeTripCalendar();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeTripCalendar();
+            if (!inside) closeTripCalendar(false);
         });
 
         const HOTEL_OPTIONS_DATA = {
@@ -2826,7 +2885,7 @@
             2800: {
                 icon: '🏨',
                 ru: { title: 'Гостиница «Центральная» / «Ковчег»', price: '~2 800 ₽ / сутки', short: 'Гостиница «Центральная» / «Ковчег» (~2 800 ₽)' },
-                en: { title: 'Hotel «Tsentralnaya» / «Kovcheg»', price: '~2,800 ₽ / night', short: 'Hotel «Tsentralnaya» / «Kovcheg» (~2,800 ₽)' }
+                en: { title: 'Hotel "Tsentralnaya" / "Kovcheg"', price: '~2,800 ₽ / night', short: 'Hotel "Tsentralnaya" / "Kovcheg" (~2,800 ₽)' }
             },
             4200: {
                 icon: '⭐',
@@ -2864,88 +2923,58 @@
             });
         }
 
-        function toggleCustomSelect(type) {
-            const hotelWrap = document.getElementById('hotel-custom-wrap');
-            const hotelMenu = document.getElementById('hotel-menu');
-            const hotelTrigger = document.getElementById('hotel-trigger');
-            const foodWrap = document.getElementById('food-custom-wrap');
-            const foodMenu = document.getElementById('food-menu');
-            const foodTrigger = document.getElementById('food-trigger');
-
-            if (type === 'hotel') {
-                if (foodWrap) foodWrap.classList.remove('open');
-                if (foodMenu) foodMenu.classList.remove('show');
-                if (foodTrigger) foodTrigger.classList.remove('active');
-                if (hotelWrap) hotelWrap.classList.toggle('open');
-                if (hotelMenu) hotelMenu.classList.toggle('show');
-                if (hotelTrigger) hotelTrigger.classList.toggle('active');
-            } else if (type === 'food') {
-                if (hotelWrap) hotelWrap.classList.remove('open');
-                if (hotelMenu) hotelMenu.classList.remove('show');
-                if (hotelTrigger) hotelTrigger.classList.remove('active');
-                if (foodWrap) foodWrap.classList.toggle('open');
-                if (foodMenu) foodMenu.classList.toggle('show');
-                if (foodTrigger) foodTrigger.classList.toggle('active');
+        function closeCustomSelect(type, restoreFocus = false) {
+            const wrap = document.getElementById(type + '-custom-wrap');
+            const menu = document.getElementById(type + '-menu');
+            const trigger = document.getElementById(type + '-trigger');
+            const wasOpen = !!(wrap && wrap.classList.contains('open'));
+            const activeInside = !!(wrap && document.activeElement && wrap.contains(document.activeElement));
+            if (wrap) wrap.classList.remove('open');
+            if (menu) menu.classList.remove('show');
+            if (trigger) trigger.classList.remove('active');
+            if (restoreFocus && wasOpen && (activeInside || document.activeElement === trigger) && trigger) {
+                trigger.focus();
             }
-                    syncCustomSelectAria();
+            return wasOpen;
+        }
+
+        function toggleCustomSelect(type) {
+            const other = type === 'hotel' ? 'food' : 'hotel';
+            closeCustomSelect(other, false);
+            const wrap = document.getElementById(type + '-custom-wrap');
+            const menu = document.getElementById(type + '-menu');
+            const trigger = document.getElementById(type + '-trigger');
+            if (wrap) wrap.classList.toggle('open');
+            if (menu) menu.classList.toggle('show');
+            if (trigger) trigger.classList.toggle('active');
+            syncCustomSelectAria();
+        }
+
+        function selectCustomOptionByVal(type, val) {
+            const select = document.getElementById(type + '-select');
+            if (select) select.value = val;
+            closeCustomSelect(type, false);
+            const menu = document.getElementById(type + '-menu');
+            if (menu) {
+                menu.querySelectorAll('.custom-select-option').forEach(opt => {
+                    opt.classList.toggle('selected', parseInt(opt.getAttribute('data-val'), 10) === val);
+                });
+            }
+            updateCustomSelectLabels();
+            recalculateBudget();
+            syncCustomSelectAria();
+            const trigger = document.getElementById(type + '-trigger');
+            if (trigger) trigger.focus();
         }
 
         function chooseHotel(val, el) {
-            val = parseInt(val, 10);
-            hotelCostPerNight = val;
-            const select = document.getElementById('hotel-select');
-            if (select) select.value = val;
-
-            const wrap = document.getElementById('hotel-custom-wrap');
-            if (wrap) wrap.classList.remove('open');
-
-            const menu = document.getElementById('hotel-menu');
-            if (menu) {
-                menu.querySelectorAll('.custom-select-option').forEach(opt => {
-                    if (parseInt(opt.getAttribute('data-val'), 10) === val) {
-                        opt.classList.add('selected');
-                    } else {
-                        opt.classList.remove('selected');
-                    }
-                });
-                menu.classList.remove('show');
-            }
-            const trigger = document.getElementById('hotel-trigger');
-            if (trigger) trigger.classList.remove('active');
-
-            updateCustomSelectLabels();
-            recalculateBudget();
-                    syncCustomSelectAria();
-            const hotelTriggerFocus = document.getElementById('hotel-trigger'); if (hotelTriggerFocus) hotelTriggerFocus.focus();
+            hotelCostPerNight = parseInt(val, 10);
+            selectCustomOptionByVal('hotel', hotelCostPerNight);
         }
 
         function chooseFood(val, el) {
-            val = parseInt(val, 10);
-            foodCostPerDayPerPerson = val;
-            const select = document.getElementById('food-select');
-            if (select) select.value = val;
-
-            const wrap = document.getElementById('food-custom-wrap');
-            if (wrap) wrap.classList.remove('open');
-
-            const menu = document.getElementById('food-menu');
-            if (menu) {
-                menu.querySelectorAll('.custom-select-option').forEach(opt => {
-                    if (parseInt(opt.getAttribute('data-val'), 10) === val) {
-                        opt.classList.add('selected');
-                    } else {
-                        opt.classList.remove('selected');
-                    }
-                });
-                menu.classList.remove('show');
-            }
-            const trigger = document.getElementById('food-trigger');
-            if (trigger) trigger.classList.remove('active');
-
-            updateCustomSelectLabels();
-            recalculateBudget();
-                    syncCustomSelectAria();
-            const foodTriggerFocus = document.getElementById('food-trigger'); if (foodTriggerFocus) foodTriggerFocus.focus();
+            foodCostPerDayPerPerson = parseInt(val, 10);
+            selectCustomOptionByVal('food', foodCostPerDayPerPerson);
         }
 
         function updateCustomSelectLabels() {
@@ -3068,7 +3097,7 @@
             },
             {
                 "ru": "Доходный дом К. А. Шевелина на улице Рогозинниковых, 35 — осмотр снаружи.",
-                "en": "View K. A. Shevelin’s former apartment house at 35 Rogozinnikovykh St. from outside."
+                "en": "View K. A. Shevelin’s revenue house at 35 Rogozinnikovykh St. from outside."
             },
             {
                 "ru": "Свободное время в центре; порядок точек и транспорт выберите по карте.",
@@ -3084,7 +3113,7 @@
         "places": [
             {
                 "ru": "Прогулка по открытым участкам набережной Уфы: скульптуры геликоприона и девочки с самолётиком.",
-                "en": "Walk along open parts of the Ufa embankment: the Helicoprion and Girl with a Toy Plane sculptures."
+                "en": "Walk along open parts of the Ufa embankment: the Helicoprion and Girl with an Airplane sculptures."
             },
             {
                 "ru": "Найдите композицию «Бравый казак» и сравните её с историей крепости в карточках сайта.",
@@ -3124,7 +3153,7 @@
         "places": [
             {
                 "ru": "Осмотрите снаружи бывшее реальное и промышленное училище на улице Ленина, 79.",
-                "en": "View the former real and industrial school at 79 Lenina St. from outside."
+                "en": "View the former Real and Industrial School at 79 Lenina St. from outside."
             },
             {
                 "ru": "Вернитесь к зданию бывшей земской управы на Советской, 17 и прочитайте его карточку на сайте.",
@@ -3168,7 +3197,7 @@
             },
             {
                 "ru": "Если удобно добраться, осмотрите памятный знак Салавату Юлаеву на одноимённой улице.",
-                "en": "If convenient, visit the Salavat Yulaev memorial marker on the street of the same name."
+                "en": "If convenient, visit the Salavat Yulayev memorial marker on the street of the same name."
             },
             {
                 "ru": "Соблюдайте уважительное поведение; время на дорогу между точками планируйте самостоятельно.",
@@ -3483,7 +3512,7 @@
                 items.push({
                     id: 'car_nav',
                     icon: '🚗',
-                    text: isEn ? 'Downloaded offline Yandex Maps / navigator (Ural canyons have no signal)' : 'Скачанные офлайн-карты в Яндекс.Навигаторе (в логах и низинах пропадает связь)'
+                    text: isEn ? 'Downloaded offline Yandex Maps / navigator (Ural valleys and lowlands can lose signal)' : 'Скачанные офлайн-карты в Яндекс.Навигаторе (в логах и низинах пропадает связь)'
                 });
                 items.push({
                     id: 'car_tools',
@@ -3494,7 +3523,7 @@
                 items.push({
                     id: 'train_comfort',
                     icon: '🎧',
-                    text: isEn ? 'Noise-cancelling headphones, neck pillow & offline audio guides' : 'Наушники, дорожная подушка и сохранённые аудиогиды по Красноуфимску'
+                    text: isEn ? 'Headphones, neck pillow & saved PDF town guide' : 'Наушники, дорожная подушка и сохранённая PDF-памятка по городу'
                 });
             }
 
@@ -3618,7 +3647,7 @@
 
 /* ---- next original script block ---- */
 
-(function(){function initBackToTop(){var b=document.getElementById('btn-back-to-top');if(!b)return;function t(){b.classList.toggle('show',window.scrollY>600);}window.addEventListener('scroll',t,{passive:true});t();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initBackToTop);}else{initBackToTop();}})();
+(function(){function initBackToTop(){var b=document.getElementById('btn-back-to-top'),tId=null;function onScroll(){if(b)b.classList.toggle('show',window.scrollY>600);if(!document.body.classList.contains('page-is-scrolling'))document.body.classList.add('page-is-scrolling');clearTimeout(tId);tId=setTimeout(function(){document.body.classList.remove('page-is-scrolling');},160);}window.addEventListener('scroll',onScroll,{passive:true});onScroll();if(b)b.addEventListener('click',function(){window.scrollTo({top:0,behavior:(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initBackToTop);}else{initBackToTop();}})();
 
 // Измеряем полную высоту сметы: у высокой карточки закрепляется нижний край,
 // а отдельная прокрутка внутри неё не создаётся.

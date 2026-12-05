@@ -5,14 +5,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
-    <meta name="description" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
+    <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon.png?v=7">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=7">
-    <meta name="theme-color" content="#0f172a">
+    <link rel="shortcut icon" href="images/favicon.ico" data-root-href="images/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico" data-root-href="images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon.png?v=7" data-root-href="images/favicon.png?v=7">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=7" data-root-href="images/apple-touch-icon.png?v=7">
+    <meta name="theme-color" id="theme-color-meta" content="#faf7f2">
     <style>
+        :root {
+            --main-color: #d9651a;
+            --main-hover: #b84f0e;
+            --accent-soft: #faede1;
+            --dark-accent: #ffb279;
+            --focus-ring: var(--main-color);
+            --bg-body: #faf7f2;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --border-card: rgba(217, 101, 26, 0.18);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.14);
+            --glow-opacity: 0.22;
+        }
+
+        body.season-winter {
+            --main-color: #0284c7;
+            --main-hover: #0369a1;
+            --accent-soft: #e0f2fe;
+            --dark-accent: #86d5ff;
+            --bg-body: #e6f2fd;
+            --bg-card: rgba(244, 250, 255, 0.95);
+            --border-card: rgba(2, 132, 199, 0.22);
+        }
+
+        body.season-spring {
+            --main-color: #16a34a;
+            --main-hover: #15803d;
+            --accent-soft: #dcfce7;
+            --dark-accent: #86e8a6;
+            --bg-body: #eaf6ee;
+            --bg-card: rgba(246, 254, 249, 0.95);
+            --border-card: rgba(22, 163, 74, 0.22);
+        }
+
+        body.season-summer {
+            --main-color: #0d9488;
+            --main-hover: #0f766e;
+            --accent-soft: #ccfbf1;
+            --dark-accent: #72e4d6;
+            --bg-body: #e6f6f5;
+            --bg-card: rgba(244, 254, 253, 0.95);
+            --border-card: rgba(13, 148, 136, 0.22);
+        }
+
+        body.season-autumn {
+            --main-color: #d9651a;
+            --main-hover: #b84f0e;
+            --accent-soft: #faede1;
+            --dark-accent: #ffb279;
+            --bg-body: #faf7f2;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --border-card: rgba(217, 101, 26, 0.18);
+        }
+
+        body.dark-theme {
+            --bg-body: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.84);
+            --border-card: rgba(255, 255, 255, 0.14);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --accent-soft: rgba(255, 255, 255, 0.08);
+            --focus-ring: var(--dark-accent);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            --glow-opacity: 0.28;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -25,53 +92,101 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-            color: #f8fafc;
+            position: relative;
+            overflow-x: hidden;
+            background: var(--bg-body);
+            color: var(--text-main);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            padding: 24px;
+            padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             text-align: center;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 20% 20%, var(--main-color), transparent 48%),
+                        radial-gradient(circle at 82% 78%, var(--dark-accent), transparent 52%);
+            opacity: var(--glow-opacity);
+            z-index: 0;
         }
 
         .error-card {
-            background: rgba(30, 41, 59, 0.7);
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            z-index: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
             border-radius: 24px;
-            padding: 48px 32px;
+            padding: 36px 28px 34px;
             max-width: 520px;
             width: 100%;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 40px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-card);
+            background: var(--accent-soft);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--main-color);
+            transform: translateY(-1px);
         }
 
         .error-badge {
             display: inline-block;
-            font-size: 4rem;
-            margin-bottom: 12px;
+            font-size: 3.6rem;
+            line-height: 1;
+            margin-bottom: 10px;
         }
 
         .error-code {
-            font-size: 3rem;
+            font-size: 3.2rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            line-height: 1.05;
+            background: linear-gradient(135deg, var(--main-color), var(--dark-accent));
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 12px;
-            letter-spacing: -0.05em;
+            letter-spacing: -0.04em;
         }
 
         .error-title {
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 12px;
-            color: #f1f5f9;
+            color: var(--text-main);
         }
 
         .error-desc {
             font-size: 1rem;
             line-height: 1.6;
-            color: #94a3b8;
-            margin-bottom: 32px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
         }
 
         .btn-home {
@@ -79,72 +194,390 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            background: linear-gradient(135deg, #0284c7, #2563eb);
+            background: linear-gradient(135deg, var(--main-color), var(--main-hover));
             color: #ffffff;
             text-decoration: none;
-            padding: 14px 28px;
+            padding: 14px 26px;
             border-radius: 12px;
             font-weight: 600;
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.4);
+            box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.28);
         }
 
         .btn-home:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 25px -5px rgba(2, 132, 199, 0.6);
+            box-shadow: 0 14px 26px -6px rgba(15, 23, 42, 0.36);
+        }
+
+        .secondary-links {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .secondary-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 6px 12px;
+            color: var(--main-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.96rem;
+        }
+
+        body.dark-theme .secondary-link {
+            color: var(--dark-accent);
+        }
+
+        .secondary-link:hover {
+            text-decoration: underline;
+        }
+
+        .countdown-line {
+            margin-top: 22px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
         }
 
         :focus-visible {
-            outline: 2px solid #38bdf8;
+            outline: 3px solid var(--focus-ring);
             outline-offset: 3px;
-            border-radius: 4px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 400px) {
+            .error-card {
+                padding: 24px 18px 22px;
+                border-radius: 20px;
+            }
+            .error-title {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 340px) {
+            body {
+                padding: 12px 10px;
+            }
+            .error-card {
+                padding: 18px 14px 16px;
+                border-radius: 18px;
+            }
+            .card-controls {
+                margin-bottom: 10px;
+            }
+            .error-badge {
+                font-size: 2.6rem;
+                margin-bottom: 6px;
+            }
+            .error-code {
+                font-size: 2.5rem;
+                margin-bottom: 8px;
+            }
+            .error-title {
+                font-size: 1.2rem;
+                margin-bottom: 8px;
+            }
+            .error-desc {
+                font-size: 0.92rem;
+                line-height: 1.45;
+                margin-bottom: 18px;
+            }
+            .btn-home {
+                width: 100%;
+                padding: 12px 14px;
+                font-size: 0.95rem;
+            }
+            .secondary-links {
+                margin-top: 10px;
+                gap: 2px;
+            }
+            .secondary-link {
+                min-height: 38px;
+                padding: 5px 8px;
+                font-size: 0.9rem;
+            }
+            .countdown-line {
+                margin-top: 12px;
+                font-size: 0.82rem;
+            }
+        }
+
+        @media (max-height: 520px) {
+            body {
+                padding: 12px 16px;
+            }
+            .error-card {
+                max-width: 600px;
+                padding: 16px 22px 14px;
+            }
+            .card-controls {
+                margin-bottom: 6px;
+            }
+            .error-badge {
+                font-size: 2.2rem;
+                margin-bottom: 4px;
+            }
+            .error-code {
+                font-size: 2.2rem;
+                margin-bottom: 4px;
+            }
+            .error-title {
+                font-size: 1.2rem;
+                margin-bottom: 6px;
+            }
+            .error-desc {
+                font-size: 0.9rem;
+                line-height: 1.4;
+                margin-bottom: 12px;
+            }
+            .btn-home {
+                padding: 10px 20px;
+                font-size: 0.94rem;
+            }
+            .secondary-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 4px 12px;
+                margin-top: 8px;
+            }
+            .secondary-link {
+                min-height: 36px;
+                padding: 4px 8px;
+                font-size: 0.88rem;
+            }
+            .countdown-line {
+                margin-top: 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (min-width: 1800px) {
+            .error-card {
+                max-width: 600px;
+                padding: 44px 38px 40px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body, .ctrl-btn, .btn-home {
+                transition: none;
+            }
+            .ctrl-btn:hover, .btn-home:hover {
+                transform: none;
+            }
         }
     </style>
 </head>
 
 <body>
     <main class="error-card">
-        <div class="error-badge">🦅</div>
+        <div class="card-controls">
+            <button type="button" class="ctrl-btn" id="lang-btn" aria-label="Сменить язык">🌐 EN</button>
+            <button type="button" class="ctrl-btn" id="theme-btn" aria-label="Сменить тему">🌙</button>
+        </div>
+        <div class="error-badge" aria-hidden="true">🦅</div>
         <div class="error-code">404</div>
-        <h1 class="error-title">Страница не найдена</h1>
-        <p class="error-desc">Похоже, эта тропа истории ещё не исследована или адрес был введён с опечаткой. Вернитесь к интерактивному путеводителю по Красноуфимску.</p>
+        <h1 class="error-title" id="err-title">Страница не найдена</h1>
+        <p class="error-desc" id="err-desc">Похоже, эта тропа истории ещё не исследована или адрес был введён с опечаткой. Вернитесь к интерактивному путеводителю по Красноуфимску.</p>
         <a href="index.html" class="btn-home" data-root-link="index.html">
-            <span>🏛️</span>
-            <span>Вернуться в путеводитель</span>
+            <span aria-hidden="true">🏛️</span>
+            <span id="err-home">Вернуться в путеводитель</span>
         </a>
-        <p style="margin-top:18px"><a href="index.html#map" data-root-link="index.html#map" style="color:#7dd3fc">Смотреть карту достопримечательностей</a></p>
-        <p style="margin-top:10px"><a href="planner.html" data-root-link="planner.html" style="color:#7dd3fc">Открыть планировщик поездки</a></p>
-        <p style="margin-top:22px;color:#64748b;font-size:.9rem">Автоматический возврат на главную через <span id="countdown">15</span> с…</p>
+        <div class="secondary-links">
+            <a href="index.html#sights-map-card" class="secondary-link" id="err-map" data-root-link="index.html#sights-map-card">Смотреть карту достопримечательностей</a>
+            <a href="planner.html" class="secondary-link" id="err-planner" data-root-link="planner.html">Открыть планировщик поездки</a>
+        </div>
+        <p class="countdown-line" id="err-countdown-line">Автоматический возврат на главную через <span id="countdown">15</span> с…</p>
     </main>
     <script>
-        // Ссылки относительные: работают и из распакованного архива (file://), и на GitHub Pages
-        // в подпапке репозитория. Если ошибочный URL вложенный (site/repo/foo/bar), скрипт
-        // поднимается по каталогам, пока не найдёт корень сайта, и подставляет префикс ../
         (function () {
+            function safeGet(key) {
+                try { return window.localStorage.getItem(key); } catch (e) { return null; }
+            }
+            function safeSet(key, val) {
+                try { window.localStorage.setItem(key, val); } catch (e) {}
+            }
+
+            // 1. Язык (по ?lang=..., памяти сайта или умолчанию RU)
+            var currentLang = 'ru';
+            try {
+                var qLang = new URLSearchParams(window.location.search).get('lang');
+                if (qLang === 'ru' || qLang === 'en') {
+                    safeSet('krasnoufimsk_lang', qLang);
+                    currentLang = qLang;
+                } else if (safeGet('krasnoufimsk_lang') === 'en') {
+                    currentLang = 'en';
+                }
+            } catch (e) {}
+
+            var dict = {
+                ru: {
+                    docTitle: '404 — Страница не найдена | Красноуфимск: Сквозь эпохи',
+                    docDesc: 'Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».',
+                    title: 'Страница не найдена',
+                    desc: 'Похоже, эта тропа истории ещё не исследована или адрес был введён с опечаткой. Вернитесь к интерактивному путеводителю по Красноуфимску.',
+                    home: 'Вернуться в путеводитель',
+                    map: 'Смотреть карту достопримечательностей',
+                    planner: 'Открыть планировщик поездки',
+                    countdownPrefix: 'Автоматический возврат на главную через ',
+                    countdownSuffix: ' с…',
+                    langBtn: '🌐 EN',
+                    langAria: 'Switch to English',
+                    themeAriaDark: 'Включить светлую тему',
+                    themeAriaLight: 'Включить тёмную тему'
+                },
+                en: {
+                    docTitle: '404 — Page Not Found | Krasnoufimsk: Through the Ages',
+                    docDesc: 'The requested page could not be found. Return to the Krasnoufimsk: Through the Ages interactive guide.',
+                    title: 'Page not found',
+                    desc: 'This historical trail has not been mapped yet, or the address has a typo. Return to the interactive guide to Krasnoufimsk.',
+                    home: 'Back to the guide',
+                    map: 'Open landmarks map',
+                    planner: 'Open trip planner',
+                    countdownPrefix: 'Returning to the main page in ',
+                    countdownSuffix: 's…',
+                    langBtn: '🌐 RU',
+                    langAria: 'Переключить на русский язык',
+                    themeAriaDark: 'Switch to light theme',
+                    themeAriaLight: 'Switch to dark theme'
+                }
+            };
+
+            // 2. Сезон (из памяти сайта или по текущему месяцу)
+            function getNaturalSeason() {
+                var m = new Date().getMonth();
+                if (m === 11 || m === 0 || m === 1) return 'winter';
+                if (m >= 2 && m <= 4) return 'spring';
+                if (m >= 5 && m <= 7) return 'summer';
+                return 'autumn';
+            }
+            var savedSeason = safeGet('krasnoufimsk_season') || safeGet('kuf_season_theme') || 'auto';
+            var activeSeason = (savedSeason === 'winter' || savedSeason === 'spring' || savedSeason === 'summer' || savedSeason === 'autumn')
+                ? savedSeason
+                : getNaturalSeason();
+            document.body.classList.add('season-' + activeSeason);
+
+            // 3. Тема (светлая / тёмная из памяти сайта)
+            var defaultTheme = 'light';
+            var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                defaultTheme = 'dark';
+            }
+            var currentTheme = safeGet('kuf_theme') || safeGet('krasnoufimsk_theme') || defaultTheme;
+            var isDark = currentTheme === 'dark';
+
+            var seasonBgHex = {
+                winter: '#e6f2fd',
+                spring: '#eaf6ee',
+                summer: '#e6f6f5',
+                autumn: '#faf7f2'
+            };
+
+            var left = 15;
+            var langBtn = document.getElementById('lang-btn');
+            var themeBtn = document.getElementById('theme-btn');
+            var cdLine = document.getElementById('err-countdown-line');
+
+            function renderTheme() {
+                document.body.classList.toggle('dark-theme', isDark);
+                var metaTheme = document.getElementById('theme-color-meta');
+                if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : (seasonBgHex[activeSeason] || '#faf7f2'));
+                if (themeBtn) {
+                    var t = dict[currentLang];
+                    themeBtn.textContent = isDark ? '☀️' : '🌙';
+                    themeBtn.setAttribute('aria-label', isDark ? t.themeAriaDark : t.themeAriaLight);
+                }
+            }
+
+            function renderCountdown() {
+                var t = dict[currentLang];
+                if (!cdLine) return;
+                cdLine.textContent = '';
+                cdLine.appendChild(document.createTextNode(t.countdownPrefix));
+                var span = document.createElement('span');
+                span.id = 'countdown';
+                span.textContent = String(Math.max(left, 0));
+                cdLine.appendChild(span);
+                cdLine.appendChild(document.createTextNode(t.countdownSuffix));
+            }
+
+            function renderLang() {
+                var t = dict[currentLang];
+                document.documentElement.lang = currentLang;
+                document.title = t.docTitle;
+                var metaDesc = document.getElementById('meta-desc');
+                if (metaDesc) metaDesc.setAttribute('content', t.docDesc);
+                document.getElementById('err-title').textContent = t.title;
+                document.getElementById('err-desc').textContent = t.desc;
+                document.getElementById('err-home').textContent = t.home;
+                document.getElementById('err-map').textContent = t.map;
+                document.getElementById('err-planner').textContent = t.planner;
+                if (langBtn) {
+                    langBtn.textContent = t.langBtn;
+                    langBtn.setAttribute('aria-label', t.langAria);
+                }
+                renderCountdown();
+                renderTheme();
+            }
+
+            renderLang();
+
+            if (langBtn) {
+                langBtn.addEventListener('click', function () {
+                    currentLang = currentLang === 'ru' ? 'en' : 'ru';
+                    safeSet('krasnoufimsk_lang', currentLang);
+                    renderLang();
+                });
+            }
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    isDark = !isDark;
+                    var val = isDark ? 'dark' : 'light';
+                    safeSet('kuf_theme', val);
+                    safeSet('krasnoufimsk_theme', val);
+                    renderTheme();
+                });
+            }
+
+            // 4. Определение корня сайта для вложенных URL и file://
             var prefix = '';
             var links = document.querySelectorAll('[data-root-link]');
+            var iconLinks = document.querySelectorAll('[data-root-href]');
             function applyPrefix() {
                 links.forEach(function (el) {
                     el.setAttribute('href', prefix + el.getAttribute('data-root-link'));
                 });
+                iconLinks.forEach(function (el) {
+                    el.setAttribute('href', prefix + el.getAttribute('data-root-href'));
+                });
             }
             function goHome() { window.location.replace(prefix + 'index.html'); }
-            var cd = document.getElementById('countdown');
-            var left = 15;
+
             var timer = setInterval(function () {
                 left -= 1;
+                var cd = document.getElementById('countdown');
                 if (cd) cd.textContent = String(Math.max(left, 0));
                 if (left <= 0) { clearInterval(timer); goHome(); }
             }, 1000);
-            document.addEventListener('pointerdown', function () { clearInterval(timer); }, { once: true });
+            function stopTimer() { clearInterval(timer); }
+            document.addEventListener('pointerdown', stopTimer, { once: true });
+            document.addEventListener('keydown', stopTimer, { once: true });
+
             if (window.location.protocol === 'file:') { applyPrefix(); return; }
             var depth = window.location.pathname.split('/').filter(Boolean).length;
             if (depth <= 1) { applyPrefix(); return; }
+            var maxSteps = Math.min(depth + 1, 5);
             var step = 0;
             (function probe() {
-                if (step > 4) { applyPrefix(); return; }
-                fetch(prefix + 'index.html', { method: 'HEAD' }).then(function (r) {
+                if (step > maxSteps) { prefix = '/'; applyPrefix(); return; }
+                fetch(prefix + 'manifest.json').then(function (r) {
                     if (r.ok) { applyPrefix(); return; }
                     prefix += '../'; step += 1; probe();
                 }).catch(function () { prefix += '../'; step += 1; probe(); });

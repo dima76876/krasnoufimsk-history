@@ -46,8 +46,8 @@
     <meta name="twitter:image" content="https://krasnoufimsk-history.site/images/og_banner.jpg?v=2">
 
     <!-- Фавиконки и манифест -->
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <link rel="icon" type="image/png" sizes="192x192" href="images/favicon.png?v=7">
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=7">
     <link rel="manifest" href="manifest.json?v=7">
@@ -171,7 +171,7 @@
 
                 <!-- Выбор дизайна (сезон) в шапке -->
                 <div class="season-dropdown-wrap" id="season-dropdown-wrap">
-                    <button type="button" class="control-btn" id="btn-season-toggle" onclick="toggleSeasonMenu(event)" title="Выбрать сезонное оформление (дизайн)">
+                    <button type="button" class="control-btn" id="btn-season-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="season-dropdown-menu" onclick="toggleSeasonMenu(event)" title="Выбрать сезонное оформление (дизайн)">
                         <span id="season-btn-icon">🔄</span>
                         <span id="season-btn-label">Авто</span>
                         <span style="font-size:0.7rem; opacity:0.6;">▾</span>
@@ -650,8 +650,6 @@
     </div>
     <script src="assets/planner.js"></script>
     <button type="button" id="btn-back-to-top" title="Вернуться к началу страницы" aria-label="Вернуться к началу страницы">↑</button>
-    
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5d5e109dd86871b',t:'MTc5NTE2MTE4Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5d5e109dd86871b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 
 </html>
