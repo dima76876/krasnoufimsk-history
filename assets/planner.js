@@ -1,33 +1,5 @@
 /* Extracted from planner.html for separate browser caching (fixed build 2026-10-18). */
-// Глобальный мониторинг стабильности и ошибок скриптов
-        window.addEventListener('error', function(e) {
-            console.warn('[Global Handler] Non-fatal runtime notice:', e.message || e);
-        });
-        window.addEventListener('unhandledrejection', function(e) {
-            console.warn('[Global Handler] Unhandled promise rejection notice:', e.reason);
-        });
-
-        // Защита от XSS-инъекций при выводе пользовательских и внешних данных
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>"']/g, s => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            })[s]);
-        }
-
-        // Безопасная работа с локальным хранилищем (защита от SecurityError / Private Browsing)
-        function safeStorageGet(key, fallback = null) {
-            try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; }
-            catch (e) { return fallback; }
-        }
-        function safeStorageSet(key, value) {
-            try { window.localStorage.setItem(key, value); return true; }
-            catch (e) { return false; }
-        }
+// Общие утилиты, тема и погода подключаются из assets/shared.js
 
         /* =========================================================================
            1. БАЗА ГОРОДОВ РОССИИ И ДАННЫЕ МАРШРУТОВ ДО КРАСНОУФИМСКА
@@ -59,7 +31,7 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Личный автомобиль (Р-242)', en: 'Personal Car (R-242)' },
                         badge: { ru: 'Полная свобода передвижения', en: 'Maximum flexibility' },
-                        time: { ru: '~2 ч 42 мин', en: '~2 h 42 min' },
+                        time: { ru: '~2 ч 44 мин', en: '~2 h 44 min' },
                         priceOneWay: 1050,
                         priceMin: 850, priceMax: 1300,
                         desc: { ru: 'По Московскому тракту (Р-242) до Ачита, далее по региональной дороге в Красноуфимск. Расход ~17 л бензина АИ-95.', en: 'Via the Moskovsky Highway (R-242) to Achit, then the regional road to Krasnoufimsk. About 17 litres of petrol.' }
@@ -91,16 +63,16 @@
                     },
                     {
                         type: 'plane_bus', icon: '✈️+🚌',
-                        title: { ru: 'Самолёт в Екатеринбург (Кольцово) + автобус/такси', en: 'Flight to Yekaterinburg (Koltsovo) + Bus' }
+                        title: { ru: 'Самолёт в Екатеринбург (Кольцово) + автобус/такси', en: 'Flight to Yekaterinburg (Koltsovo) + Bus / Taxi' }
                     },
                     {
                         type: 'car', icon: '🚗',
                         title: { ru: 'Авто по скоростной трассе М-12 «Восток»', en: 'Car via M-12 Vostok Highway' },
                         badge: { ru: 'Новая скоростная трасса', en: 'New Expressway' },
                         time: { ru: '~20 часов', en: '~20 hours' },
-                        priceOneWay: 7200,
-                        priceMin: 5750, priceMax: 9000,
-                        desc: { ru: 'По скоростной трассе М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~125 л топлива без учёта остановок и платных участков.', en: 'Via modern M-12 Vostok expressway to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~125 liters of fuel before stops and tolls.' }
+                        priceOneWay: 7850,
+                        priceMin: 6300, priceMax: 9800,
+                        desc: { ru: 'По скоростной трассе М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~126 л топлива без учёта остановок и платных участков.', en: 'Via modern M-12 Vostok expressway to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~126 litres of fuel before stops and tolls.' }
                     }
                 ]
             },
@@ -117,6 +89,15 @@
                         priceOneWay: 3400,
                         priceMin: 2700, priceMax: 4250,
                         desc: { ru: 'Беспересадочный поезд до Красноуфимска в проверенных расписаниях не заявлен: стройте маршрут с пересадкой в Москве или Екатеринбурге и проверяйте дату.', en: 'Checked timetables do not show a direct train to Krasnoufimsk: plan a transfer in Moscow or Yekaterinburg and verify your date.' }
+                    },
+                    {
+                        type: 'car', icon: '🚗',
+                        title: { ru: 'Автомобиль по трассам М-11 «Нева» и М-12 «Восток»', en: 'Car via M-11 Neva & M-12 Vostok Highways' },
+                        badge: { ru: 'Магистральный маршрут', en: 'Expressway route' },
+                        time: { ru: '~27 ч 50 мин', en: '~27 h 50 min' },
+                        priceOneWay: 11550,
+                        priceMin: 9250, priceMax: 14450,
+                        desc: { ru: 'По платным скоростным трассам М-11 «Нева» и М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~186 л топлива без учёта платных участков и ночёвок.', en: 'Via M-11 Neva and M-12 Vostok expressways to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~186 litres of fuel excluding tolls and overnight stops.' }
                     }
                 ]
             },
@@ -128,10 +109,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'На автомобиле (через Кунгур / Суксун)', en: 'By Car (via Kungur / Suksun)' },
                         badge: { ru: 'Быстро и живописно', en: 'Fast & Scenic' },
-                        time: { ru: '~2 ч 42 мин', en: '~2 h 42 min' },
-                        priceOneWay: 1250,
-                        priceMin: 1000, priceMax: 1550,
-                        desc: { ru: 'По трассе Р-242 через старинный Кунгур и Суксун прямо в Красноуфимск. Расход ~20 л топлива.', en: 'Scenic route along R-242 highway via historic Kungur and Suksun. ~20 liters of fuel.' }
+                        time: { ru: '~2 ч 40 мин', en: '~2 h 40 min' },
+                        priceOneWay: 1100,
+                        priceMin: 900, priceMax: 1400,
+                        desc: { ru: 'По трассе Р-242 через старинный Кунгур и Суксун прямо в Красноуфимск. Расход ~18 л топлива.', en: 'Scenic route along R-242 highway via historic Kungur and Suksun. ~18 litres of fuel.' }
                     },
                     {
                         type: 'bus', icon: '🚌',
@@ -161,10 +142,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль (через Месягутово)', en: 'By Car (via Mesyagutovo)' },
                         badge: { ru: 'Красивые уральские хребты', en: 'Scenic Ural hills' },
-                        time: { ru: '~4 ч 48 мин', en: '~4 h 48 min' },
-                        priceOneWay: 1500,
-                        priceMin: 1200, priceMax: 1900,
-                        desc: { ru: 'Живописная региональная трасса через Башкирию и долину реки Ай. Расход ~24 л топлива.', en: 'Scenic regional road through northern Bashkortostan and the Ay River valley. ~24 liters of fuel.' }
+                        time: { ru: '~4 ч 47 мин', en: '~4 h 47 min' },
+                        priceOneWay: 1900,
+                        priceMin: 1500, priceMax: 2400,
+                        desc: { ru: 'Живописная региональная трасса через Башкирию и долину реки Ай. Расход ~30 л топлива.', en: 'Scenic regional road through northern Bashkortostan and the Ay River valley. ~30 litres of fuel.' }
                     },
                     {
                         type: 'bus', icon: '🚌',
@@ -195,9 +176,9 @@
                         title: { ru: 'Автомобиль по скоростной М-12 «Восток»', en: 'Car via M-12 Vostok' },
                         badge: { ru: 'Скоростное шоссе', en: 'Expressway' },
                         time: { ru: '~9 часов', en: '~9 hours' },
-                        priceOneWay: 2800,
-                        priceMin: 2250, priceMax: 3500,
-                        desc: { ru: 'По скоростной трассе М-12 «Восток» через Набережные Челны до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~59 л топлива без учёта остановок.', en: 'Via M-12 Vostok expressway through Naberezhnye Chelny to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~59 liters of fuel.' }
+                        priceOneWay: 3650,
+                        priceMin: 2900, priceMax: 4550,
+                        desc: { ru: 'По скоростной трассе М-12 «Восток» через Набережные Челны до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~59 л топлива без учёта платных участков и остановок.', en: 'Via M-12 Vostok expressway through Naberezhnye Chelny to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~59 litres of fuel excluding tolls and stops.' }
                     }
                 ]
             },
@@ -209,10 +190,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль (через Касли / Михайловск)', en: 'Car (via Kasli / Mikhaylovsk)' },
                         badge: { ru: 'Озёрный край и горы', en: 'Lake district & hills' },
-                        time: { ru: '~5 ч 42 мин', en: '~5 h 42 min' },
-                        priceOneWay: 1850,
-                        priceMin: 1500, priceMax: 2300,
-                        desc: { ru: 'Красивейшая дорога мимо уральских озёр и перевалов Среднего Урала.', en: 'Scenic route past Ural lakes and mountain passes.' }
+                        time: { ru: '~5 ч 45 мин', en: '~5 h 45 min' },
+                        priceOneWay: 2150,
+                        priceMin: 1700, priceMax: 2700,
+                        desc: { ru: 'Красивейшая дорога мимо уральских озёр и перевалов Среднего Урала. Расход ~35 л топлива.', en: 'Scenic route past Ural lakes and mountain passes. ~35 litres of fuel.' }
                     },
                     {
                         type: 'bus_train', icon: '🚌+🚆',
@@ -233,10 +214,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'На автомобиле через Уфу', en: 'Car via Ufa' },
                         badge: { ru: 'Трасса М-5 + Башкирия', en: 'M-5 highway' },
-                        time: { ru: '10 часов', en: '10 hours' },
-                        priceOneWay: 4000,
-                        priceMin: 3200, priceMax: 5000,
-                        desc: { ru: 'По трассе М-5 «Урал» до Уфы и далее живописной дорогой в Красноуфимск.', en: 'Via M-5 Ural highway to Ufa and northward to Krasnoufimsk.' }
+                        time: { ru: '~9 ч 40 мин', en: '~9 h 40 min' },
+                        priceOneWay: 3800,
+                        priceMin: 3050, priceMax: 4750,
+                        desc: { ru: 'По трассе М-5 «Урал» до Уфы и далее живописной дорогой в Красноуфимск. Расход ~61 л топлива.', en: 'Via M-5 Ural highway to Ufa and northward to Krasnoufimsk. ~61 litres of fuel.' }
                     },
                     {
                         type: 'train_transfer', icon: '🚆',
@@ -262,6 +243,15 @@
                         priceOneWay: 3200,
                         priceMin: 2550, priceMax: 4000,
                         desc: { ru: 'Поезда, следующие в Москву южным ходом через Красноуфимск.', en: 'Through trains heading toward Moscow via the southern route through Krasnoufimsk.' }
+                    },
+                    {
+                        type: 'car', icon: '🚗',
+                        title: { ru: 'Автомобиль по Р-254 «Иртыш» и Р-351 через Тюмень', en: 'Car via R-254 Irtysh & Tyumen' },
+                        badge: { ru: 'Сибирь и Урал', en: 'Siberia & Urals highway' },
+                        time: { ru: '~24 ч 50 мин', en: '~24 h 50 min' },
+                        priceOneWay: 9300,
+                        priceMin: 7450, priceMax: 11650,
+                        desc: { ru: 'По трассе Р-254 «Иртыш» через Омск, далее через Тюмень и Екатеринбург по Р-242 в Красноуфимск. Расход ~150 л топлива без учёта ночёвок.', en: 'Along R-254 Irtysh via Omsk, Tyumen and Yekaterinburg onto R-242 to Krasnoufimsk. ~150 litres of fuel before overnight stops.' }
                     }
                 ]
             },
@@ -282,10 +272,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль по скоростной М-12 «Восток»', en: 'Car via M-12 Vostok' },
                         badge: { ru: 'Скоростное шоссе', en: 'Expressway' },
-                        time: { ru: '~14 ч 48 мин', en: '~14 h 48 min' },
-                        priceOneWay: 4800,
-                        priceMin: 3850, priceMax: 6000,
-                        desc: { ru: 'Скоростной маршрут по М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска.', en: 'Expressway route via M-12 Vostok to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk.' }
+                        time: { ru: '~14 ч 50 мин', en: '~14 h 50 min' },
+                        priceOneWay: 5750,
+                        priceMin: 4600, priceMax: 7200,
+                        desc: { ru: 'Скоростной маршрут по М-12 «Восток» до примыкания Дюртюли—Ачит, далее по Р-242 до Красноуфимска. Расход ~93 л топлива без учёта платных участков.', en: 'Expressway route via M-12 Vostok to the Dyurtyuli–Achit junction, then via R-242 to Krasnoufimsk. ~93 litres of fuel excluding tolls.' }
                     },
                     { type: 'plane_train' }
                 ]
@@ -303,7 +293,16 @@
                         priceMin: 2000, priceMax: 3100,
                         desc: { ru: 'Прямой поезд Омск — Москва с остановкой на станции Красноуфимск.', en: 'Direct train from Omsk to Krasnoufimsk.' }
                     },
-                    { type: 'plane_train' }
+                    { type: 'plane_train' },
+                    {
+                        type: 'car', icon: '🚗',
+                        title: { ru: 'Автомобиль через Тюмень и Екатеринбург', en: 'Car via Tyumen & Yekaterinburg' },
+                        badge: { ru: 'Трасса Р-402 и Р-351', en: 'R-402 & R-351 highways' },
+                        time: { ru: '~15 ч 40 мин', en: '~15 h 40 min' },
+                        priceOneWay: 5850,
+                        priceMin: 4700, priceMax: 7300,
+                        desc: { ru: 'По трассе Р-402 через Ишим до Тюмени, далее по Р-351 и Р-242 через Екатеринбург до Красноуфимска. Расход ~94 л топлива.', en: 'Via R-402 through Ishim to Tyumen, then R-351 and R-242 past Yekaterinburg to Krasnoufimsk. ~94 litres of fuel.' }
+                    }
                 ]
             },
             {
@@ -319,6 +318,15 @@
                         priceOneWay: 4200,
                         priceMin: 3350, priceMax: 5250,
                         desc: { ru: 'Прямой поезд Красноярск — Москва через Красноуфимск.', en: 'Trans-Siberian train stopping at Krasnoufimsk station.' }
+                    },
+                    {
+                        type: 'car', icon: '🚗',
+                        title: { ru: 'Автомобиль по Р-255 «Сибирь» через Новосибирск и Тюмень', en: 'Car via R-255 Siberia, Novosibirsk & Tyumen' },
+                        badge: { ru: 'Дальний автопробег', en: 'Long-haul highway route' },
+                        time: { ru: '~35 ч 40 мин', en: '~35 h 40 min' },
+                        priceOneWay: 13350,
+                        priceMin: 10700, priceMax: 16700,
+                        desc: { ru: 'Федеральные трассы Р-255 «Сибирь», Р-254 и Р-351 через Кемерово, Новосибирск, Омск, Тюмень и Екатеринбург. Расход ~215 л топлива без учёта ночёвок.', en: 'Via R-255 Siberia, R-254 and R-351 through Kemerovo, Novosibirsk, Omsk, Tyumen and Yekaterinburg. ~215 litres of fuel excluding overnight stops.' }
                     }
                 ]
             },
@@ -339,10 +347,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль через Поволжье и Башкирию', en: 'Car via Volga & Bashkortostan' },
                         badge: { ru: 'Маршрут через Самару', en: 'Via Samara highway' },
-                        time: { ru: '~27 ч 48 мин', en: '~27 h 48 min' },
-                        priceOneWay: 9500,
-                        priceMin: 7600, priceMax: 11900,
-                        desc: { ru: 'Маршрут по федеральным трассам через Саратов, Самару и Уфу прямо в Красноуфимск. Расход ~160 л бензина.', en: 'Via federal highways through Saratov, Samara, and Ufa to Krasnoufimsk. ~160 liters of fuel.' }
+                        time: { ru: '~27 ч 50 мин', en: '~27 h 50 min' },
+                        priceOneWay: 10350,
+                        priceMin: 8300, priceMax: 12950,
+                        desc: { ru: 'Маршрут по федеральным трассам через Саратов, Самару и Уфу прямо в Красноуфимск. Расход ~167 л бензина без учёта ночёвок.', en: 'Via federal highways through Saratov, Samara, and Ufa to Krasnoufimsk. ~167 litres of fuel excluding overnight stays.' }
                     }
                 ]
             },
@@ -363,10 +371,10 @@
                         type: 'car', icon: '🚗',
                         title: { ru: 'Автомобиль по М-4 «Дон» и М-5 «Урал»', en: 'Car via M-4 Don & M-5 Ural' },
                         badge: { ru: 'Через всю Россию', en: 'Trans-regional route' },
-                        time: { ru: '~31 ч 36 мин', en: '~31 h 36 min' },
-                        priceOneWay: 10200,
-                        priceMin: 8150, priceMax: 12750,
-                        desc: { ru: 'Путешествие из столицы Кубани через Поволжье и башкирские холмы прямо в Красноуфимск. Расход ~175 л топлива.', en: 'Scenic route from Kuban across the Volga and Urals. ~175 liters of fuel.' }
+                        time: { ru: '~31 ч 37 мин', en: '~31 h 37 min' },
+                        priceOneWay: 11800,
+                        priceMin: 9450, priceMax: 14750,
+                        desc: { ru: 'Путешествие из столицы Кубани через Поволжье и башкирские холмы прямо в Красноуфимск. Расход ~190 л топлива без учёта ночёвок и платных участков.', en: 'Scenic route from Kuban across the Volga and Urals to Krasnoufimsk. ~190 litres of fuel excluding tolls and overnight stops.' }
                     }
                 ]
             },
@@ -397,9 +405,9 @@
                         title: { ru: 'Автомобиль через Пензу и Самару', en: 'Car via Penza & Samara' },
                         badge: { ru: 'Через Черноземье и Урал', en: 'Central route' },
                         time: { ru: '~21 ч 42 мин', en: '~21 h 42 min' },
-                        priceOneWay: 7400,
-                        priceMin: 5900, priceMax: 9250,
-                        desc: { ru: 'Маршрут через Тамбов, Пензу, Самару и башкирские долины в Красноуфимск. Расход ~120 л бензина.', en: 'Route across Black Soil region, Volga and Urals to Krasnoufimsk. ~120 l of fuel.' }
+                        priceOneWay: 8350,
+                        priceMin: 6700, priceMax: 10450,
+                        desc: { ru: 'Маршрут через Тамбов, Пензу, Самару и башкирские долины в Красноуфимск. Расход ~135 л бензина без учёта ночёвок.', en: 'Route across Black Soil region, Volga and Urals to Krasnoufimsk. ~135 litres of fuel excluding overnight stops.' }
                     }
                 ]
             },
@@ -422,45 +430,76 @@
                         title: { ru: 'Автомобиль вдоль Волги через Самару', en: 'Car along Volga via Samara' },
                         badge: { ru: 'Живописный волжский маршрут', en: 'Scenic Volga route' },
                         time: { ru: '~21 ч 06 мин', en: '~21 h 06 min' },
-                        priceOneWay: 7100,
-                        priceMin: 5700, priceMax: 8900,
-                        desc: { ru: 'По трассе Р-228 вдоль Волги через Саратов, Самару и башкирские холмы в Красноуфимск. Расход ~115 л топлива.', en: 'Along Volga River via Saratov, Samara and Bashkiria to Krasnoufimsk. ~115 l of fuel.' }
+                        priceOneWay: 7950,
+                        priceMin: 6350, priceMax: 9950,
+                        desc: { ru: 'По трассе Р-228 вдоль Волги через Саратов, Самару и башкирские холмы в Красноуфимск. Расход ~128 л топлива без учёта ночёвок.', en: 'Along Volga River via Saratov, Samara and Bashkiria to Krasnoufimsk. ~128 litres of fuel excluding overnight stops.' }
                     }
                 ]
             }
         ];
 
-        // Аэропорты — справка, не обещание наличия рейса на выбранную дату.
-        const AIRPORTS = {
-            ekb: ['Кольцово', 'Koltsovo'], moscow: ['Шереметьево, Домодедово, Внуково', 'Sheremetyevo, Domodedovo, Vnukovo'],
-            spb: ['Пулково', 'Pulkovo'], perm: ['Большое Савино', 'Bolshoye Savino'],
-            ufa: ['Уфа', 'Ufa'], kazan: ['Казань', 'Kazan'], chelyabinsk: ['Челябинск (Баландино)', 'Chelyabinsk (Balandino)'],
-            samara: ['Курумоч', 'Kurumoch'], novosibirsk: ['Толмачёво', 'Tolmachevo'],
-            nizhny: ['Стригино', 'Strigino'], omsk: ['Омск-Центральный', 'Omsk Tsentralny'],
-            krasnoyarsk: ['Красноярск (Емельяново)', 'Krasnoyarsk (Yemelyanovo)'],
-            rostov: ['Платов', 'Platov'], krasnodar: ['Пашковский', 'Pashkovsky'],
-            voronezh: ['Воронеж', 'Voronezh'], volgograd: ['Гумрак', 'Gumrak']
-        };
+        // Базы аэропортов (AIRPORT_HUBS) и ж/д вокзалов (RAIL_STATIONS), а также calculateHaversineKm вынесены в assets/planner-hubs.js
 
         // Карточка показывает возможную схему, а не гарантированный рейс или стыковку.
-        function makeFlightOption(city) {
-            const airport = city && AIRPORTS[city.id];
-            const restricted = city && (city.id === 'rostov' || city.id === 'voronezh');
+        function makeFlightOption(city, hubMode = 'koltsovo') {
+            const ap = city ? findNearestAirport(city) : null;
+            const restricted = !!(ap && ap.restricted);
             let ru, en;
+            if (hubMode === 'alt_hub') {
+                const fromRu = ap
+                    ? (ap.tier === 'in_city'
+                        ? `Ближайший аэропорт: ${ap.nameRu} (~${ap.distKm} км). `
+                        : ap.tier === 'nearby'
+                            ? `Аэропорт в окрестностях: ${ap.nameRu} (~${ap.distKm} км). `
+                            : `Крупный узел: ${ap.nameRu} (~${ap.distKm} км). `)
+                    : '';
+                const fromEn = ap
+                    ? (ap.tier === 'in_city'
+                        ? `Nearest airport: ${ap.nameEn} (~${ap.distKm} km). `
+                        : ap.tier === 'nearby'
+                            ? `Nearby airport: ${ap.nameEn} (~${ap.distKm} km). `
+                            : `Nearest major hub: ${ap.nameEn} (~${ap.distKm} km). `)
+                    : '';
+                ru = fromRu + 'Альтернативная схема: перелёт в Москву или Казань (если туда удобнее стыковка из вашего региона), а далее — прямой поезд Казанбургской магистрали до исторического вокзала Красноуфимска. Перелёт и ж/д билет оформляются раздельно.';
+                en = fromEn + 'Alternative route: fly to Moscow or Kazan (when connections from your region are easier), then take a direct train along the Kazan–Yekaterinburg line to Krasnoufimsk historic station. Flights and rail tickets are booked separately.';
+                return {
+                    type: 'plane_hub', icon: '✈️+🚆',
+                    title: { ru: 'Перелёт через Москву / Казань + прямой поезд', en: 'Flight via Moscow / Kazan + direct train' },
+                    badge: { ru: 'Альтернатива со стыковкой', en: 'Alternative connection' },
+                    time: { ru: 'зависит от рейсов и стыковки', en: 'depends on flights and transfer' },
+                    priceOneWay: null, priceMin: null, priceMax: null,
+                    desc: { ru, en }, priceUnit: 'perPerson'
+                };
+            }
             if (restricted) {
-                const otherRu = city.id === 'rostov' ? 'Краснодара' : 'Москвы';
-                const otherEn = city.id === 'rostov' ? 'Krasnodar' : 'Moscow';
-                ru = `В аэропорту «${airport[0]}» действовали длительные ограничения. Проверьте его текущий статус или наземную дорогу до аэропорта ${otherRu} и возможный перелёт в Екатеринбург (Кольцово). Далее — трансфер до вокзала Екатеринбурга и поезд до Красноуфимска. Все этапы и стоимость проверяйте на дату.`;
-                en = `${airport[1]} has faced long-term restrictions. Check its current status or ground transport to ${otherEn} airport and possible flights to Yekaterinburg (Koltsovo). Then transfer to Yekaterinburg station and check a train to Krasnoufimsk. Verify each leg and fare for your date.`;
+                const otherRu = city.id === 'rostov' ? 'Краснодара / Сочи / Минвод' : 'Москвы';
+                const otherEn = city.id === 'rostov' ? 'Krasnodar / Sochi / Mineralnye Vody' : 'Moscow';
+                ru = `В аэропорту «${ap.nameRu}» действовали длительные ограничения. Проверьте его текущий статус или наземную дорогу до аэропорта ${otherRu} и возможный перелёт в Екатеринбург (Кольцово, SVX). Далее от Екатеринбурга — трансфер до вокзала и поезд/автобус до Красноуфимска. Все этапы и стоимость проверяйте на дату.`;
+                en = `${ap.nameEn} has faced long-term restrictions. Check its current status or ground transport to ${otherEn} and possible flights to Yekaterinburg (Koltsovo, SVX). Then transfer to Yekaterinburg station or bus terminal for the leg to Krasnoufimsk. Verify each leg and fare for your date.`;
+            } else if (ap && ap.caution) {
+                ru = `Аэропорт отправления: ${ap.nameRu}. Проверьте действующее расписание рейсов до Екатеринбурга (Кольцово, SVX) или резервный вылет из Сочи / Минеральных Вод. Далее от Екатеринбурга — поезд «Финист»/экспресс или автобус до Красноуфимска. Этапы оплачиваются отдельно.`;
+                en = `Departure airport: ${ap.nameEn}. Check current flight schedules to Yekaterinburg (Koltsovo, SVX) or alternative departures from Sochi / Mineralnye Vody. From Yekaterinburg, continue by Finist/express train or bus to Krasnoufimsk.`;
+            } else if (ap) {
+                let apIntroRu, apIntroEn;
+                if (ap.tier === 'in_city') {
+                    apIntroRu = `Аэропорт в городе / рядом: ${ap.nameRu} (~${ap.distKm} км). Проверьте`;
+                    apIntroEn = `Airport in/near city: ${ap.nameEn} (~${ap.distKm} km). Check`;
+                } else if (ap.tier === 'nearby') {
+                    apIntroRu = `В самом городе аэропорта нет — ближайший крупный узел: ${ap.nameRu} (~${ap.distKm} км). Доберитесь до него и проверьте`;
+                    apIntroEn = `No commercial airport in the city itself — nearest major hub: ${ap.nameEn} (~${ap.distKm} km). Transfer there and check`;
+                } else {
+                    apIntroRu = `Крупного аэропорта рядом нет (ближайший узел из базы — ${ap.nameRu}, ~${ap.distKm} км; проверьте также местные аэродромы). Далее проверьте`;
+                    apIntroEn = `No major commercial airport nearby (nearest hub in database: ${ap.nameEn}, ~${ap.distKm} km; also check regional airfields). Then check`;
+                }
+                ru = `${apIntroRu} авиарейсы до Екатеринбурга (Кольцово, SVX), при необходимости с пересадкой. Наземный участок начинается только в Екатеринбурге: из Кольцово доберитесь до ж/д вокзала или автовокзала, далее — поезд «Финист» / другой поезд (~3,5 ч) либо автобус (~4 ч) до Красноуфимска.`;
+                en = `${apIntroEn} flights to Yekaterinburg (Koltsovo, SVX), with a connection if needed. The ground leg begins only in Yekaterinburg: transfer from Koltsovo to the railway or bus terminal for a Finist/express train (~3.5 h) or bus (~4 h) to Krasnoufimsk.`;
             } else {
-                const fromRu = airport ? `Аэропорт отправления: ${airport[0]}. ` : 'Если рядом есть аэропорт, ';
-                const fromEn = airport ? `Departure airport: ${airport[1]}. ` : 'If an airport is available nearby, ';
-                ru = fromRu + (airport ? 'Проверьте' : 'проверьте') + ' рейсы до Екатеринбурга, при необходимости с пересадкой. Из Кольцово доберитесь до вокзала Екатеринбург-Пассажирский, затем проверьте поезд «Ласточка» / «Финист» или другой поезд до Красноуфимска. Перелёт, трансфер и поезд оплачиваются отдельно; наличие и стыковки уточняйте на дату.';
-                en = fromEn + (airport ? 'Check' : 'check') + ' flights to Yekaterinburg, with a connection if needed. From Koltsovo, transfer to Yekaterinburg-Passazhirsky railway station, then check a Lastochka / Finist or another train to Krasnoufimsk. Flight, local transfer and train are separate; verify availability and connections for your date.';
+                ru = 'Если рядом есть аэропорт, проверьте рейсы до Екатеринбурга (Кольцово, SVX), при необходимости с пересадкой. От Екатеринбурга до Красноуфимска — поезд «Финист» / экспресс или автобус. Перелёт, трансфер и наземный билет оплачиваются отдельно.';
+                en = 'If a commercial airport is nearby, check flights to Yekaterinburg (Koltsovo, SVX), with a connection if needed. From Yekaterinburg to Krasnoufimsk, take a Finist / express train or bus. Flight, transfer and ground leg are booked separately.';
             }
             return {
                 type: 'plane_train', icon: '✈️+🚆',
-                title: { ru: restricted ? 'Возможный перелёт из другого аэропорта + поезд' : 'Возможный перелёт до Екатеринбурга (Кольцово) + поезд', en: restricted ? 'Possible flight from another airport + train' : 'Possible flight to Yekaterinburg (Koltsovo) + train' },
+                title: { ru: restricted ? 'Возможный перелёт из соседнего аэропорта + поезд' : 'Перелёт до Екатеринбурга (Кольцово) + поезд / автобус от Екб', en: restricted ? 'Possible flight from another airport + train' : 'Flight to Yekaterinburg (Koltsovo) + train / bus from Ekb' },
                 badge: { ru: 'Возможность нужно проверить', en: 'Availability must be checked' },
                 time: { ru: 'зависит от рейсов и пересадок', en: 'depends on flights and connections' },
                 priceOneWay: null, priceMin: null, priceMax: null,
@@ -489,11 +528,12 @@
         CITIES_DATA.forEach(city => {
             if (city.id === 'rostov' || city.id === 'voronezh') city.options = city.options.filter(opt => !opt.type.startsWith('plane'));
             if (!city.options.some(opt => opt.type === 'car')) city.options.push(makeEstimatedCarOption(city));
-            if (city.id !== 'ekb' && !city.options.some(opt => opt.type === 'plane_train')) city.options.push(makeFlightOption(city));
-            city.checkedAt = '2026-10-18';
-            city.distanceSource = 'OSRM road-route estimate between city centres; checked 2026-10-18';
+            // Для близких уральских соседей (< 420 км) перелёт через Екатеринбург не имеет смысла — оставляем наземный транспорт.
+            if (city.distKm >= 420 && !city.options.some(opt => opt.type === 'plane_train')) city.options.push(makeFlightOption(city));
+            city.checkedAt = '2026-12-07';
+            city.distanceSource = 'OSRM road-route estimate between city centres; checked 2026-12-07';
             city.options.forEach(opt => {
-                opt.checkedAt = '2026-10-18';
+                opt.checkedAt = '2026-12-07';
                 if (opt.type === 'plane_train') {
                     const candidate = makeFlightOption(city);
                     Object.assign(opt, candidate);
@@ -923,6 +963,7 @@
                 persOpt2: '2 чел.',
                 persOpt3: '3 чел.',
                 persOpt4: '4 чел.',
+                hotelZero: '🏠 У родных / без затрат (0 ₽)',
                 hotelGuest: '🏡 Гостевой дом / Квартира (~1 600 ₽)',
                 hotelStandard: '🏨 Гостиница «Центральная» / «Ковчег» (~2 800 ₽)',
                 hotelComfort: '⭐ Комфорт / Отель с завтраком (~4 200 ₽)',
@@ -931,7 +972,12 @@
                 foodGourmet: '🍷 Рестораны и уральская кухня (~1 600 ₽)',
                 citySearchPlaceholder: 'Поиск города отправления (например: Москва, Новосибирск, Казань...)',
                 cityNotFoundMsg: 'Город не найден. Выберите город из списка ниже или очистите поиск:',
-                btnShareTrip: 'Поделиться сметой поездки',
+                btnShareTrip: 'Поделиться сметой и ссылкой',
+                btnDownloadPlannerPdf: 'Скачать план и смету (PDF)',
+                legendTransport: 'Дорога',
+                legendHotel: 'Жильё',
+                legendFood: 'Еда',
+                legendCulture: 'Досуг',
                 transportDisclaimer: '⚠️ Время в пути и цены — предварительные оценки. Перед покупкой проверяйте тариф и расписание на вашу дату у перевозчика.',
                 ariaOpenMobileMenu: 'Открыть мобильное меню',
                 cookieNotice: 'Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.',
@@ -946,12 +992,20 @@
                 labelDaysExact: 'Точное количество (1–14):',
                 skipLink: 'Перейти к выбору города',
                 labelTripDate: '📆 Дата поездки:',
-                tripDateNote: 'Без даты показаны базовые ориентиры. Выберите дату для условного пересчёта транспорта по сезону и выходным. Реальные тарифы и расписание проверяйте у перевозчика.',
+                tripDateNote: 'Без даты показаны базовые ориентиры. Выберите дату для расчёта сезонной поправки (транспорт ±3–10% и отель −5%…+10%). Реальные тарифы уточняйте при бронировании.',
                 shareCopiedToast: 'Смета и план поездки скопированы в буфер обмена!',
                 popularCitiesHeader: 'Города-миллионники России (быстрый выбор):',
                 otherCitiesHintTitle: 'Другие города можно найти через поиск',
                 otherCitiesHintDesc: 'Введите название города или посёлка в поле выше — поиск предложит найденные варианты. Для произвольного пункта калькулятор покажет оценку автомобильной дороги и не будет выдумывать рейсы.',
-                otherCitiesRefineHint: '💡 Не нашли нужный пункт? Уточните написание города в строке поиска'
+                otherCitiesRefineHint: '💡 Не нашли нужный пункт? Уточните написание города в строке поиска',
+                plannerTzNote: '🕒 Местное время в Красноуфимске: Екатеринбург (МСК+2 / UTC+5)',
+                btnCopySummary: 'Скопировать смету',
+                btnPrintPlanner: 'Печать памятки',
+                btnResetPlanner: '↺ Сбросить расчёт',
+                summaryCopiedToast: 'Полная смета и программа скопированы!',
+                resetPlannerToast: 'Параметры поездки сброшены по умолчанию',
+                hubAirLabel: 'По воздуху',
+                hubRailLabel: 'По железной дороге'
             },
             en: {
                 headerLogoTitle: 'Krasnoufimsk',
@@ -1019,6 +1073,7 @@
                 persOpt2: '2 pers.',
                 persOpt3: '3 pers.',
                 persOpt4: '4 pers.',
+                hotelZero: '🏠 Staying with friends / no fee (0 ₽)',
                 hotelGuest: '🏡 Guesthouse / Apartment (~1,600 ₽)',
                 hotelStandard: '🏨 Hotel "Tsentralnaya" / "Kovcheg" (~2,800 ₽)',
                 hotelComfort: '⭐ Comfort / Hotel with breakfast (~4,200 ₽)',
@@ -1027,7 +1082,12 @@
                 foodGourmet: '🍷 Restaurants & Ural cuisine (~1,600 ₽)',
                 citySearchPlaceholder: 'Search departure city (e.g. Moscow, Novosibirsk, Kazan...)',
                 cityNotFoundMsg: 'City not found. Choose a city from suggestions below or clear search:',
-                btnShareTrip: 'Share Budget & Itinerary',
+                btnShareTrip: 'Share Budget & Link',
+                btnDownloadPlannerPdf: 'Download Plan & Budget (PDF)',
+                legendTransport: 'Travel',
+                legendHotel: 'Stay',
+                legendFood: 'Food',
+                legendCulture: 'Culture',
                 transportDisclaimer: '⚠️ Travel times and prices are preliminary estimates. Before buying, verify the fare and timetable for your date with the carrier.',
                 ariaOpenMobileMenu: 'Open mobile menu',
                 cookieNotice: 'This site stores settings and achievements in your browser and uses external services. The button only dismisses this notice. See the privacy policy for details.',
@@ -1042,12 +1102,20 @@
                 labelDaysExact: 'Exact number (1–14):',
                 skipLink: 'Skip to city selection',
                 labelTripDate: '📆 Trip date:',
-                tripDateNote: 'Without a date, base estimates are shown. Select a date for a hypothetical transport adjustment by season and weekend. Check actual fares and schedules with the carrier.',
+                tripDateNote: 'Without a date, base estimates are shown. Select a date for a seasonal estimate (±3–10% on fares and −5% to +10% on hotels). Check actual rates before booking.',
                 shareCopiedToast: 'Trip itinerary and budget copied to clipboard!',
                 popularCitiesHeader: 'Russian million-plus cities (quick select):',
                 otherCitiesHintTitle: 'Other cities can be found via search',
                 otherCitiesHintDesc: 'Type a city or town name into the search bar above to see matching places. For an arbitrary place, the calculator shows a road-distance estimate only and does not invent services.',
-                otherCitiesRefineHint: '💡 Looking for another location? Try refining the city name above'
+                otherCitiesRefineHint: '💡 Looking for another location? Try refining the city name above',
+                plannerTzNote: '🕒 Local time in Krasnoufimsk: Yekaterinburg (MSK+2 / UTC+5)',
+                btnCopySummary: 'Copy summary',
+                btnPrintPlanner: 'Print guide',
+                btnResetPlanner: '↺ Reset estimate',
+                summaryCopiedToast: 'Full estimate and itinerary copied!',
+                resetPlannerToast: 'Trip settings reset to defaults',
+                hubAirLabel: 'By air',
+                hubRailLabel: 'By rail'
             }
         };
 
@@ -1161,7 +1229,12 @@
 
             // Опции отелей
             const hotelSelect = document.getElementById('hotel-select');
-            if (hotelSelect && hotelSelect.options.length >= 3) {
+            if (hotelSelect && hotelSelect.options.length >= 4) {
+                hotelSelect.options[0].textContent = dict.hotelZero;
+                hotelSelect.options[1].textContent = dict.hotelGuest;
+                hotelSelect.options[2].textContent = dict.hotelStandard;
+                hotelSelect.options[3].textContent = dict.hotelComfort;
+            } else if (hotelSelect && hotelSelect.options.length >= 3) {
                 hotelSelect.options[0].textContent = dict.hotelGuest;
                 hotelSelect.options[1].textContent = dict.hotelStandard;
                 hotelSelect.options[2].textContent = dict.hotelComfort;
@@ -1205,6 +1278,9 @@
             renderCitySelectors();
             updateCityView(currentCityId);
             updateTripDateNote();
+            if (plannerInitComplete && typeof renderPlannerPrintSheet === 'function') {
+                renderPlannerPrintSheet();
+            }
         }
 
         /* =========================================================================
@@ -1225,13 +1301,181 @@
             }
         }
 
-        function initApp() {
-            // Тема (светлая / тёмная)
-            const savedTheme = safeStorageGet('kuf_theme') || safeStorageGet('krasnoufimsk_theme');
-            if (savedTheme === 'dark') {
-                document.body.classList.add('dark-mode');
-                document.getElementById('theme-btn-icon').textContent = '☀️';
+        const PLANNER_DRAFT_KEY = 'kuf_planner_state_v1';
+        let plannerInitComplete = false;
+
+        function savePlannerDraft() {
+            if (!plannerInitComplete) return;
+            const city = CITIES_DATA.find(c => c.id === currentCityId);
+            const payload = {
+                cityId: currentCityId,
+                tr: selectedTransportIndex,
+                days: tripDays,
+                pers: tripPersons,
+                date: tripDate || '',
+                hotel: hotelCostPerNight,
+                food: foodCostPerDayPerPerson,
+                dynamicCity: (city && city.isDynamic) ? {
+                    id: city.geoId,
+                    name: city.name[currentLang] || city.name.ru,
+                    nameRu: city.name.ru,
+                    nameEn: city.name.en,
+                    latitude: city.lat,
+                    longitude: city.lon,
+                    country: city.country || '',
+                    country_code: city.country_code || '',
+                    admin1: city.region || ''
+                } : null
+            };
+            safeStorageSet(PLANNER_DRAFT_KEY, JSON.stringify(payload));
+        }
+
+        function syncControlSelectionsUI() {
+            document.querySelectorAll('.setting-btn[data-type="days"]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.getAttribute('data-val'), 10) === tripDays);
+            });
+            document.querySelectorAll('.setting-btn[data-type="persons"]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.getAttribute('data-val'), 10) === tripPersons);
+            });
+            const exactDays = document.getElementById('days-exact-input');
+            if (exactDays) exactDays.value = String(tripDays);
+            const exactPersons = document.getElementById('persons-exact-input');
+            if (exactPersons) exactPersons.value = String(tripPersons);
+            const hiddenDate = document.getElementById('trip-date-input');
+            if (hiddenDate) hiddenDate.value = tripDate || '';
+            updateTripDateButtonText();
+            updateTripDateNote();
+
+            [['hotel', hotelCostPerNight], ['food', foodCostPerDayPerPerson]].forEach(([type, val]) => {
+                const sel = document.getElementById(type + '-select');
+                if (sel) sel.value = String(val);
+                const menu = document.getElementById(type + '-menu');
+                if (menu) {
+                    menu.querySelectorAll('.custom-select-option').forEach(opt => {
+                        const match = parseInt(opt.getAttribute('data-val'), 10) === val;
+                        opt.classList.toggle('selected', match);
+                        opt.setAttribute('aria-selected', match ? 'true' : 'false');
+                    });
+                }
+            });
+            updateCustomSelectLabels();
+        }
+
+        function restorePlannerState() {
+            let appliedFromUrl = false;
+            try {
+                const sp = new URLSearchParams(window.location.search);
+                const hasUrlPreset = ['city', 'days', 'pers', 'hotel', 'food', 'date', 'tr'].some(k => sp.has(k));
+                if (hasUrlPreset) {
+                    const qDays = parseInt(sp.get('days'), 10);
+                    if (Number.isFinite(qDays)) tripDays = Math.max(1, Math.min(14, qDays));
+
+                    const qPers = parseInt(sp.get('pers'), 10);
+                    if (Number.isFinite(qPers)) tripPersons = Math.max(1, Math.min(20, qPers));
+
+                    const qHotel = parseInt(sp.get('hotel'), 10);
+                    if ([0, 1600, 2800, 4200].includes(qHotel)) hotelCostPerNight = qHotel;
+
+                    const qFood = parseInt(sp.get('food'), 10);
+                    if ([500, 950, 1600].includes(qFood)) foodCostPerDayPerPerson = qFood;
+
+                    const qDate = sp.get('date') || '';
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(qDate)) {
+                        const parsedDate = parseIsoLocal(qDate);
+                        if (parsedDate && toIsoLocal(parsedDate) === qDate) tripDate = qDate;
+                    }
+
+                    const qCity = sp.get('city') || '';
+                    if (CITIES_DATA.some(c => c.id === qCity)) {
+                        currentCityId = qCity;
+                        appliedFromUrl = true;
+                    } else if (/^geo_[0-9]{1,15}$/.test(qCity)) {
+                        const lat = Number(sp.get('clat'));
+                        const lon = Number(sp.get('clon'));
+                        const cname = String(sp.get('cname') || '').trim().slice(0, 80);
+                        if (cname && Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180) {
+                            const geoId = Number(qCity.slice(4));
+                            const geoObj = {
+                                id: geoId,
+                                name: cname,
+                                latitude: lat,
+                                longitude: lon,
+                                country: '',
+                                country_code: String(sp.get('cc') || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2),
+                                admin1: String(sp.get('creg') || '').trim().slice(0, 80)
+                            };
+                            const dynCity = createDynamicCity(geoObj, currentLang === 'en' ? 'en' : 'ru');
+                            const idx = CITIES_DATA.findIndex(c => c.id === dynCity.id);
+                            if (idx === -1) CITIES_DATA.unshift(dynCity);
+                            else CITIES_DATA[idx] = dynCity;
+                            resolveDynamicCityTranslation(dynCity, currentLang === 'en' ? 'ru' : 'en');
+                            currentCityId = dynCity.id;
+                            appliedFromUrl = true;
+                        }
+                    }
+
+                    const qTr = parseInt(sp.get('tr'), 10);
+                    if (Number.isFinite(qTr) && qTr >= 0) selectedTransportIndex = qTr;
+                    appliedFromUrl = true;
+                }
+            } catch (e) {}
+
+            if (!appliedFromUrl) {
+                try {
+                    const raw = safeStorageGet(PLANNER_DRAFT_KEY, null);
+                    if (raw) {
+                        const saved = JSON.parse(raw);
+                        if (saved && typeof saved === 'object') {
+                            if (Number.isFinite(Number(saved.days))) tripDays = Math.max(1, Math.min(14, Math.trunc(Number(saved.days))));
+                            if (Number.isFinite(Number(saved.pers))) tripPersons = Math.max(1, Math.min(20, Math.trunc(Number(saved.pers))));
+                            if ([0, 1600, 2800, 4200].includes(Number(saved.hotel))) hotelCostPerNight = Number(saved.hotel);
+                            if ([500, 950, 1600].includes(Number(saved.food))) foodCostPerDayPerPerson = Number(saved.food);
+                            if (typeof saved.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) {
+                                const pd = parseIsoLocal(saved.date);
+                                if (pd && toIsoLocal(pd) === saved.date) tripDate = saved.date;
+                            }
+                            if (saved.cityId && CITIES_DATA.some(c => c.id === saved.cityId)) {
+                                currentCityId = saved.cityId;
+                            } else if (saved.dynamicCity && /^[0-9]{1,15}$/.test(String(saved.dynamicCity.id)) && saved.dynamicCity.name) {
+                                const dc = saved.dynamicCity;
+                                const geoObj = {
+                                    id: Number(dc.id),
+                                    name: String(dc.name).slice(0, 160),
+                                    latitude: Number(dc.latitude),
+                                    longitude: Number(dc.longitude),
+                                    country: String(dc.country || '').slice(0, 160),
+                                    country_code: String(dc.country_code || '').toUpperCase().slice(0, 4),
+                                    admin1: String(dc.admin1 || '').slice(0, 160)
+                                };
+                                if (Number.isFinite(geoObj.latitude) && Number.isFinite(geoObj.longitude)) {
+                                    const dynCity = createDynamicCity(geoObj, currentLang === 'en' ? 'en' : 'ru');
+                                    if (dc.nameRu) dynCity.name.ru = String(dc.nameRu).slice(0, 160);
+                                    if (dc.nameEn) dynCity.name.en = String(dc.nameEn).slice(0, 160);
+                                    const idx = CITIES_DATA.findIndex(c => c.id === dynCity.id);
+                                    if (idx === -1) CITIES_DATA.unshift(dynCity);
+                                    else CITIES_DATA[idx] = dynCity;
+                                    currentCityId = dynCity.id;
+                                }
+                            }
+                            if (Number.isFinite(Number(saved.tr)) && Number(saved.tr) >= 0) {
+                                selectedTransportIndex = Math.trunc(Number(saved.tr));
+                            }
+                        }
+                    }
+                } catch (e) {}
             }
+
+            syncControlSelectionsUI();
+        }
+
+        function initApp() {
+            // Тема (светлая / тёмная) через общий shared.js
+            initSharedTheme({
+                darkClass: 'dark-mode',
+                btnElId: 'btn-theme-toggle',
+                iconElId: 'theme-btn-icon',
+                defaultTheme: 'light'
+            });
 
             // Дизайн (сезон года)
             const savedSeason = safeStorageGet('krasnoufimsk_season', 'auto');
@@ -1242,21 +1486,25 @@
             try { queryLang = new URLSearchParams(window.location.search).get('lang'); } catch (e) {}
             const savedLang = (queryLang === 'ru' || queryLang === 'en') ? queryLang : safeStorageGet('krasnoufimsk_lang', 'ru');
             currentLang = (savedLang === 'en') ? 'en' : 'ru';
+            restorePlannerState();
+            const restoredTransportIdx = selectedTransportIndex;
             applyLanguage(currentLang);
             initPlannerNotice();
 
             // Загрузка живой погоды для Красноуфимска
             fetchKrasnoufimskWeather();
 
-            // Инициализация выбранного города (Екатеринбург по умолчанию), транспорта и сметы
-            selectCity(currentCityId || 'ekb');
+            // Инициализация выбранного города (или восстановленного из URL/localStorage)
+            selectCity(currentCityId || 'ekb', restoredTransportIdx);
+            plannerInitComplete = true;
+            savePlannerDraft();
+            renderPlannerPrintSheet();
+            window.addEventListener('beforeprint', renderPlannerPrintSheet);
 
             // Плавное появление секций и карточек при скролле (Scroll Reveal)
             initScrollReveal();
 
-            // Обработчики кнопок шапки
-            const themeBtn = document.getElementById('btn-theme-toggle');
-            if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+            // Обработчики кнопок шапки (тема привязана через initSharedTheme)
 
             const langBtn = document.getElementById('btn-lang-toggle');
             if (langBtn) langBtn.addEventListener('click', toggleLanguage);
@@ -1310,13 +1558,7 @@
         }
         window.closeMobilePanel = closeMobilePanel;
 
-        function toggleTheme() {
-            const isDark = document.body.classList.toggle('dark-mode');
-            const themeVal = isDark ? 'dark' : 'light';
-            safeStorageSet('krasnoufimsk_theme', themeVal);
-            safeStorageSet('kuf_theme', themeVal);
-            document.getElementById('theme-btn-icon').textContent = isDark ? '☀️' : '🌙';
-        }
+
 
         function toggleLanguage() {
             currentLang = (currentLang === 'ru') ? 'en' : 'ru';
@@ -1328,13 +1570,6 @@
         /* =========================================================================
            3.1. МОДУЛЬ ВЫБОРА ДИЗАЙНА (СЕЗОН ГОДА)
            ========================================================================= */
-        function getNaturalSeason() {
-            const m = new Date().getMonth(); // 0 - Jan ... 11 - Dec
-            if (m === 11 || m === 0 || m === 1) return 'winter';
-            if (m >= 2 && m <= 4) return 'spring';
-            if (m >= 5 && m <= 7) return 'summer';
-            return 'autumn';
-        }
 
         function closeSeasonMenu(restoreFocus = false) {
             const menu = document.getElementById('season-dropdown-menu');
@@ -1403,360 +1638,15 @@
             // Закрываем меню в шапке
             closeSeasonMenu(false);
 
-            // Обновляем чек-лист сборов в дорогу под новый сезон
+            // Обновляем чек-лист сборов в дорогу и лист для печати под новый сезон
             if (typeof renderChecklist === 'function') {
                 renderChecklist();
             }
-        }
-
-        /* =========================================================================
-           3.2. МОДУЛЬ ЖИВОЙ ПОГОДЫ (OPEN-METEO API)
-           ========================================================================= */
-        const MET_CODES = {
-            'clearsky_day': { ru: 'Ясно', en: 'Clear sky', icon: '☀️' },
-            'clearsky_night': { ru: 'Ясно', en: 'Clear sky', icon: '🌙' },
-            'clearsky': { ru: 'Ясно', en: 'Clear sky', icon: '☀️' },
-            'fair_day': { ru: 'Малооблачно', en: 'Mainly clear', icon: '🌤️' },
-            'fair_night': { ru: 'Малооблачно', en: 'Mainly clear', icon: '🌤️' },
-            'fair': { ru: 'Малооблачно', en: 'Mainly clear', icon: '🌤️' },
-            'partlycloudy_day': { ru: 'Переменная облачность', en: 'Partly cloudy', icon: '⛅' },
-            'partlycloudy_night': { ru: 'Переменная облачность', en: 'Partly cloudy', icon: '⛅' },
-            'partlycloudy': { ru: 'Переменная облачность', en: 'Partly cloudy', icon: '⛅' },
-            'cloudy': { ru: 'Пасмурно', en: 'Overcast', icon: '☁️' },
-            'rain': { ru: 'Дождь', en: 'Rain', icon: '🌧️' },
-            'lightrain': { ru: 'Небольшой дождь', en: 'Slight rain', icon: '🌦️' },
-            'heavyrain': { ru: 'Сильный дождь', en: 'Heavy rain', icon: '🌧️' },
-            'lightrainshowers': { ru: 'Кратковременный дождь', en: 'Light rain showers', icon: '🌦️' },
-            'rainshowers': { ru: 'Дождь', en: 'Rain showers', icon: '🌧️' },
-            'heavyrainshowers': { ru: 'Ливень', en: 'Heavy showers', icon: '🌧️' },
-            'rainandthunder': { ru: 'Гроза с дождем', en: 'Rain and thunder', icon: '⛈️' },
-            'snow': { ru: 'Снег', en: 'Snow', icon: '🌨️' },
-            'lightsnow': { ru: 'Небольшой снег', en: 'Light snow', icon: '❄️' },
-            'heavysnow': { ru: 'Сильный снегопад', en: 'Heavy snow', icon: '❄️' },
-            'snowshowers': { ru: 'Снегопад', en: 'Snow showers', icon: '🌨️' },
-            'lightsnowshowers': { ru: 'Временами снег', en: 'Light snow showers', icon: '🌨️' },
-            'sleet': { ru: 'Мокрый снег', en: 'Sleet', icon: '🌨️' },
-            'lightsleet': { ru: 'Небольшой мокрый снег', en: 'Light sleet', icon: '🌨️' },
-            'fog': { ru: 'Туман', en: 'Fog', icon: '🌫️' }
-        };
-
-        function getMetInfo(code) {
-            if (!code) return { ru: 'Переменная облачность', en: 'Partly cloudy', icon: '⛅' };
-            if (MET_CODES[code]) return MET_CODES[code];
-            const base = code.replace(/_(day|night|polartwilight)$/, '');
-            if (MET_CODES[base]) return MET_CODES[base];
-            if (code.includes('thunder')) return { ru: 'Гроза', en: 'Thunderstorm', icon: '⛈️' };
-            if (code.includes('snow')) return { ru: 'Снег', en: 'Snow', icon: '🌨️' };
-            if (code.includes('rain')) return { ru: 'Дождь', en: 'Rain', icon: '🌧️' };
-            if (code.includes('clear')) return { ru: 'Ясно', en: 'Clear sky', icon: '☀️' };
-            return { ru: 'Переменная облачность', en: 'Partly cloudy', icon: '⛅' };
-        }
-
-        let cachedWeatherState = null;
-
-        function getFallbackDaysList(season) {
-            const baseTemps = {
-                winter: { high: -7, low: -14, sym: 'lightsnow' },
-                spring: { high: 9, low: 1, sym: 'partlycloudy' },
-                summer: { high: 23, low: 13, sym: 'clearsky' },
-                autumn: { high: 7, low: 1, sym: 'lightrain' }
-            }[season] || { high: 8, low: 2, sym: 'partlycloudy' };
-
-            const list = [];
-            const now = new Date();
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(now);
-                d.setDate(now.getDate() + i);
-                const delta = ((i % 3) - 1) * 2;
-                list.push({
-                    dateStr: d.toISOString().slice(0, 10),
-                    dateObj: d,
-                    high: baseTemps.high + delta,
-                    low: baseTemps.low + delta,
-                    wmo: getMetInfo(baseTemps.sym),
-                    symCode: baseTemps.sym
-                });
-            }
-            return list;
-        }
-
-
-        const WEATHER_CACHE_KEY = 'kuf_weather_cache_v3';
-        const WEATHER_LEGACY_CACHE_KEY = 'kuf_weather_cache_v2';
-
-        function serializeWeatherDays(daysList) {
-            return (Array.isArray(daysList) ? daysList : []).slice(0, 7).map(dl => ({
-                dateStr: dl.dateStr,
-                high: dl.high,
-                low: dl.low,
-                symCode: dl.symCode || 'partlycloudy_day'
-            }));
-        }
-
-        function saveWeatherCache(state) {
-            if (!state || !state.current) return;
-            const payload = {
-                version: 3,
-                current: {
-                    temp: state.current.temp,
-                    feels: state.current.feels,
-                    windMs: state.current.windMs,
-                    hum: state.current.hum,
-                    precip: state.current.precip,
-                    pressure: state.current.pressure,
-                    code: state.current.code || 'partlycloudy_day'
-                },
-                daysList: serializeWeatherDays(state.daysList),
-                timeStr: state.timeStr || new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-                timestamp: Number.isFinite(state.timestamp) ? state.timestamp : Date.now(),
-                provider: state.provider || 'met.no'
-            };
-            const raw = JSON.stringify(payload);
-            safeStorageSet(WEATHER_CACHE_KEY, raw);
-            // Тот же JSON совместим со старой схемой v2 и остаётся общим для двух страниц.
-            safeStorageSet(WEATHER_LEGACY_CACHE_KEY, raw);
-        }
-
-        function restoreWeatherCache() {
-            const now = new Date();
-            const pad = value => String(value).padStart(2, '0');
-            const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-            for (const key of [WEATHER_CACHE_KEY, WEATHER_LEGACY_CACHE_KEY]) {
-                try {
-                    const raw = safeStorageGet(key);
-                    if (!raw) continue;
-                    const parsed = JSON.parse(raw);
-                    const timestamp = Number(parsed && parsed.timestamp);
-                    if (!parsed || !parsed.current || !Array.isArray(parsed.daysList)) continue;
-                    if (!Number.isFinite(timestamp) || timestamp > Date.now() + 5 * 60 * 1000 || timestamp < Date.now() - 7 * 24 * 60 * 60 * 1000) continue;
-                    if (!Number.isFinite(Number(parsed.current.temp))) continue;
-                    const daysList = parsed.daysList
-                        .filter(dl => dl && typeof dl.dateStr === 'string' && dl.dateStr >= todayStr && Number.isFinite(Number(dl.high)) && Number.isFinite(Number(dl.low)))
-                        .slice(0, 7)
-                        .map(dl => ({
-                            dateStr: dl.dateStr,
-                            dateObj: new Date(dl.dateStr + 'T12:00:00'),
-                            high: Number(dl.high),
-                            low: Number(dl.low),
-                            wmo: getMetInfo(dl.symCode || 'partlycloudy_day'),
-                            symCode: dl.symCode || 'partlycloudy_day'
-                        }));
-                    if (!daysList.length) continue;
-                    const code = parsed.current.code || 'partlycloudy_day';
-                    return {
-                        current: {
-                            temp: parsed.current.temp,
-                            feels: parsed.current.feels,
-                            windMs: parsed.current.windMs,
-                            hum: parsed.current.hum,
-                            precip: parsed.current.precip,
-                            pressure: parsed.current.pressure,
-                            wmo: getMetInfo(code),
-                            code
-                        },
-                        daysList,
-                        timeStr: parsed.timeStr || '',
-                        timestamp,
-                        provider: parsed.provider || 'saved data',
-                        isOffline: true,
-                        isCached: true
-                    };
-                } catch (err) {}
-            }
-            return null;
-        }
-
-        function getWeatherProviderName(data, isEn) {
-            if (data && data.provider && data.provider !== 'baseline' && data.provider !== 'saved data') return data.provider;
-            if (data && data.isCached) return isEn ? 'saved data' : 'сохранённые данные';
-            if (data && data.isOffline) return isEn ? 'seasonal baseline' : 'сезонный базовый расчёт';
-            return 'met.no';
-        }
-
-        function getWeatherProviderLabel(data, isEn) {
-            const providerName = getWeatherProviderName(data, isEn);
-            return data && data.isCached
-                ? `${providerName} • ${isEn ? 'saved forecast' : 'сохранённый прогноз'}`
-                : providerName;
-        }
-
-        function getWeatherBadgeLabel(data, isEn) {
-            if (data && data.isCached) return isEn ? '● Saved' : '● Сохранено';
-            if (data && data.isOffline) return isEn ? '● Baseline' : '● Базовый';
-            return `● ${getWeatherProviderName(data, isEn)}`;
-        }
-
-        function formatWeatherUpdatedLabel(data, isEn) {
-            if (data && data.isCached && Number.isFinite(data.timestamp)) {
-                try {
-                    const formatted = new Intl.DateTimeFormat(isEn ? 'en-GB' : 'ru-RU', {
-                        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-                    }).format(new Date(data.timestamp));
-                    return isEn ? `Saved forecast • updated ${formatted}` : `Сохранённый прогноз • обновлено ${formatted}`;
-                } catch (err) {}
-            }
-            if (data && data.isOffline) return isEn ? 'No connection • seasonal baseline' : 'Нет соединения • сезонный базовый расчёт';
-            if (data && data.timeStr) return isEn ? `Updated today at ${data.timeStr}` : `Обновлено сегодня в ${data.timeStr}`;
-            return isEn ? 'Waiting for data...' : 'Ожидание данных...';
-        }
-
-        function renderForecastDays(daysList, lang = currentLang) {
-            const container = document.getElementById('weather-forecast-days');
-            if (!container || !daysList || !daysList.length) return;
-
-            const weekDaysRu = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-            const weekDaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const monthsRu = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-            const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-            let html = '';
-            daysList.forEach((day, idx) => {
-                const d = day.dateObj instanceof Date ? day.dateObj : new Date(day.dateStr + 'T12:00:00');
-                const weekdayStr = idx === 0
-                    ? (lang === 'en' ? 'Today' : 'Сегодня')
-                    : (lang === 'en' ? weekDaysEn[d.getDay()] : weekDaysRu[d.getDay()]);
-                const dateStr = d.getDate() + ' ' + (lang === 'en' ? monthsEn[d.getMonth()] : monthsRu[d.getMonth()]);
-                const isTodayClass = idx === 0 ? ' is-today' : '';
-                const highTempStr = (day.high > 0 ? '+' : '') + day.high + '°';
-                const lowTempStr = (day.low > 0 ? '+' : '') + day.low + '°';
-                const descTitle = day.wmo[lang] || day.wmo.ru;
-
-                html += `
-                    <div class="weather-day-card${isTodayClass}" title="${descTitle}">
-                        <span class="weather-day-weekday">${weekdayStr}</span>
-                        <span class="weather-day-date">${dateStr}</span>
-                        <span class="weather-day-icon">${day.wmo.icon}</span>
-                        <span class="weather-day-temp-high">${highTempStr}</span>
-                        <span class="weather-day-temp-low">${lowTempStr}</span>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function updateWeatherDisplay(lang = currentLang) {
-            if (!cachedWeatherState) {
-                const season = typeof getNaturalSeason === 'function' ? getNaturalSeason() : 'autumn';
-                const fallbackDays = getFallbackDaysList(season);
-                const baseCur = fallbackDays[0];
-                cachedWeatherState = {
-                    current: {
-                        temp: baseCur.high,
-                        feels: baseCur.high - 2,
-                        windMs: '—',
-                        hum: '—',
-                        precip: '—',
-                        pressure: '—',
-                        wmo: baseCur.wmo,
-                        code: baseCur.symCode
-                    },
-                    daysList: fallbackDays,
-                    timeStr: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-                    isOffline: true
-                };
-            }
-
-            const data = cachedWeatherState;
-            const isEn = (lang === 'en');
-            const tempStr = (data.current.temp > 0 ? '+' : '') + data.current.temp + '°C';
-
-            // Навбар и мобильное меню
-            const elNavTemp = document.getElementById('weather-temp');
-            const elNavIcon = document.getElementById('weather-icon');
-            if (elNavTemp) elNavTemp.textContent = tempStr;
-            if (elNavIcon) elNavIcon.textContent = data.current.wmo.icon;
-
-            const elMobTemp = document.getElementById('mobile-weather-temp');
-            const elMobIcon = document.getElementById('mobile-weather-icon');
-            if (elMobTemp) elMobTemp.textContent = tempStr;
-            if (elMobIcon) elMobIcon.textContent = data.current.wmo.icon;
-
-            // Модальное окно
-            const elHeroTemp = document.getElementById('weather-hero-temp');
-            const elHeroSummary = document.getElementById('weather-hero-summary');
-            const elFeels = document.getElementById('weather-feels');
-            const elWind = document.getElementById('weather-wind');
-            const elHum = document.getElementById('weather-humidity');
-            const elPrecip = document.getElementById('weather-precip');
-            const elPress = document.getElementById('weather-pressure');
-            const elMainIcon = document.getElementById('weather-modal-main-icon');
-            const elSeasonPill = document.getElementById('weather-season-pill');
-            const elTime = document.getElementById('weather-time');
-
-            if (elHeroTemp) elHeroTemp.textContent = tempStr;
-            if (elHeroSummary) {
-                const summaryText = data.current.wmo[lang] || data.current.wmo.ru;
-                elHeroSummary.textContent = `${data.current.wmo.icon} ${summaryText}`;
-            }
-            if (elFeels) elFeels.textContent = (data.current.feels > 0 ? '+' : '') + data.current.feels + '°C';
-            if (elWind) elWind.textContent = ((data.isOffline && !data.isCached) || data.current.windMs === '—') ? '—' : (String(data.current.windMs).replace('.', isEn ? '.' : ',') + (isEn ? ' m/s' : ' м/с'));
-            if (elHum) elHum.textContent = ((data.isOffline && !data.isCached) || data.current.hum === '—') ? '—' : (data.current.hum + '%');
-            if (elPrecip) elPrecip.textContent = ((data.isOffline && !data.isCached) || data.current.precip === '—') ? '—' : (String(data.current.precip).replace('.', isEn ? '.' : ',') + (isEn ? ' mm' : ' мм'));
-            if (elPress) elPress.textContent = ((data.isOffline && !data.isCached) || data.current.pressure === '—') ? '—' : (data.current.pressure + (isEn ? ' mmHg' : ' мм'));
-            if (elMainIcon) elMainIcon.textContent = data.current.wmo.icon;
-
-            const season = typeof getNaturalSeason === 'function' ? getNaturalSeason() : 'autumn';
-            const seasonLabels = {
-                winter: { ru: '❄️ Уральская зима', en: '❄️ Ural Winter' },
-                spring: { ru: '🌱 Весеннее пробуждение', en: '🌱 Spring Awakening' },
-                summer: { ru: '☀️ Тёплое уральское лето', en: '☀️ Ural Summer' },
-                autumn: { ru: '🍂 Золотая уральская осень', en: '🍂 Golden Ural Autumn' }
-            };
-            if (elSeasonPill) {
-                elSeasonPill.textContent = (seasonLabels[season] && seasonLabels[season][lang]) || seasonLabels[season].ru;
-            }
-
-            // Статус-бейдж и фактический провайдер в модальном окне
-            const providerTag = document.querySelector('.forecast-service-tag');
-            if (providerTag) providerTag.textContent = getWeatherProviderLabel(data, isEn);
-            const badge = document.getElementById('weather-card-badge');
-            if (badge) {
-                badge.className = 'weather-status-badge' + (data.isOffline ? ' badge-offline' : '');
-                badge.textContent = getWeatherBadgeLabel(data, isEn);
-            }
-
-            if (elTime) elTime.textContent = formatWeatherUpdatedLabel(data, isEn);
-
-            // 7 дней прогноза
-            renderForecastDays(data.daysList, lang);
-        }
-
-        let lastWeatherTrigger = null;
-        function openWeatherModal() {
-            updateWeatherDisplay(currentLang);
-            const modal = document.getElementById('weather-modal-backdrop');
-            if (!modal) return;
-            lastWeatherTrigger = document.activeElement;
-            modal.classList.add('active');
-            modal.setAttribute('aria-hidden', 'false');
-            const dialog = modal.querySelector('[role="dialog"]') || modal;
-            if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
-            const closeBtn = modal.querySelector('#btn-close-weather, button');
-            setTimeout(() => { (closeBtn || dialog).focus(); }, 50);
-        }
-
-        function closeWeatherModal() {
-            const modal = document.getElementById('weather-modal-backdrop');
-            if (modal) { modal.classList.remove('active'); modal.setAttribute('aria-hidden', 'true'); }
-            if (lastWeatherTrigger && document.contains(lastWeatherTrigger)) lastWeatherTrigger.focus();
-            lastWeatherTrigger = null;
-        }
-        document.addEventListener('keydown', function(e) {
-            if (e.key !== 'Tab') return;
-            const modal = document.querySelector('.weather-modal-backdrop.active');
-            if (!modal) return;
-            const items = Array.from(modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null || el === document.activeElement);
-            if (!items.length) return;
-            const first = items[0], last = items[items.length - 1];
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        });
-
-        function handleWeatherBackdropClick(e) {
-            if (e.target && e.target.id === 'weather-modal-backdrop') {
-                closeWeatherModal();
+            if (plannerInitComplete && typeof renderPlannerPrintSheet === 'function') {
+                renderPlannerPrintSheet();
             }
         }
+
 
         // Поддержка закрытия модальных окон и меню по клавише Escape
         document.addEventListener('keydown', function (e) {
@@ -1776,223 +1666,6 @@
             if (hotelClosed || foodClosed) syncCustomSelectAria();
             closeTripCalendar(true);
         });
-
-        async function refreshWeatherWithAnimation() {
-            const icon = document.getElementById('weather-refresh-icon');
-            const text = document.getElementById('weather-refresh-text');
-            const badge = document.getElementById('weather-card-badge');
-            const btn = document.getElementById('btn-refresh-weather');
-            const isEn = (currentLang === 'en');
-
-            if (icon) icon.classList.add('spinning');
-            if (btn) {
-                btn.disabled = true;
-                btn.style.opacity = '0.7';
-                btn.style.pointerEvents = 'none';
-            }
-            if (text) text.textContent = isEn ? 'Updating...' : 'Обновление...';
-            if (badge) {
-                badge.className = 'weather-status-badge badge-loading';
-                badge.textContent = isEn ? '● Loading...' : '● Загрузка...';
-            }
-
-            const minDelay = new Promise(resolve => setTimeout(resolve, 650));
-
-            try {
-                await Promise.all([fetchKrasnoufimskWeather(), minDelay]);
-                if (cachedWeatherState && !cachedWeatherState.isOffline) {
-                    showToast(isEn ? 'Weather forecast updated!' : 'Прогноз погоды успешно обновлён!');
-                } else if (cachedWeatherState && cachedWeatherState.isCached) {
-                    showToast(isEn
-                        ? '⚠️ Offline: showing the last saved forecast'
-                        : '⚠️ Нет связи с сервером. Показан последний сохранённый прогноз');
-                } else {
-                    showToast(isEn
-                        ? '⚠️ Offline: baseline seasonal forecast shown'
-                        : '⚠️ Нет связи с сервером. Показан базовый сезонный прогноз');
-                }
-            } catch (err) {
-                console.error('Weather refresh error:', err);
-                showToast(isEn ? '⚠️ Failed to update weather' : '⚠️ Не удалось обновить погоду');
-            } finally {
-                if (icon) icon.classList.remove('spinning');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.style.opacity = '1';
-                    btn.style.pointerEvents = 'auto';
-                }
-                if (text) text.textContent = isEn ? 'Refresh' : 'Обновить';
-                if (badge && badge.classList.contains('badge-loading')) {
-                    badge.classList.remove('badge-loading');
-                }
-            }
-        }
-
-        async function fetchKrasnoufimskWeather() {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-            try {
-                // 1. Пробуем получить данные через Met.no (высокая точность и стабильность)
-                let data = null;
-                try {
-                    const metRes = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=56.6167&lon=57.7667', { signal: controller.signal });
-                    if (metRes.ok) {
-                        const metData = await metRes.json();
-                        const ts = metData.properties && metData.properties.timeseries;
-                        if (ts && ts.length > 0) {
-                            const cur = ts[0];
-                            const d = cur.data.instant.details;
-                            const temp = Math.round(d.air_temperature);
-                            const windMs = d.wind_speed.toFixed(1);
-                            const hum = Math.round(d.relative_humidity);
-                            const pressure = Math.round((d.air_pressure_at_sea_level || 1013.25) * 0.750062);
-                            const feels = Math.round(d.air_temperature - (d.wind_speed > 3 ? d.wind_speed * 0.5 : 0));
-                            let precip = '0.0';
-                            let curCode = 'partlycloudy_day';
-                            if (cur.data.next_1_hours) {
-                                precip = (cur.data.next_1_hours.details.precipitation_amount || 0).toFixed(1);
-                                curCode = cur.data.next_1_hours.summary.symbol_code || 'partlycloudy_day';
-                            } else if (cur.data.next_6_hours) {
-                                precip = (cur.data.next_6_hours.details.precipitation_amount || 0).toFixed(1);
-                                curCode = cur.data.next_6_hours.summary.symbol_code || 'partlycloudy_day';
-                            }
-
-                            const dayGroups = {};
-                            ts.forEach(item => {
-                                const dStr = item.time.slice(0, 10);
-                                if (!dayGroups[dStr]) dayGroups[dStr] = [];
-                                dayGroups[dStr].push(item);
-                            });
-
-                            const distinctDates = Object.keys(dayGroups).slice(0, 7);
-                            const daysList = distinctDates.map(dStr => {
-                                const points = dayGroups[dStr];
-                                const temps = points.map(p => p.data.instant.details.air_temperature);
-                                const high = Math.round(Math.max(...temps));
-                                const low = Math.round(Math.min(...temps));
-                                let chosen = points.find(p => p.time.includes('T12:00:00Z') || p.time.includes('T11:00:00Z')) || points[0];
-                                let code = (chosen.data.next_1_hours && chosen.data.next_1_hours.summary.symbol_code) ||
-                                           (chosen.data.next_6_hours && chosen.data.next_6_hours.summary.symbol_code) ||
-                                           'partlycloudy_day';
-                                return {
-                                    dateStr: dStr,
-                                    dateObj: new Date(dStr + 'T12:00:00'),
-                                    high, low,
-                                    wmo: getMetInfo(code),
-                                    symCode: code
-                                };
-                            });
-
-                            clearTimeout(timeoutId);
-                            const now = new Date();
-                            const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
-                            cachedWeatherState = {
-                                current: { temp, feels, windMs, hum, precip, pressure, wmo: getMetInfo(curCode), code: curCode },
-                                daysList,
-                                timeStr,
-                                timestamp: Date.now(),
-                                provider: 'met.no',
-                                isOffline: false,
-                                isCached: false
-                            };
-                            saveWeatherCache(cachedWeatherState);
-                            updateWeatherDisplay(currentLang);
-                            return;
-                        }
-                    }
-                } catch(e) {}
-
-                // 2. Альтернативный провайдер Open-Meteo
-                const url = 'https://api.open-meteo.com/v1/forecast?latitude=56.6160&longitude=57.7660&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,surface_pressure,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FYekaterinburg';
-                const res = await fetch(url, { signal: controller.signal });
-                clearTimeout(timeoutId);
-                if (!res.ok) throw new Error('Weather API network response was not ok');
-                data = await res.json();
-
-                const cur = data.current;
-                const temp = Math.round(cur.temperature_2m);
-                const feels = Math.round(cur.apparent_temperature);
-                const windMs = (cur.wind_speed_10m / 3.6).toFixed(1);
-                const hum = cur.relative_humidity_2m;
-                const pressure = Math.round(cur.surface_pressure * 0.750062);
-                const precip = (cur.precipitation || 0).toFixed(1);
-
-                const wmoMap = {
-                    0: 'clearsky_day', 1: 'fair_day', 2: 'partlycloudy_day', 3: 'cloudy',
-                    45: 'fog', 48: 'fog', 51: 'lightrain', 53: 'rain', 55: 'heavyrain',
-                    61: 'lightrain', 63: 'rain', 65: 'heavyrain', 71: 'lightsnow',
-                    73: 'snow', 75: 'heavysnow', 80: 'lightrainshowers', 81: 'rainshowers',
-                    82: 'heavyrainshowers', 95: 'rainandthunder'
-                };
-                const metCode = wmoMap[cur.weather_code] || 'partlycloudy_day';
-                const curWmo = getMetInfo(metCode);
-
-                let daysList = [];
-                if (data.daily && data.daily.time) {
-                    daysList = data.daily.time.slice(0, 7).map((dStr, idx) => ({
-                        dateStr: dStr,
-                        dateObj: new Date(dStr + 'T12:00:00'),
-                        high: Math.round(data.daily.temperature_2m_max[idx]),
-                        low: Math.round(data.daily.temperature_2m_min[idx]),
-                        wmo: getMetInfo(wmoMap[data.daily.weather_code[idx]] || 'partlycloudy_day'),
-                        symCode: wmoMap[data.daily.weather_code[idx]] || 'partlycloudy_day'
-                    }));
-                } else {
-                    daysList = getFallbackDaysList(getNaturalSeason());
-                }
-
-                const now = new Date();
-                const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
-                cachedWeatherState = {
-                    current: { temp, feels, windMs, hum, precip, pressure, wmo: curWmo, code: metCode },
-                    daysList,
-                    timeStr,
-                    timestamp: Date.now(),
-                    provider: 'Open-Meteo',
-                    isOffline: false,
-                    isCached: false
-                };
-                saveWeatherCache(cachedWeatherState);
-
-                updateWeatherDisplay(currentLang);
-            } catch (err) {
-                clearTimeout(timeoutId);
-                const restoredWeather = restoreWeatherCache();
-                if (restoredWeather) {
-                    console.warn('Weather fetch fallback to the last saved forecast:', err);
-                    cachedWeatherState = restoredWeather;
-                    updateWeatherDisplay(currentLang);
-                    return;
-                }
-                console.warn('Weather fetch fallback to fresh baseline:', err);
-                const season = typeof getNaturalSeason === 'function' ? getNaturalSeason() : 'autumn';
-                const fallbackDays = getFallbackDaysList(season);
-                const baseCur = fallbackDays[0];
-                const now = new Date();
-                const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
-                cachedWeatherState = {
-                    current: {
-                        temp: baseCur.high,
-                        feels: baseCur.high - 2,
-                        windMs: '—',
-                        hum: '—',
-                        precip: '—',
-                        pressure: '—',
-                        wmo: baseCur.wmo,
-                        code: baseCur.symCode
-                    },
-                    daysList: fallbackDays,
-                    timeStr: timeStr,
-                    provider: 'baseline',
-                    isOffline: true
-                };
-                updateWeatherDisplay(currentLang);
-            }
-        }
 
         /* =========================================================================
            4. РЕНДЕР СЕЛЕКТОРОВ ГОРОДОВ И ЖИВОЙ ПОИСК (ВКЛЮЧАЯ GEOCODING API)
@@ -2032,6 +1705,7 @@
                 latitude,
                 longitude,
                 country: String(item.country || '').slice(0, 160),
+                country_code: String(item.country_code || '').trim().toUpperCase().slice(0, 4),
                 admin1: String(item.admin1 || '').slice(0, 160)
             };
         }
@@ -2072,18 +1746,7 @@
             safeStorageSet(GEOCODING_CACHE_KEY, JSON.stringify(cache));
         }
 
-        // Расчёт расстояния по прямой (формула гаверсинуса) и ориентировочной дороги (~1.4×)
-        function calculateHaversineKm(lat1, lon1, lat2 = 56.6160, lon2 = 57.7660) {
-            const R = 6371; // Радиус Земли в км
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return Math.max(1, Math.round(R * c));
-        }
-
+        // Расчёт ориентировочной автодороги (~1.4× прямой, calculateHaversineKm подключена в assets/planner-hubs.js)
         function estimateDynamicRoadKm(straightKm) {
             return Math.max(15, Math.round(straightKm * 1.4));
         }
@@ -2176,7 +1839,390 @@
             }
         }
 
-        // Динамическое создание объекта города с логистикой и ценами для любого населённого пункта
+        const OSRM_ROAD_CACHE_KEY = 'kuf_osrm_road_cache_v2';
+        const OSRM_ROAD_CACHE_LIMIT = 60;
+        const OSRM_ROAD_CACHE_MAX_AGE = 90 * 24 * 60 * 60 * 1000;
+        const EURASIA_MAINLAND_CODES = new Set([
+            'RU', 'BY', 'KZ', 'UZ', 'KG', 'TJ', 'TM', 'GE', 'AM', 'AZ',
+            'CN', 'MN', 'VN', 'LA', 'TH', 'MM', 'KH', 'MY', 'SG', 'IN',
+            'PK', 'AF', 'IR', 'TR', 'UA', 'MD', 'RO', 'BG', 'GR', 'MK',
+            'AL', 'RS', 'ME', 'BA', 'HR', 'SI', 'HU', 'SK', 'CZ', 'PL',
+            'LT', 'LV', 'EE', 'FI', 'SE', 'NO', 'DK', 'DE', 'NL', 'BE',
+            'LU', 'FR', 'ES', 'PT', 'AD', 'MC', 'IT', 'SM', 'VA', 'AT',
+            'CH', 'LI'
+        ]);
+
+        function readOsrmRoadCache() {
+            try {
+                const parsed = JSON.parse(safeStorageGet(OSRM_ROAD_CACHE_KEY, '{}'));
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getCachedOsrmRoad(geoId) {
+            if (!geoId) return null;
+            const cache = readOsrmRoadCache();
+            const entry = cache[String(geoId)];
+            if (!entry || !entry.status) return null;
+            const ts = Number(entry.timestamp);
+            if (!Number.isFinite(ts) || ts > Date.now() + 5 * 60 * 1000 || ts < Date.now() - OSRM_ROAD_CACHE_MAX_AGE) return null;
+            return entry;
+        }
+
+        function saveOsrmRoadCache(geoId, result) {
+            if (!geoId || !result || !['ok', 'no_road', 'ferry', 'ferry_river'].includes(result.status)) return;
+            const cache = readOsrmRoadCache();
+            cache[String(geoId)] = {
+                status: result.status,
+                roadKm: Number.isFinite(result.roadKm) ? result.roadKm : null,
+                durationMin: Number.isFinite(result.durationMin) ? result.durationMin : null,
+                ferryMaxKm: Number.isFinite(result.ferryMaxKm) ? result.ferryMaxKm : null,
+                advisory: String(result.advisory || ''),
+                reason: String(result.reason || ''),
+                timestamp: Date.now()
+            };
+            Object.keys(cache)
+                .sort((a, b) => Number(cache[b].timestamp || 0) - Number(cache[a].timestamp || 0))
+                .slice(OSRM_ROAD_CACHE_LIMIT)
+                .forEach(key => delete cache[key]);
+            safeStorageSet(OSRM_ROAD_CACHE_KEY, JSON.stringify(cache));
+        }
+
+        function formatOsrmDuration(durationMin) {
+            const totalMin = Math.max(10, Math.round(Number(durationMin) || 60));
+            const totalHours = Math.floor(totalMin / 60);
+            const mins = totalMin % 60;
+            if (totalHours >= 24) {
+                const days = Math.floor(totalHours / 24);
+                const remH = totalHours % 24;
+                return {
+                    ru: remH ? `~${days} дн. ${remH} ч` : `~${days} дн.`,
+                    en: remH ? `~${days} d ${remH} h` : `~${days} d`
+                };
+            }
+            return {
+                ru: totalHours > 0 ? (mins >= 5 ? `~${totalHours} ч ${mins} мин` : `~${totalHours} ч`) : `~${mins} мин`,
+                en: totalHours > 0 ? (mins >= 5 ? `~${totalHours} h ${mins} min` : `~${totalHours} h`) : `~${mins} min`
+            };
+        }
+
+        function isKaliningradGeo(geoItem) {
+            const lat = Number(geoItem && (geoItem.latitude ?? geoItem.lat));
+            const lon = Number(geoItem && (geoItem.longitude ?? geoItem.lon));
+            const cc = String((geoItem && geoItem.country_code) || '').toUpperCase();
+            const textMeta = `${(geoItem && geoItem.name) || ''} ${(geoItem && (geoItem.admin1 || geoItem.region)) || ''}`;
+            return (cc === 'RU' || !cc) && (
+                /калининград|kaliningrad|светлогорск|зеленоградск|балтийск|черняховск|советск|гусев/i.test(textMeta)
+                || (lat >= 54.2 && lat <= 55.35 && lon >= 19.6 && lon <= 22.95)
+            );
+        }
+
+        function getOfflineRoadAssessment(geoItem) {
+            const lat = Number(geoItem && geoItem.latitude);
+            const lon = Number(geoItem && geoItem.longitude);
+            const cc = String((geoItem && geoItem.country_code) || '').toUpperCase();
+            const textMeta = `${(geoItem && geoItem.name) || ''} ${(geoItem && geoItem.admin1) || ''} ${(geoItem && geoItem.country) || ''}`;
+
+            if (cc && !EURASIA_MAINLAND_CODES.has(cc)) {
+                return { status: 'no_road', reason: 'sea_or_continent', definitive: true };
+            }
+            if (!cc && (lon < -25 || lat < -5 || (lat < 12 && lon > 105))) {
+                return { status: 'no_road', reason: 'sea_or_continent', definitive: true };
+            }
+            if (/sakhalin|сахалин|южно-сахалинск|курил|kuril/i.test(textMeta) || (lat >= 43 && lat <= 55 && lon >= 141.4 && lon <= 157)) {
+                return { status: 'ferry', reason: 'sakhalin_ferry', definitive: true };
+            }
+            if (/kamchat|камчат|петропавловск-камчат|chukot|чукот|анадыр|anadyr|певек|билибино|норильск|norilsk|дудинк|dudinka|талнах|кайеркан/i.test(textMeta)
+                || (lat >= 50.5 && lat <= 62 && lon >= 155 && lon <= 170)
+                || lon >= 165
+                || (lat >= 68.5 && lat <= 78 && lon >= 82 && lon <= 105)) {
+                return { status: 'no_road', reason: 'isolated_region', definitive: true };
+            }
+            return null;
+        }
+
+        function buildDynamicRoadCarOption(city, status, roadKm, durationMin) {
+            const km = Math.max(15, Math.round(roadKm || estimateDynamicRoadKm(city.straightKm)));
+            const fuelLiters = (km / 100) * 8.5;
+            const fuelPrice = 62;
+            const carPrice = Math.round(fuelLiters * fuelPrice);
+            const carPriceMin = Math.max(50, Math.round(carPrice * 0.8 / 50) * 50);
+            const carPriceMax = Math.max(carPriceMin, Math.round(carPrice * 1.25 / 50) * 50);
+            const durText = durationMin
+                ? formatOsrmDuration(durationMin)
+                : (() => {
+                    const h = Math.max(1, Math.round(km / 70));
+                    return {
+                        ru: h >= 24 ? `~${Math.floor(h / 24)} дн. ${h % 24} ч` : `~${h} ч`,
+                        en: h >= 24 ? `~${Math.floor(h / 24)} d ${h % 24} h` : `~${h} h`
+                    };
+                })();
+
+            if (status === 'ferry') {
+                return {
+                    type: 'car', icon: '🚗',
+                    title: { ru: `Авто + морской паром (~${km} км)`, en: `Car + sea ferry (~${km} km)` },
+                    badge: { ru: 'Морская переправа • Без моста', en: 'Sea ferry crossing required' },
+                    time: durText,
+                    priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
+                    priceUnit: 'perVehicle', vehicleCapacity: 5,
+                    desc: {
+                        ru: `Сквозной сухопутной дороги без моря нет — требуется морская паромная переправа (например, Ванино — Холмск). Топливо по дороге ≈${fuelLiters.toFixed(0)} л (8,5 л/100 км) без учёта стоимости парома и ночёвок. Для поездки удобнее перелёт до Екатеринбурга + поезд/автобус.`,
+                        en: `No overland highway bridge exists — a sea ferry crossing (such as Vanino–Kholmsk) is required. Fuel estimate ≈${fuelLiters.toFixed(0)} L (8.5 L/100 km) excludes ferry tickets and stays. Flying via Yekaterinburg is usually more practical.`
+                    }
+                };
+            }
+
+            if (status === 'ferry_river') {
+                const crossingKm = city.ferryMaxKm ? `до ~${Math.max(1, Math.round(city.ferryMaxKm))} км` : 'короткий участок';
+                const crossingEn = city.ferryMaxKm ? `up to ~${Math.max(1, Math.round(city.ferryMaxKm))} km` : 'short crossing';
+                return {
+                    type: 'car', icon: '🚗',
+                    title: { ru: `Авто + речная переправа (OSRM: ~${km} км)`, en: `Car + river crossing (OSRM: ~${km} km)` },
+                    badge: { ru: 'Дорога есть • сезонная переправа', en: 'Road exists • seasonal river crossing' },
+                    time: durText,
+                    priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
+                    priceUnit: 'perVehicle', vehicleCapacity: 5,
+                    desc: {
+                        ru: `Автодорога до Красноуфимска существует, однако в маршруте OSRM есть речная паромная переправа (${crossingKm}; в Сибири и Якутии летом это переправы через Лену/Алдан, зимой — ледовые переправы; в навигаторе по альтернативному объезду дистанция может составлять ~7 700–8 600 км). Топливо ≈${fuelLiters.toFixed(0)} л (8,5 л/100 км) без переправ и ночёвок.`,
+                        en: `A road route to Krasnoufimsk exists, though OSRM includes a river ferry crossing (${crossingEn}; e.g., summer river ferries across Lena/Aldan in Yakutia or winter ice crossings). Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km excluding ferries and overnight stops.`
+                    }
+                };
+            }
+
+            if (status === 'ok') {
+                const borderHintRu = city.roadAdvisory === 'border_transit'
+                    ? ' Маршрут из Калининградской области пересекает границы Литвы и Беларуси (требуются виза/УТД и документы на авто) либо требует парома Усть-Луга — Балтийск.'
+                    : ' Платные трассы, сезонные переправы и остановки уточняйте в навигаторе.';
+                const borderHintEn = city.roadAdvisory === 'border_transit'
+                    ? ' Route from Kaliningrad crosses Lithuania & Belarus borders (visas/transit permits required) or uses the Ust-Luga–Baltiysk sea ferry.'
+                    : ' Check tolls, seasonal crossings and traffic in a navigator.';
+                return {
+                    type: 'car', icon: '🚗',
+                    title: { ru: `На автомобиле (OSRM: ${km} км)`, en: `By car (OSRM: ${km} km)` },
+                    badge: { ru: city.roadAdvisory === 'border_transit' ? 'Дорога OSRM • транзитные границы' : 'Дорога проверена • OSRM', en: city.roadAdvisory === 'border_transit' ? 'OSRM road • border transit' : 'Road checked • OSRM' },
+                    time: durText,
+                    priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
+                    priceUnit: 'perVehicle', vehicleCapacity: 5,
+                    desc: {
+                        ru: `Дорожное расстояние проверено через OpenStreetMap/OSRM (~${km} км; по прямой ~${city.straightKm} км). Топливо ≈${fuelLiters.toFixed(0)} л при 8,5 л/100 км и 62 ₽/л.${borderHintRu}`,
+                        en: `Driving distance verified via OpenStreetMap/OSRM (~${km} km; straight-line ~${city.straightKm} km). Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km and 62 RUB/L.${borderHintEn}`
+                    }
+                };
+            }
+
+            return {
+                type: 'car', icon: '🚗',
+                title: { ru: `На автомобиле (оценка ${km} км)`, en: `By car (estimated ${km} km)` },
+                badge: { ru: status === 'checking' ? 'Проверяем дорогу...' : 'Оценка, а не готовый маршрут', en: status === 'checking' ? 'Checking road...' : 'Estimate, not a ready route' },
+                time: durText,
+                priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
+                priceUnit: 'perVehicle', vehicleCapacity: 5,
+                desc: {
+                    ru: `Расчёт от расстояния по прямой (~${city.straightKm} км) с дорожным коэффициентом 1,4 и минимумом 15 км. Топливо ≈${fuelLiters.toFixed(0)} л при 8,5 л/100 км; платные участки, пробки и остановки не учтены. Постройте фактический маршрут в навигаторе.`,
+                    en: `Estimated from the straight-line distance (~${city.straightKm} km) using a 1.4 road factor and a 15 km minimum. Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km; tolls, traffic and stops are excluded. Build the actual route in a navigator.`
+                }
+            };
+        }
+
+        function buildDynamicVerifyOption(mode = 'ground') {
+            if (mode === 'sea_island') {
+                return {
+                    type: 'verify_transport', icon: '🔎',
+                    title: { ru: 'Морской паром + поезд от материкового порта', en: 'Sea ferry + train from mainland port' },
+                    badge: { ru: 'Комбинированный путь', en: 'Combined sea + rail' },
+                    time: { ru: 'зависит от парома и стыковки', en: 'depends on ferry & train' },
+                    priceOneWay: null, priceMin: null, priceMax: null,
+                    priceUnit: 'perPerson',
+                    desc: {
+                        ru: 'Прямого автобуса или поезда с острова до Урала нет. При выборе наземного пути сначала потребуется морской паром до материкового порта (напр. Ванино / Владивосток), затем поезд по Транссибу до Екатеринбурга или Красноуфимска.',
+                        en: 'No direct bus or train runs from the island to the Urals. Overland travel requires a sea ferry to a mainland port (e.g., Vanino / Vladivostok), followed by a Trans-Siberian train toward Yekaterinburg or Krasnoufimsk.'
+                    }
+                };
+            }
+            return {
+                type: 'verify_transport', icon: '🔎',
+                title: { ru: 'Общественный транспорт: проверить на дату', en: 'Public transport: check for your date' },
+                badge: { ru: 'Прямой рейс не гарантируется', en: 'No direct service is implied' },
+                time: { ru: 'зависит от маршрута и пересадок', en: 'depends on route and transfers' },
+                priceOneWay: null, priceMin: null, priceMax: null,
+                priceUnit: 'perPerson',
+                desc: {
+                    ru: 'Для произвольного города калькулятор не выдумывает поезд, автобус или авиарейс. Выберите дату и проверьте варианты у перевозчика (при отсутствии ж/д в городе — сначала до ближайшей станции или автовокзала); затем добавьте фактический тариф к смете.',
+                    en: 'For an arbitrary city the calculator does not invent a train, bus or flight. Pick a date and check options with carriers (reaching the nearest rail/bus hub if needed), then add the real fare to the estimate.'
+                }
+            };
+        }
+
+        function applyDynamicRoadState(city, result) {
+            if (!city || !result) return;
+            const prevOpt = city.options && city.options[selectedTransportIndex];
+            const prevType = prevOpt ? prevOpt.type : null;
+
+            city.roadCheckStatus = result.status;
+            city.roadReason = result.reason || '';
+            city.ferryMaxKm = Number.isFinite(result.ferryMaxKm) ? result.ferryMaxKm : null;
+            city.roadAdvisory = result.advisory || (isKaliningradGeo(city) ? 'border_transit' : '');
+
+            if (result.status === 'no_road') {
+                city.distKm = city.straightKm;
+                city.distanceKind = 'straight-only';
+                city.roadDurationMin = null;
+                city.options = [makeFlightOption(city, 'koltsovo'), makeFlightOption(city, 'alt_hub')];
+            } else if (result.status === 'ferry') {
+                city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
+                city.distanceKind = 'osrm-ferry';
+                city.roadDurationMin = result.durationMin || null;
+                city.options = [
+                    makeFlightOption(city, 'koltsovo'),
+                    buildDynamicVerifyOption('sea_island'),
+                    buildDynamicRoadCarOption(city, 'ferry', city.distKm, city.roadDurationMin)
+                ];
+            } else if (result.status === 'ferry_river') {
+                city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
+                city.distanceKind = 'osrm-ferry-river';
+                city.roadDurationMin = result.durationMin || null;
+                city.options = [
+                    makeFlightOption(city, 'koltsovo'),
+                    buildDynamicRoadCarOption(city, 'ferry_river', city.distKm, city.roadDurationMin),
+                    buildDynamicVerifyOption('ground')
+                ];
+            } else if (result.status === 'ok') {
+                city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
+                city.distanceKind = 'osrm-road';
+                city.roadDurationMin = result.durationMin || null;
+                const opts = [
+                    buildDynamicRoadCarOption(city, 'ok', city.distKm, city.roadDurationMin),
+                    buildDynamicVerifyOption('ground')
+                ];
+                if (city.distKm >= 420) opts.push(makeFlightOption(city, 'koltsovo'));
+                city.options = opts;
+            } else {
+                city.distKm = estimateDynamicRoadKm(city.straightKm);
+                city.distanceKind = 'road-estimate';
+                city.roadDurationMin = null;
+                const opts = [
+                    buildDynamicRoadCarOption(city, result.status || 'unverified', city.distKm, null),
+                    buildDynamicVerifyOption('ground')
+                ];
+                if (city.distKm >= 420) opts.push(makeFlightOption(city, 'koltsovo'));
+                city.options = opts;
+            }
+
+            if (prevType) {
+                const matchIdx = city.options.findIndex(o => o.type === prevType);
+                if (matchIdx >= 0) selectedTransportIndex = matchIdx;
+                else selectedTransportIndex = 0;
+            }
+            if (selectedTransportIndex >= city.options.length) selectedTransportIndex = 0;
+        }
+
+        const osrmRoadInFlight = new Map();
+        async function verifyDynamicCityRoad(city) {
+            if (!city || !city.isDynamic) return;
+            if (['ok', 'no_road', 'ferry', 'ferry_river'].includes(city.roadCheckStatus) && city.roadDefinitive) return;
+
+            const cached = getCachedOsrmRoad(city.geoId);
+            if (cached) {
+                applyDynamicRoadState(city, cached);
+                city.roadDefinitive = true;
+                if (currentCityId === city.id) updateCityView(city.id);
+                return;
+            }
+
+            if (navigator.onLine === false) {
+                if (city.roadCheckStatus === 'checking') {
+                    applyDynamicRoadState(city, { status: 'unverified', reason: 'offline' });
+                    if (currentCityId === city.id) updateCityView(city.id);
+                }
+                return;
+            }
+
+            if (osrmRoadInFlight.has(city.id)) return osrmRoadInFlight.get(city.id);
+
+            const reqPromise = (async () => {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 5500);
+                try {
+                    const url = `https://router.project-osrm.org/route/v1/driving/${encodeURIComponent(city.lon)},${encodeURIComponent(city.lat)};57.7660,56.6160?overview=false&steps=true`;
+                    const res = await fetch(url, { signal: ctrl.signal });
+                    let data = null;
+                    try { data = await res.json(); } catch (_) {}
+
+                    let resolved = null;
+                    if (res.status === 400 && data && ['NoRoute', 'NoSegment', 'InvalidValue'].includes(data.code)) {
+                        resolved = { status: 'no_road', reason: 'no_route' };
+                    } else if (res.ok && data && data.code === 'Ok' && Array.isArray(data.routes) && data.routes[0]) {
+                        const snapDist = (data.waypoints && data.waypoints[0] && Number(data.waypoints[0].distance)) || 0;
+                        if (!Number.isFinite(snapDist) || snapDist > 30000) {
+                            resolved = { status: 'no_road', reason: 'ocean_snap' };
+                        } else {
+                            const route = data.routes[0];
+                            const ferrySteps = [];
+                            if (Array.isArray(route.legs)) {
+                                route.legs.forEach(leg => {
+                                    if (Array.isArray(leg.steps)) {
+                                        leg.steps.forEach(st => { if (st && st.mode === 'ferry') ferrySteps.push(st); });
+                                    }
+                                });
+                            }
+                            let maxFerryKm = 0;
+                            let totalFerryKm = 0;
+                            ferrySteps.forEach(st => {
+                                const kmPart = (Number(st.distance) || 0) / 1000;
+                                totalFerryKm += kmPart;
+                                if (kmPart > maxFerryKm) maxFerryKm = kmPart;
+                            });
+                            const roadKm = Math.max(1, Math.round(Number(route.distance) / 1000));
+                            const durationMin = Math.max(5, Math.round(Number(route.duration) / 60));
+                            let status = 'ok';
+                            let reason = 'osrm_ok';
+                            if (ferrySteps.length > 0) {
+                                // Речные паромные переправы (Лена, Алдан, Вилюй и др. < 15 км) ≠ морская изоляция острова.
+                                if (maxFerryKm >= 15 || totalFerryKm >= 30) {
+                                    status = 'ferry';
+                                    reason = 'sea_ferry';
+                                } else {
+                                    status = 'ferry_river';
+                                    reason = 'river_ferry';
+                                }
+                            }
+                            resolved = {
+                                status,
+                                roadKm,
+                                durationMin,
+                                ferryMaxKm: ferrySteps.length > 0 ? Math.round(maxFerryKm * 10) / 10 : null,
+                                advisory: isKaliningradGeo(city) ? 'border_transit' : '',
+                                reason
+                            };
+                        }
+                    } else {
+                        resolved = { status: 'unverified', reason: 'http_' + res.status };
+                    }
+
+                    applyDynamicRoadState(city, resolved);
+                    if (['ok', 'no_road', 'ferry', 'ferry_river'].includes(resolved.status)) {
+                        city.roadDefinitive = true;
+                        saveOsrmRoadCache(city.geoId, resolved);
+                    }
+                } catch (err) {
+                    applyDynamicRoadState(city, { status: 'unverified', reason: 'network_error' });
+                } finally {
+                    clearTimeout(timer);
+                    osrmRoadInFlight.delete(city.id);
+                    if (currentCityId === city.id) {
+                        updateCityView(city.id);
+                    }
+                }
+            })();
+
+            osrmRoadInFlight.set(city.id, reqPromise);
+            return reqPromise;
+        }
+
+        // Динамическое создание объекта города с логистикой, ценами и проверкой наличия дороги
         function createDynamicCity(geoItem, sourceLang = 'ru') {
             const lat = geoItem.latitude;
             const lon = geoItem.longitude;
@@ -2184,50 +2230,20 @@
             const roadKm = estimateDynamicRoadKm(straightKm);
             const cityName = geoItem.name;
             const regionName = geoItem.admin1 || geoItem.country || '';
-            const carHours = Math.max(1, Math.round(roadKm / 70));
-            const fuelLiters = (roadKm / 100) * 8.5;
-            const fuelPrice = 62;
-            const carPrice = Math.round(fuelLiters * fuelPrice);
-            const carPriceMin = Math.max(50, Math.round(carPrice * 0.8 / 50) * 50);
-            const carPriceMax = Math.max(carPriceMin, Math.round(carPrice * 1.25 / 50) * 50);
-            const carTimeRu = carHours >= 24 ? `~${Math.floor(carHours / 24)} дн. ${carHours % 24} ч` : `~${carHours} ч`;
-            const carTimeEn = carHours >= 24 ? `~${Math.floor(carHours / 24)} d ${carHours % 24} h` : `~${carHours} h`;
-            const options = [
-                {
-                    type: 'car', icon: '🚗',
-                    title: { ru: `На автомобиле (оценка ${roadKm} км)`, en: `By car (estimated ${roadKm} km)` },
-                    badge: { ru: 'Оценка, а не готовый маршрут', en: 'Estimate, not a ready route' },
-                    time: { ru: carTimeRu, en: carTimeEn },
-                    priceOneWay: carPrice, priceMin: carPriceMin, priceMax: carPriceMax,
-                    desc: {
-                        ru: `Расчёт от расстояния по прямой (~${straightKm} км) с дорожным коэффициентом 1,4 и минимумом 15 км. Топливо ≈${fuelLiters.toFixed(0)} л при 8,5 л/100 км; платные участки, пробки и остановки не учтены. Постройте фактический маршрут в навигаторе.`,
-                        en: `Estimated from the straight-line distance (~${straightKm} km) using a 1.4 road factor and a 15 km minimum. Fuel ≈${fuelLiters.toFixed(0)} L at 8.5 L/100 km; tolls, traffic and stops are excluded. Build the actual route in a navigator.`
-                    }
-                },
-                {
-                    type: 'verify_transport', icon: '🔎',
-                    title: { ru: 'Общественный транспорт: проверить на дату', en: 'Public transport: check for your date' },
-                    badge: { ru: 'Прямой рейс не гарантируется', en: 'No direct service is implied' },
-                    time: { ru: 'зависит от маршрута и пересадок', en: 'depends on route and transfers' },
-                    priceOneWay: null, priceMin: null, priceMax: null,
-                    desc: {
-                        ru: 'Для произвольного города калькулятор не выдумывает поезд, автобус или авиарейс. Выберите дату и проверьте варианты у перевозчика; затем добавьте фактический тариф к смете.',
-                        en: 'For an arbitrary city the calculator does not invent a train, bus or flight. Pick a date and check the options with the carrier, then add the real fare to the estimate.'
-                    }
-                }
-            ];
-            options.push(makeFlightOption(null));
             const langKey = (sourceLang === 'en') ? 'en' : 'ru';
             const nameRu = cityName;
             const nameEn = (langKey === 'en') ? cityName : transliterateRuToLat(cityName);
             const regionEn = (langKey === 'en') ? regionName : transliterateRuToLat(regionName);
-            return {
+
+            const city = {
                 id: 'geo_' + geoItem.id,
                 geoId: geoItem.id,
                 name: { ru: nameRu, en: nameEn },
                 localizedLangs: { [langKey]: true },
                 regionByLang: { [langKey]: regionName, en: regionEn },
                 region: regionName,
+                country: geoItem.country || '',
+                country_code: geoItem.country_code || '',
                 distKm: roadKm,
                 straightKm: straightKm,
                 distanceKind: 'road-estimate',
@@ -2235,8 +2251,28 @@
                 lon: lon,
                 isPopular: false,
                 isDynamic: true,
-                options: options
+                roadCheckStatus: 'unverified',
+                roadDefinitive: false,
+                roadAdvisory: isKaliningradGeo(geoItem) ? 'border_transit' : '',
+                options: []
             };
+
+            const cached = getCachedOsrmRoad(geoItem.id);
+            const offline = getOfflineRoadAssessment(geoItem);
+            if (offline) {
+                applyDynamicRoadState(city, offline);
+                city.roadDefinitive = !!offline.definitive;
+                if (cached && offline.status === 'ferry' && cached.status === 'ferry' && cached.roadKm) {
+                    applyDynamicRoadState(city, cached);
+                }
+            } else if (cached) {
+                applyDynamicRoadState(city, cached);
+                city.roadDefinitive = true;
+            } else {
+                const initialStatus = navigator.onLine !== false ? 'checking' : 'unverified';
+                applyDynamicRoadState(city, { status: initialStatus, reason: initialStatus });
+            }
+            return city;
         }
 
         // Запрос к Open-Meteo Geocoding API (без ключей, бесплатный и надёжный)
@@ -2544,11 +2580,15 @@
             renderCitySelectors('');
         }
 
-        function selectCity(cityId) {
+        function selectCity(cityId, preservedTransportIndex = null) {
             currentCityId = cityId;
-            selectedTransportIndex = 0; // сбрасываем на первый рекомендуемый транспорт
-            const input = document.getElementById('city-search-input');
             const city = CITIES_DATA.find(c => c.id === cityId);
+            if (preservedTransportIndex !== null && city && Array.isArray(city.options) && preservedTransportIndex >= 0 && preservedTransportIndex < city.options.length) {
+                selectedTransportIndex = preservedTransportIndex;
+            } else {
+                selectedTransportIndex = 0; // сбрасываем на первый рекомендуемый транспорт
+            }
+            const input = document.getElementById('city-search-input');
             if (input && city) {
                 input.value = city.name[currentLang] || city.name.ru;
             }
@@ -2560,11 +2600,99 @@
 
             renderCitySelectors();
             updateCityView(cityId);
+            savePlannerDraft();
         }
 
         /* =========================================================================
            5. ОБНОВЛЕНИЕ ПРЕДСТАВЛЕНИЯ ПОСЛЕ ВЫБОРА ГОРОДА
            ========================================================================= */
+        function updateCityAirportBadge(city) {
+            const badge = document.getElementById('city-airport-badge');
+            const label = document.getElementById('city-airport-text');
+            if (!badge || !label || !city) return;
+            const ap = findNearestAirport(city);
+            if (!ap) {
+                badge.style.display = 'none';
+                return;
+            }
+            badge.style.display = 'flex';
+            badge.classList.toggle('is-warn', !!(ap.restricted || ap.caution || ap.tier === 'far'));
+            const kmUnit = (currentLang === 'en') ? 'km' : 'км';
+            const apName = (currentLang === 'en') ? ap.nameEn : ap.nameRu;
+            if (ap.tier === 'destination') {
+                label.textContent = currentLang === 'en'
+                    ? `${apName} — arrival airport (~${ap.distKm} ${kmUnit})`
+                    : `${apName} — аэропорт прилёта (~${ap.distKm} ${kmUnit})`;
+            } else if (ap.restricted) {
+                label.textContent = currentLang === 'en'
+                    ? `${apName} — check airport restrictions`
+                    : `${apName} — проверьте ограничения работы`;
+            } else if (ap.caution) {
+                label.textContent = currentLang === 'en'
+                    ? `Airport: ${apName} (~${ap.distKm} ${kmUnit}) • check status`
+                    : `Аэропорт: ${apName} (~${ap.distKm} ${kmUnit}) • проверьте статус`;
+            } else if (ap.tier === 'in_city') {
+                label.textContent = currentLang === 'en'
+                    ? `Airport in city: ${apName} (~${ap.distKm} ${kmUnit})`
+                    : `Аэропорт в городе: ${apName} (~${ap.distKm} ${kmUnit})`;
+            } else if (ap.tier === 'nearby') {
+                label.textContent = currentLang === 'en'
+                    ? `No airport in city • nearest ${apName} (~${ap.distKm} ${kmUnit})`
+                    : `В городе нет аэропорта • ближайший ${apName} (~${ap.distKm} ${kmUnit})`;
+            } else {
+                label.textContent = currentLang === 'en'
+                    ? `No major airport nearby • hub ${apName} (~${ap.distKm} ${kmUnit})`
+                    : `Рядом нет крупного аэропорта • узел ${apName} (~${ap.distKm} ${kmUnit})`;
+            }
+        }
+
+        function updateCityRailBadge(city) {
+            const badge = document.getElementById('city-rail-badge');
+            const label = document.getElementById('city-rail-text');
+            if (!badge || !label || !city) return;
+            const rail = findNearestRailStation(city);
+            if (!rail) {
+                badge.style.display = 'none';
+                return;
+            }
+            badge.style.display = 'flex';
+            badge.classList.toggle('is-warn', !!rail.warn);
+            const kmUnit = (currentLang === 'en') ? 'km' : 'км';
+            const stName = (currentLang === 'en') ? rail.nameEn : rail.nameRu;
+            if (rail.status === 'no_rail_network') {
+                label.textContent = currentLang === 'en'
+                    ? 'Rail: no cross-border RZD rail link (ocean / continent)'
+                    : 'Вокзал: сквозной ж/д связи с РФ нет (океан / материк)';
+            } else if (rail.status === 'island') {
+                label.textContent = currentLang === 'en'
+                    ? `Island rail (${stName}) • no direct train to mainland`
+                    : `Островная ж/д (${stName}) • на материк нужен паром`;
+            } else if (rail.status === 'exclave') {
+                label.textContent = currentLang === 'en'
+                    ? `Rail station: ${stName} (~${rail.distKm} ${kmUnit}) • border transit`
+                    : `Вокзал: ${stName} (~${rail.distKm} ${kmUnit}) • транзит через границы`;
+            } else if (rail.status === 'isolated' || rail.status === 'foreign_distant') {
+                label.textContent = currentLang === 'en'
+                    ? `No mainland rail here • nearest RZD hub ${stName} (~${rail.distKm} ${kmUnit})`
+                    : `В городе нет сети РЖД • ближайшая ст. ${stName} (~${rail.distKm} ${kmUnit})`;
+            } else if (rail.status === 'in_city') {
+                const riverNote = rail.network === 'ferry_river'
+                    ? (currentLang === 'en' ? ' via river crossing' : ', за речной переправой')
+                    : '';
+                label.textContent = currentLang === 'en'
+                    ? `Rail station: ${stName} (~${rail.distKm} ${kmUnit}${riverNote})`
+                    : `Ж/д вокзал в городе: ${stName} (~${rail.distKm} ${kmUnit}${riverNote})`;
+            } else if (rail.status === 'nearby') {
+                label.textContent = currentLang === 'en'
+                    ? `No rail station in city • nearest ${stName} (~${rail.distKm} ${kmUnit})`
+                    : `В городе нет вокзала • ближайший ${stName} (~${rail.distKm} ${kmUnit})`;
+            } else {
+                label.textContent = currentLang === 'en'
+                    ? `No rail nearby • nearest station ${stName} (~${rail.distKm} ${kmUnit})`
+                    : `Ж/д рядом нет • ближайшая ст. ${stName} (~${rail.distKm} ${kmUnit})`;
+            }
+        }
+
         function updateCityView(cityId) {
             const city = CITIES_DATA.find(c => c.id === cityId) || CITIES_DATA[0];
             const cityName = city.name[currentLang] || city.name.ru;
@@ -2574,9 +2702,29 @@
             // Обновляем плашку расстояния
             const distBadge = document.getElementById('city-distance-text');
             if (distBadge) {
-                distBadge.textContent = city.isDynamic
-                    ? `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'road estimate' : 'оценка по дороге'})`
-                    : `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit}`;
+                if (city.isDynamic) {
+                    if (city.roadCheckStatus === 'no_road') {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.straightKm} ${kmUnit} (${currentLang === 'en' ? 'straight line • no road route' : 'по прямой • автодороги нет'})`;
+                    } else if (city.roadCheckStatus === 'ferry') {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'road + sea ferry' : 'дорога + морской паром'})`;
+                    } else if (city.roadCheckStatus === 'ferry_river') {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'OSRM road + river crossing' : 'автодорога OSRM + переправа'})`;
+                    } else if (city.roadCheckStatus === 'ok') {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'OSRM road route' : 'автодорога OSRM'})`;
+                    } else if (city.roadCheckStatus === 'checking') {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'checking road...' : 'проверяем дорогу...'})`;
+                    } else {
+                        distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit} (${currentLang === 'en' ? 'road estimate' : 'оценка по дороге'})`;
+                    }
+                } else {
+                    distBadge.textContent = `${cityName} → ${kufName}: ~${city.distKm} ${kmUnit}`;
+                }
+            }
+            updateCityAirportBadge(city);
+            updateCityRailBadge(city);
+
+            if (city.isDynamic && !city.roadDefinitive) {
+                verifyDynamicCityRoad(city);
             }
 
             // Рендерим карточки транспорта.
@@ -2605,15 +2753,58 @@
             if (!grid) return;
             const dynWarn = document.getElementById('dynamic-city-warning');
             if (dynWarn) {
-                dynWarn.style.display = city.isDynamic ? 'block' : 'none';
-                dynWarn.textContent = city.isDynamic
-                    ? (currentLang === 'en'
-                        ? '⚠️ For a city found through search, driving distance, time and cost are rough formula-based estimates — road availability is not checked. Before travelling, check the route in a navigator and verify services, connections and fares with carriers for your date.'
-                        : '⚠️ Для найденного города расстояние, время и стоимость поездки на автомобиле рассчитаны приблизительно по формуле — наличие дороги не проверяется. Перед поездкой проверьте маршрут в навигаторе, а рейсы, пересадки и тарифы — у перевозчиков на вашу дату.')
-                    : '';
+                dynWarn.className = 'dynamic-city-warning';
+                if (!city.isDynamic) {
+                    dynWarn.style.display = 'none';
+                    dynWarn.textContent = '';
+                } else {
+                    dynWarn.style.display = 'block';
+                    if (city.roadCheckStatus === 'no_road') {
+                        dynWarn.classList.add('is-blocked');
+                        const reasonNote = city.roadReason === 'isolated_region'
+                            ? (currentLang === 'en'
+                                ? 'No continuous year-round highway or rail links this northern/isolated region with Krasnoufimsk. Driving and local bus/train options are hidden — fly to Yekaterinburg (Koltsovo), and take a train or bus from Yekaterinburg to Krasnoufimsk.'
+                                : 'Этот регион не имеет сквозной круглогодичной автодороги и ж/д-сообщения до Красноуфимска. Наземные варианты из пункта отправления скрыты — выберите перелёт до Екатеринбурга (Кольцово), а далее от Екатеринбурга доберитесь поездом или автобусом.')
+                            : (currentLang === 'en'
+                                ? 'No continuous land route reaches Krasnoufimsk (ocean or island separation). Car, direct train and intercity bus from this city are unavailable and hidden — fly to Yekaterinburg (Koltsovo), then take a train or bus from Yekaterinburg to Krasnoufimsk.'
+                                : 'Сквозной сухопутной дороги до Красноуфимска нет (океан или остров). Автомобиль, прямой поезд и междугородний автобус из этого города невозможны и скрыты — выберите перелёт до Екатеринбурга (Кольцово), а от Екатеринбурга доберитесь поездом или автобусом.');
+                        dynWarn.textContent = '🚫 ' + reasonNote;
+                    } else if (city.roadCheckStatus === 'ferry') {
+                        dynWarn.classList.add('is-ferry');
+                        dynWarn.textContent = currentLang === 'en'
+                            ? '⛴️ No continuous land highway reaches Krasnoufimsk — a sea ferry crossing (e.g., Vanino–Kholmsk) is required. Flying to Yekaterinburg (Koltsovo), then taking a train or bus from Yekaterinburg is recommended.'
+                            : '⛴️ Сквозной сухопутной трассы до Красноуфимска нет — требуется морская паромная переправа (например, Ванино — Холмск). Рекомендуем перелёт до Екатеринбурга (Кольцово), а от Екатеринбурга — поезд или автобус.';
+                    } else if (city.roadCheckStatus === 'ferry_river') {
+                        dynWarn.classList.add('is-ferry');
+                        dynWarn.textContent = currentLang === 'en'
+                            ? `⛴️ Driving highway to Krasnoufimsk exists (~${city.distKm} km via OSRM), but includes a river ferry crossing (summer river ferries across Lena/Aldan or winter ice crossings). Check crossing schedules or alternative detours in a navigator; for this distance flying via Yekaterinburg is much faster.`
+                            : `⛴️ Автодорога до Красноуфимска есть (~${city.distKm} км по OSRM), но по пути встречаются речные/сезонные переправы (например, через Лену/Алдан в Якутии или зимние ледовые переправы). Проверьте их работу или объезд в навигаторе; на такой дистанции быстрее перелёт через Екатеринбург.`;
+                    } else if (city.roadCheckStatus === 'ok') {
+                        dynWarn.classList.add('is-ok');
+                        if (city.roadAdvisory === 'border_transit') {
+                            dynWarn.textContent = currentLang === 'en'
+                                ? `✅ OSRM road route confirmed (~${city.distKm} km), crossing Lithuania and Belarus borders (visas/transit permits required; alternatively Ust-Luga–Baltiysk ferry). Without border crossings, fly from Khrabrovo (KGD) to Yekaterinburg + train/bus.`
+                                : `🛂 Автодорога по OSRM есть (~${city.distKm} км), но путь из Калининградской области проходит через границы Литвы и Беларуси (нужны виза/УТД) или паром Усть-Луга — Балтийск. Без погранпереходов удобнее перелёт из Храброво (KGD) до Екатеринбурга + поезд/автобус.`;
+                        } else {
+                            dynWarn.textContent = currentLang === 'en'
+                                ? `✅ Road connectivity confirmed via OSRM (~${city.distKm} km). Fuel is estimated roughly; verify train, bus and flight timetables and fares for your travel date.`
+                                : `✅ Наличие автодороги подтверждено через OSRM (~${city.distKm} км). Топливо рассчитано ориентировочно; расписание поездов, автобусов и перелётов уточняйте на вашу дату.`;
+                        }
+                    } else if (city.roadCheckStatus === 'checking') {
+                        dynWarn.classList.add('is-checking');
+                        dynWarn.textContent = currentLang === 'en'
+                            ? '🔍 Checking actual road connectivity and route distance via OpenStreetMap/OSRM...'
+                            : '🔍 Проверяем наличие автомобильной дороги и точное расстояние через OpenStreetMap/OSRM...';
+                    } else {
+                        dynWarn.textContent = currentLang === 'en'
+                            ? '⚠️ Live OSRM road check is currently unavailable (offline or server timeout). Driving distance is roughly estimated (~1.4× straight line); check the route in a navigator and carrier schedules before travelling.'
+                            : '⚠️ Онлайн-проверка дороги через OSRM сейчас недоступна (офлайн или нет ответа сервера). Расстояние дано ориентировочно (×1,4 от прямой); проверьте маршрут в навигаторе и рейсы у перевозчиков.';
+                    }
+                }
             }
 
             let html = '';
+            const numLocale = currentLang === 'en' ? 'en-US' : 'ru-RU';
             city.options.forEach((opt, idx) => {
                 const isActive = (idx === selectedTransportIndex);
                 const title = opt.title[currentLang] || opt.title.ru;
@@ -2621,9 +2812,36 @@
                 const time = opt.time[currentLang] || opt.time.ru;
                 const desc = opt.desc[currentLang] || opt.desc.ru;
                 const range = getEstimatedTransportRange(opt);
+                const isPerVehicle = (opt.priceUnit === 'perVehicle' || opt.type === 'car');
+                const unitSuffix = range
+                    ? (isPerVehicle
+                        ? (currentLang === 'en' ? ' / car' : ' / авто')
+                        : (currentLang === 'en' ? ' / ticket' : ' / билет'))
+                    : '';
                 const priceLabel = !range
                     ? (currentLang === 'en' ? 'check actual fare' : 'уточните тариф')
-                    : `${range.min.toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')}–${range.max.toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')} ₽`;
+                    : `${range.min.toLocaleString(numLocale)}–${range.max.toLocaleString(numLocale)} ₽${unitSuffix}`;
+
+                let groupTotalHtml = '';
+                if (range) {
+                    const mult = isPerVehicle
+                        ? Math.ceil(tripPersons / (opt.vehicleCapacity || 5))
+                        : tripPersons;
+                    const gMin = (range.min * 2 * mult).toLocaleString(numLocale);
+                    const gMax = (range.max * 2 * mult).toLocaleString(numLocale);
+                    const grpLabel = currentLang === 'en'
+                        ? `Round-trip for ${tripPersons}:`
+                        : `Туда-обратно на ${tripPersons} чел.:`;
+                    groupTotalHtml = `<div class="transport-group-total"><span>${grpLabel}</span> <strong>${gMin}–${gMax} ₽</strong></div>`;
+                } else {
+                    const grpHint = currentLang === 'en'
+                        ? 'Total depends on tickets selected for your date'
+                        : 'Итог за дорогу зависит от тарифа на вашу дату';
+                    groupTotalHtml = `<div class="transport-group-total is-muted">${grpHint}</div>`;
+                }
+
+                const svgClock = '<svg class="transport-meta-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+                const svgTicket = '<svg class="transport-meta-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z"/></svg>';
 
                 html += `
                     <div class="transport-card ${isActive ? 'active' : ''}" role="button" tabindex="0" aria-pressed="${isActive}" onclick="selectTransport(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTransport(${idx});}">
@@ -2639,9 +2857,10 @@
                             </div>
                             <h4 class="transport-title">${opt.icon} ${title}</h4>
                             <div class="transport-meta-row">
-                                <span class="transport-meta-item">⏱️ ${time}</span>
-                                <span class="transport-meta-item">🎫 ${priceLabel}</span>
+                                <span class="transport-meta-item">${svgClock} ${time}</span>
+                                <span class="transport-meta-item">${svgTicket} ${priceLabel}</span>
                             </div>
+                            ${groupTotalHtml}
                         </div>
                         <div class="transport-route-desc">${desc}</div>
                     </div>
@@ -2657,10 +2876,12 @@
             if (city) {
                 renderTransportCards(city);
                 recalculateBudget();
+                renderProgramDays();
                 updateNavigatorLink(city);
                 if (typeof renderChecklist === 'function') {
                     renderChecklist();
                 }
+                savePlannerDraft();
             }
         }
 
@@ -2683,11 +2904,16 @@
             });
 
             const exactPersonsInput = document.getElementById('persons-exact-input');
-            if ((type === 'persons' || type === 'people') && exactPersonsInput) exactPersonsInput.value = String(tripPersons);
+            if ((type === 'persons' || type === 'people') && exactPersonsInput) {
+                exactPersonsInput.value = String(tripPersons);
+                const curCity = CITIES_DATA.find(c => c.id === currentCityId);
+                if (curCity) renderTransportCards(curCity);
+            }
             const exactDaysInput = document.getElementById('days-exact-input');
             if (type === 'days' && exactDaysInput) exactDaysInput.value = String(tripDays);
             recalculateBudget();
             renderProgramDays();
+            savePlannerDraft();
         }
 
         function setExactDays(val) {
@@ -2700,6 +2926,7 @@
             recalculateBudget();
             renderProgramDays();
             if (typeof renderChecklist === 'function') renderChecklist();
+            savePlannerDraft();
         }
 
         function setExactPersons(val) {
@@ -2709,54 +2936,100 @@
             if (input) input.value = String(n);
             tripPersons = n;
             document.querySelectorAll('.setting-btn[data-type="persons"]').forEach(btn => btn.classList.toggle('active', parseInt(btn.getAttribute('data-val'), 10) === n));
+            const curCity = CITIES_DATA.find(c => c.id === currentCityId);
+            if (curCity) renderTransportCards(curCity);
             recalculateBudget();
+            savePlannerDraft();
         }
 
-        // Условная модель, а не реальные тарифы. Автомобиль, проживание и питание не меняются.
-        // Один коэффициент применяется к обоим направлениям по дате начала поездки.
-        function getDateAdjustment() {
+        // Условная сезонная поправка по дате начала поездки. Топливо (авто), питание и 0 ₽ жильё не меняются.
+        function getDateAdjustment(mode = 'long') {
             const d = parseIsoLocal(tripDate);
             if (!d || toIsoLocal(d) !== tripDate) return null;
             const month = d.getMonth() + 1;
-            const seasonPercent = (month >= 6 && month <= 8) ? 15
-                : (month === 12 || month <= 2) ? 10
-                : (month >= 3 && month <= 5) ? -5 : 5;
-            const weekendPercent = (d.getDay() === 0 || d.getDay() === 6) ? 5 : 0;
-            return seasonPercent + weekendPercent;
+            const isWeekend = (d.getDay() === 0 || d.getDay() === 6);
+            if (mode === 'local') {
+                // Пригородные поезда, автобусы и попутчики меняются слабо (±3..5%).
+                const baseLocal = (month >= 6 && month <= 8) ? 3
+                    : (month === 12 || month <= 2) ? 2
+                    : (month >= 3 && month <= 5) ? -3 : 1;
+                return baseLocal + (isWeekend ? 2 : 0);
+            }
+            // Дальние поезда и отели: умеренная поправка от -5% (весна в будни) до +10% (летние выходные).
+            const baseLong = (month >= 6 && month <= 8) ? 7
+                : (month === 12 || month <= 2) ? 5
+                : (month >= 3 && month <= 5) ? -5 : 2;
+            return baseLong + (isWeekend ? 3 : 0);
+        }
+
+        function roundFareForDisplay(value, percent) {
+            if (percent === 0) return value;
+            const raw = value * (100 + percent) / 100;
+            const step = value <= 1500 ? 10 : 50;
+            return Math.max(0, Math.round(raw / step) * step);
         }
 
         function getEstimatedTransportRange(opt) {
             if (!opt || opt.priceOneWay == null) return null;
-            const adjustment = getDateAdjustment();
+            const isLocalTransit = (opt.type === 'train_fast' || opt.type === 'bus' || opt.type === 'carpool');
+            const adjustment = getDateAdjustment(isLocalTransit ? 'local' : 'long');
             const percent = (adjustment != null && opt.type !== 'car') ? adjustment : 0;
-            // Целочисленный процент исключает погрешность округления на границе 25 ₽.
-            const roundFare = value => Math.max(0, Math.round(value * (100 + percent) / 5000) * 50);
             const min = opt.priceMin != null ? opt.priceMin : opt.priceOneWay;
             const max = opt.priceMax != null ? opt.priceMax : opt.priceOneWay;
-            // Без даты и для личного автомобиля исходные значения не округляются повторно.
-            return percent === 0 ? { min, max } : { min: roundFare(min), max: roundFare(max) };
+            return percent === 0
+                ? { min, max, percent: 0 }
+                : { min: roundFareForDisplay(min, percent), max: roundFareForDisplay(max, percent), percent };
+        }
+
+        function getEffectiveHotelNightRate() {
+            if (hotelCostPerNight <= 0) return { rate: 0, percent: 0 };
+            const adjustment = getDateAdjustment('long');
+            const percent = adjustment != null ? adjustment : 0;
+            return {
+                rate: percent === 0 ? hotelCostPerNight : Math.max(0, Math.round(hotelCostPerNight * (100 + percent) / 5000) * 50),
+                percent
+            };
         }
 
         function updateTripDateNote() {
             const note = document.getElementById('trip-date-note');
             if (!note) return;
-            const percent = getDateAdjustment();
-            if (percent == null) {
+            const d = parseIsoLocal(tripDate);
+            if (!d || toIsoLocal(d) !== tripDate) {
                 note.textContent = i18nPlanner[currentLang].tripDateNote;
                 return;
             }
-            const change = (percent > 0 ? '+' : '') + percent + '%';
+            const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+            const opt = city && city.options ? (city.options[selectedTransportIndex] || city.options[0]) : null;
+            const trRange = getEstimatedTransportRange(opt);
+            const hotelInfo = getEffectiveHotelNightRate();
+            const fmtPct = p => (p > 0 ? '+' : '') + p + '%';
+            const trPartRu = trRange && trRange.percent !== 0
+                ? `транспорт ${fmtPct(trRange.percent)}`
+                : (opt && opt.type === 'car' ? 'топливо (авто) не пересчитывается' : 'тарифы транспорта уточняйте на дату');
+            const trPartEn = trRange && trRange.percent !== 0
+                ? `transport ${fmtPct(trRange.percent)}`
+                : (opt && opt.type === 'car' ? 'car fuel is unchanged' : 'check transport fares for date');
+            const hotelNights = Math.max(0, tripDays - 1);
+            const hPartRu = (hotelCostPerNight > 0 && hotelNights > 0 && hotelInfo.percent !== 0)
+                ? `, жильё ${fmtPct(hotelInfo.percent)}`
+                : (hotelCostPerNight === 0 ? ', жильё 0 ₽' : '');
+            const hPartEn = (hotelCostPerNight > 0 && hotelNights > 0 && hotelInfo.percent !== 0)
+                ? `, lodging ${fmtPct(hotelInfo.percent)}`
+                : (hotelCostPerNight === 0 ? ', lodging 0 RUB' : '');
+
             note.textContent = currentLang === 'en'
-                ? `Selected: ${formatTripDateDisplay(tripDate)}. Hypothetical transport adjustment: ${change} by season and weekend, applied both ways. Car, lodging and food are unchanged. Not actual fares: check with carriers.`
-                : `Выбрано: ${formatTripDateDisplay(tripDate)}. Условная поправка к транспорту: ${change} по сезону и выходным, в обе стороны. Автомобиль, проживание и питание не меняются. Это не реальные тарифы — уточняйте у перевозчика.`;
+                ? `Selected: ${formatTripDateDisplay(tripDate)}. Seasonal estimate: ${trPartEn}${hPartEn}. Actual prices must be checked before booking.`
+                : `Выбрано: ${formatTripDateDisplay(tripDate)}. Условная поправка: ${trPartRu}${hPartRu}. Фактические цены уточняйте при бронировании.`;
         }
 
         function onTripDateChange(val) {
             tripDate = val || '';
-            updateTripDateNote();
             const city = CITIES_DATA.find(c => c.id === currentCityId);
             if (city) { renderTransportCards(city); updateNavigatorLink(city); }
             recalculateBudget();
+            updateTripDateNote();
+            savePlannerDraft();
         }
 
         /* --- Кастомный календарь даты поездки: темизированный, RU/EN, вместо нативного --- */
@@ -2877,6 +3150,11 @@
         });
 
         const HOTEL_OPTIONS_DATA = {
+            0: {
+                icon: '🏠',
+                ru: { title: 'У родных / без затрат на жильё', price: '0 ₽ / сутки', short: 'У родных / без затрат (0 ₽)' },
+                en: { title: 'Staying with friends / no fee', price: '0 ₽ / night', short: 'With friends / no fee (0 ₽)' }
+            },
             1600: {
                 icon: '🏡',
                 ru: { title: 'Гостевой дом / Квартира', price: '~1 600 ₽ / сутки', short: 'Гостевой дом (~1 600 ₽)' },
@@ -2963,17 +3241,20 @@
             updateCustomSelectLabels();
             recalculateBudget();
             syncCustomSelectAria();
+            savePlannerDraft();
             const trigger = document.getElementById(type + '-trigger');
             if (trigger) trigger.focus();
         }
 
         function chooseHotel(val, el) {
-            hotelCostPerNight = parseInt(val, 10);
+            const parsed = parseInt(val, 10);
+            hotelCostPerNight = Number.isFinite(parsed) ? parsed : 2800;
             selectCustomOptionByVal('hotel', hotelCostPerNight);
         }
 
         function chooseFood(val, el) {
-            foodCostPerDayPerPerson = parseInt(val, 10);
+            const parsed = parseInt(val, 10);
+            foodCostPerDayPerPerson = Number.isFinite(parsed) ? parsed : 950;
             selectCustomOptionByVal('food', foodCostPerDayPerPerson);
         }
 
@@ -2981,7 +3262,9 @@
             const lang = (currentLang === 'en') ? 'en' : 'ru';
 
             // 1. Отель
-            const currentHotel = HOTEL_OPTIONS_DATA[hotelCostPerNight] || HOTEL_OPTIONS_DATA[2800];
+            const currentHotel = Object.prototype.hasOwnProperty.call(HOTEL_OPTIONS_DATA, hotelCostPerNight)
+                ? HOTEL_OPTIONS_DATA[hotelCostPerNight]
+                : HOTEL_OPTIONS_DATA[2800];
             const hotelTriggerText = document.getElementById('hotel-trigger-text');
             if (hotelTriggerText && currentHotel) {
                 hotelTriggerText.textContent = `${currentHotel.icon} ${currentHotel[lang].short}`;
@@ -3035,6 +3318,8 @@
                 : v.toLocaleString('ru-RU') + ' ₽';
         }
 
+        let latestBudgetShares = { transport: 0, hotel: 0, food: 0, culture: 0, rawPcts: { transport: 0, hotel: 0, food: 0, culture: 0 }, hasFare: true };
+
         function recalculateBudget() {
             const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
             const transportOpt = city.options[selectedTransportIndex] || city.options[0];
@@ -3050,7 +3335,8 @@
             const transportTotal = Math.round((transportMinTotal + transportMaxTotal) / 2);
             const nights = Math.max(0, tripDays - 1);
             const roomsNeeded = Math.ceil(tripPersons / 2);
-            const hotelTotal = nights * hotelCostPerNight * roomsNeeded;
+            const effectiveHotel = getEffectiveHotelNightRate();
+            const hotelTotal = nights * effectiveHotel.rate * roomsNeeded;
             const foodTotal = tripDays * tripPersons * foodCostPerDayPerPerson;
             const museumsPerPerson = (tripDays >= 2) ? 500 : 250;
             const museumsTotal = museumsPerPerson * tripPersons;
@@ -3067,20 +3353,114 @@
                 ? (hasFare ? `${fmtMoney(perPersonMin)} – ${fmtMoney(perPersonMax)} на 1 человека` : `${fmtMoney(perPerson)} на человека без дороги`)
                 : (hasFare ? `${fmtMoney(perPersonMin)} – ${fmtMoney(perPersonMax)} per person` : `${fmtMoney(perPerson)} per person excl. fare`);
             document.getElementById('row-transport-val').textContent = hasFare ? `${fmtMoney(transportMinTotal)} – ${fmtMoney(transportMaxTotal)}` : (currentLang === 'ru' ? 'проверьте тариф на дату' : 'check fare for your date');
-            document.getElementById('row-hotel-val').textContent = nights > 0 ? `~${fmtMoney(hotelTotal)}` : (currentLang === 'ru' ? '0 ₽ (без ночёвки)' : '0 RUB (day trip)');
+            const hotelAdjSuffix = effectiveHotel.percent !== 0 ? ` (${effectiveHotel.percent > 0 ? '+' : ''}${effectiveHotel.percent}%)` : '';
+            document.getElementById('row-hotel-val').textContent = nights > 0
+                ? (hotelCostPerNight === 0 ? (currentLang === 'ru' ? '0 ₽ (без затрат)' : '0 RUB (no hotel cost)') : `~${fmtMoney(hotelTotal)}${hotelAdjSuffix}`)
+                : (currentLang === 'ru' ? '0 ₽ (без ночёвки)' : '0 RUB (day trip)');
             document.getElementById('row-food-val').textContent = `~${fmtMoney(foodTotal)}`;
             document.getElementById('row-museums-val').textContent = `~${fmtMoney(museumsTotal)}`;
             document.getElementById('row-souvenirs-val').textContent = `~${fmtMoney(souvenirsTotal)}`;
+
+            updateBudgetBreakdownBar({
+                transport: hasFare ? transportTotal : 0,
+                hotel: hotelTotal,
+                food: foodTotal,
+                culture: museumsTotal + souvenirsTotal,
+                hasFare
+            });
+            updateTripDateNote();
+            if (plannerInitComplete && typeof renderPlannerPrintSheet === 'function') {
+                renderPlannerPrintSheet();
+            }
+        }
+
+        function updateBudgetBreakdownBar({ transport, hotel, food, culture, hasFare }) {
+            const total = transport + hotel + food + culture;
+            const rawPcts = total > 0 ? {
+                transport: Math.round((transport / total) * 100),
+                hotel: Math.round((hotel / total) * 100),
+                food: Math.round((food / total) * 100),
+                culture: Math.round((culture / total) * 100)
+            } : { transport: 0, hotel: 0, food: 0, culture: 0 };
+            latestBudgetShares = { transport, hotel, food, culture, rawPcts, hasFare };
+
+            const segMap = {
+                transport: document.getElementById('seg-transport'),
+                hotel: document.getElementById('seg-hotel'),
+                food: document.getElementById('seg-food'),
+                culture: document.getElementById('seg-culture')
+            };
+            const pctMap = {
+                transport: document.getElementById('pct-transport'),
+                hotel: document.getElementById('pct-hotel'),
+                food: document.getElementById('pct-food'),
+                culture: document.getElementById('pct-culture')
+            };
+
+            ['transport', 'hotel', 'food', 'culture'].forEach(key => {
+                const seg = segMap[key];
+                const pctEl = pctMap[key];
+                const share = total > 0 ? (({ transport, hotel, food, culture })[key] / total) * 100 : 0;
+                if (seg) {
+                    seg.style.width = share > 0 ? `${share.toFixed(1)}%` : '0%';
+                    seg.style.display = share > 0 ? 'block' : 'none';
+                }
+                if (pctEl) {
+                    if (key === 'transport' && !hasFare) {
+                        pctEl.textContent = '—';
+                    } else {
+                        pctEl.textContent = `${rawPcts[key]}%`;
+                    }
+                }
+            });
+
+            const bar = document.getElementById('budget-breakdown-bar');
+            if (bar) {
+                bar.setAttribute('aria-label', currentLang === 'en'
+                    ? `Budget split: travel ${hasFare ? rawPcts.transport + '%' : 'TBC'}, stay ${rawPcts.hotel}%, food ${rawPcts.food}%, culture ${rawPcts.culture}%`
+                    : `Структура бюджета: дорога ${hasFare ? rawPcts.transport + '%' : 'по тарифу'}, жильё ${rawPcts.hotel}%, еда ${rawPcts.food}%, досуг ${rawPcts.culture}%`);
+            }
         }
 
         /* =========================================================================
            8. ПРОГРАММА ТУРА ПО ДНЯМ
            ========================================================================= */
-        function renderProgramDays() {
-            const container = document.getElementById('program-days-list');
-            if (!container) return;
+        const PROGRAM_PLACE_SIGHT_MATCHERS = [
+            { id: 'museum', re: /краеведческ.*музе|local history museum/i, ru: 'Музей на карте', en: 'Museum on map' },
+            { id: 'zemstvo', re: /земск.*управ|zemstvo board/i, ru: 'Земская управа', en: 'Zemstvo Board' },
+            { id: 'sobor', re: /свято-троицк|holy trinity cathedral/i, ru: 'Собор на карте', en: 'Cathedral' },
+            { id: 'alleya-pamyati', re: /алле[яи]\s*памяти|alley of memory/i, ru: 'Аллея Памяти', en: 'Alley of Memory' },
+            { id: 'naberezhnaya', re: /набережн.*уф|ufa embankment/i, ru: 'Набережная Уфы', en: 'Embankment' },
+            { id: 'vokzal', re: /вокзал|station building/i, ru: 'Вокзал', en: 'Station' },
+            { id: 'parovoz', re: /паровоз|locomotive l-1699/i, ru: 'Паровоз Л-1699', en: 'Locomotive' },
+            { id: 'uchilische', re: /промышленное училище|real and industrial school/i, ru: 'Училище', en: 'Old School' },
+            { id: 'museum-old', re: /шевелин|shevelin/i, ru: 'Дом Шевелина', en: 'Shevelin House' },
+            { id: 'mizerov', re: /земск.*больниц|zemstvo hospital/i, ru: 'Музей больницы', en: 'Hospital Museum' },
+            { id: 'sosnovye-bory', re: /целитель|tselitel/i, ru: 'Парк «Целитель»', en: 'Tselitel Park' },
+            { id: 'divizionnaya', re: /дивь[яюе]|divya mountain/i, ru: 'Дивья гора', en: 'Divya Mountain' },
+            { id: 'salavat-memorial', re: /салават|salavat/i, ru: 'Памятник Салавату', en: 'Salavat Marker' },
+            { id: 'kazachya-izba', re: /казачья изба|cossack hut/i, ru: 'Казачья изба', en: 'Cossack Hut' },
+            { id: 'watchtower', re: /часовн.*иосиф|камешк|chapel of st joseph|kameshek/i, ru: 'Камешек', en: 'Kameshek' },
+            { id: 'gelikoprion', re: /геликоприон|helicoprion/i, ru: 'Геликоприон', en: 'Helicoprion' },
+            { id: 'braviy-kazak', re: /бравый казак|brave cossack/i, ru: 'Бравый казак', en: 'Brave Cossack' },
+            { id: 'perekrestok-vremen', re: /перекрёсток времён|crossroads of times/i, ru: 'Часы города', en: 'Town Clock' },
+            { id: 'ploschad', re: /центральн.*площад|central square/i, ru: 'Площадь', en: 'Central Square' }
+        ];
 
-            // Базовая программа 1–4 дня; для 5–14 дней добавляем отдельные дни расширения, а не обрезаем поездку.
+        function findProgramPlaceSightLinks(text) {
+            if (!text) return [];
+            const links = [];
+            const seen = new Set();
+            PROGRAM_PLACE_SIGHT_MATCHERS.forEach(item => {
+                if (item.re.test(text) && !seen.has(item.id)) {
+                    seen.add(item.id);
+                    links.push({ id: item.id, label: item[currentLang] || item.ru });
+                }
+            });
+            return links;
+        }
+
+        function getActiveProgramList() {
             const daysKey = Math.min(4, Math.max(1, tripDays));
             const program = [...(ITINERARY_PROGRAMS[daysKey] || ITINERARY_PROGRAMS[3])];
             if (tripDays > 4) {
@@ -3291,6 +3671,37 @@
                     program.push({ dayNum: d, title: tpl.title, places: tpl.places });
                 }
             }
+            return program;
+        }
+
+        function updateOneDayLongTripNotice(city) {
+            const warnEl = document.getElementById('day-trip-warning');
+            if (!warnEl || !city) return;
+            const transportOpt = (city.options && (city.options[selectedTransportIndex] || city.options[0])) || null;
+            const isFlight = !!(transportOpt && typeof transportOpt.type === 'string' && transportOpt.type.startsWith('plane_'));
+            const isLongRoad = Number(city.distKm) >= 350 || (Number(city.roadDurationMin) >= 300) || city.roadCheckStatus === 'no_road';
+            if (tripDays === 1 && (isLongRoad || isFlight)) {
+                const cityName = escapeHtml(city.name[currentLang] || city.name.ru);
+                const msg = currentLang === 'en'
+                    ? `Travel from ${cityName} takes significant time — a 1-day trip leaves little time in town. We recommend 2–3 days.`
+                    : `Дорога из пункта «${cityName}» занимает заметное время — формат «1 день» оставит мало времени на сам город. Удобнее запланировать 2–3 дня.`;
+                const btnLabel = currentLang === 'en' ? 'Switch to 2 days' : 'Выбрать 2 дня';
+                warnEl.innerHTML = `<span>⏳ ${msg}</span> <button type="button" class="day-trip-switch-btn" onclick="setSetting('days', 2)">${btnLabel}</button>`;
+                warnEl.style.display = 'flex';
+            } else {
+                warnEl.style.display = 'none';
+                warnEl.innerHTML = '';
+            }
+        }
+
+        function renderProgramDays() {
+            const container = document.getElementById('program-days-list');
+            if (!container) return;
+
+            const curCity = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+            updateOneDayLongTripNotice(curCity);
+
+            const program = getActiveProgramList();
 
             let html = '';
             program.forEach(day => {
@@ -3308,10 +3719,16 @@
 
                 day.places.forEach(p => {
                     const placeText = p[currentLang] || p.ru;
+                    const sightLinks = findProgramPlaceSightLinks(placeText);
+                    const mapLinksHtml = sightLinks.length
+                        ? `<span class="day-place-map-links">${sightLinks.map(lnk =>
+                            `<a class="day-place-map-link" href="index.html?sight=${encodeURIComponent(lnk.id)}#sights-map-card" title="${currentLang === 'en' ? 'Show on interactive town map' : 'Открыть объект на карте главной страницы'}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(lnk.label)}</span></a>`
+                        ).join('')}</span>`
+                        : '';
                     html += `
                         <li class="day-place-item">
                             <span class="day-place-bullet">✦</span>
-                            <span>${placeText}</span>
+                            <span class="day-place-content">${escapeHtml(placeText)}${mapLinksHtml}</span>
                         </li>
                     `;
                 });
@@ -3323,21 +3740,31 @@
             });
 
             container.innerHTML = html;
+            if (plannerInitComplete && typeof renderPlannerPrintSheet === 'function') {
+                renderPlannerPrintSheet();
+            }
         }
 
         /* =========================================================================
-           9. ПРЯМОЙ МАРШРУТ В ЯНДЕКС КАРТАХ
+           9. ПРЯМОЙ МАРШРУТ В ЯНДЕКС КАРТАХ И РАСПИСАНИЯ
            ========================================================================= */
         function updateNavigatorLink(city) {
             const btn = document.getElementById('btn-open-navigator');
             if (!btn || !city) return;
             const transportOpt = (city.options && (city.options[selectedTransportIndex] || city.options[0])) || null;
-            const type = transportOpt ? transportOpt.type : 'car';
-            const isFlightLeg = (type === 'plane_train' || type === 'plane_bus');
-            const isPublic = ['train_fast','train_direct','train_transfer','bus','bus_train','plane_train','plane_bus','verify_transport'].includes(type);
+            const type = transportOpt ? transportOpt.type : 'verify_transport';
+            const isFlightLeg = typeof type === 'string' && type.startsWith('plane_');
+            const isNoRoad = (city.roadCheckStatus === 'no_road');
+            const isPublic = isNoRoad || type !== 'car';
             const label = btn.querySelector('[data-lang="btnNavigator"]');
             if (isPublic) {
-                btn.href = 'https://rasp.yandex.ru/';
+                const raspUrl = new URL('https://rasp.yandex.ru/search/');
+                const fromName = (city.name && (city.name.ru || city.name.en)) ? (city.name.ru || city.name.en) : '';
+                const toName = (isFlightLeg && fromName !== 'Екатеринбург') ? 'Екатеринбург' : 'Красноуфимск';
+                if (fromName) raspUrl.searchParams.set('fromName', fromName);
+                raspUrl.searchParams.set('toName', toName);
+                if (tripDate) raspUrl.searchParams.set('when', tripDate);
+                btn.href = raspUrl.toString();
                 if (label) label.textContent = currentLang === 'en' ? 'Check the timetable in Yandex Schedules' : 'Проверить расписание в Яндекс Расписаниях';
                 btn.setAttribute('aria-label', isFlightLeg
                     ? (currentLang === 'en' ? 'Check flight and ground-connection timetables; this does not build a single navigator route' : 'Проверить расписания перелёта и наземной стыковки; единый маршрут в навигаторе не строится')
@@ -3349,46 +3776,34 @@
             btn.setAttribute('aria-label', currentLang === 'en' ? 'Build the road route to Krasnoufimsk in Yandex Maps' : 'Построить дорожный маршрут до Красноуфимска в Яндекс.Картах');
         }
 
-        /* =========================================================================
-           10. ШЕРИНГ И ИНТЕРАКТИВНЫЙ ЧЕК-ЛИСТ СБОРОВ
-           ========================================================================= */
-        function shareTripPlan() {
-            const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+        function buildTripShareUrl() {
+            const base = (window.location.protocol === 'file:')
+                ? 'https://krasnoufimsk-history.site/planner.html'
+                : (window.location.origin + window.location.pathname);
+            const url = new URL(base);
             const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
-            const cityName = city.name[currentLang] || city.name.ru;
-            const transportOpt = city.options[selectedTransportIndex] || city.options[0];
-            const transportTitle = transportOpt.title[currentLang] || transportOpt.title.ru;
-            const transportTime = transportOpt.time[currentLang] || transportOpt.time.ru;
-            const totalBudget = document.getElementById('budget-total-val') ? document.getElementById('budget-total-val').textContent : '';
-            const perPersonBudget = document.getElementById('budget-per-person-val') ? document.getElementById('budget-per-person-val').textContent : '';
+            url.searchParams.set('city', city.id);
+            url.searchParams.set('days', String(tripDays));
+            url.searchParams.set('pers', String(tripPersons));
+            url.searchParams.set('hotel', String(hotelCostPerNight));
+            url.searchParams.set('food', String(foodCostPerDayPerPerson));
+            url.searchParams.set('tr', String(selectedTransportIndex));
+            url.searchParams.set('lang', currentLang);
+            if (tripDate) url.searchParams.set('date', tripDate);
+            if (city.isDynamic) {
+                url.searchParams.set('clat', String(Number(city.lat).toFixed(4)));
+                url.searchParams.set('clon', String(Number(city.lon).toFixed(4)));
+                url.searchParams.set('cname', (city.name[currentLang] || city.name.ru).slice(0, 80));
+                if (city.country_code) url.searchParams.set('cc', city.country_code);
+                if (city.region) url.searchParams.set('creg', city.region.slice(0, 80));
+            }
+            return url.toString();
+        }
 
-            const currentYear = new Date().getFullYear();
-            let text = (currentLang === 'en')
-                ? `🧭 TRIP PLAN TO KRASNOUFIMSK (${currentYear})\n\n`
-                : `🧭 ПЛАН ПОЕЗДКИ В КРАСНОУФИМСК (${currentYear})\n\n`;
-
-            text += (currentLang === 'en')
-                ? `📍 Departure: ${cityName} (~${city.distKm} km)\n`
-                : `📍 Отправление: ${cityName} (~${city.distKm} км)\n`;
-
-            text += (currentLang === 'en')
-                ? `🔀 Transport: ${transportTitle} (${transportTime})\n`
-                : `🔀 Транспорт: ${transportTitle} (${transportTime})\n`;
-
-            text += (currentLang === 'en')
-                ? `📅 Duration: ${tripDays} days${tripDate ? ` from ${tripDate}` : ''} • Travelers: ${tripPersons} pers.\n`
-                : `📅 Длительность: ${tripDays} дн.${tripDate ? ` с ${tripDate}` : ''} • Путешественников: ${tripPersons} чел.\n`;
-
-            text += (currentLang === 'en')
-                ? `💰 Total estimate: ${totalBudget} (${perPersonBudget})\n\n`
-                : `💰 Примерный бюджет: ${totalBudget} (${perPersonBudget})\n\n`;
-
-            text += (currentLang === 'en')
-                ? `🔗 Plan your customized trip: https://krasnoufimsk-history.site/planner.html`
-                : `🔗 Составьте свой маршрут: https://krasnoufimsk-history.site/planner.html`;
-
-            const toastMsg = dict.shareCopiedToast || (currentLang === 'en' ? 'Trip itinerary copied to clipboard!' : 'План поездки скопирован в буфер обмена!');
-
+        /* =========================================================================
+           10. ШЕРИНГ, ЭКСПОРТ В PDF И ИНТЕРАКТИВНЫЙ ЧЕК-ЛИСТ СБОРОВ
+           ========================================================================= */
+        function copyToClipboard(text, toastMsg) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
                     showToast(toastMsg);
@@ -3398,6 +3813,551 @@
             } else {
                 fallbackCopy(text, toastMsg);
             }
+        }
+
+        function collectPlannerExportData() {
+            const isEn = currentLang === 'en';
+            const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+            const cityName = city.name[currentLang] || city.name.ru;
+            const transportOpt = city.options[selectedTransportIndex] || city.options[0];
+            const transportTitleRaw = transportOpt.title[currentLang] || transportOpt.title.ru;
+            const transportTimeRaw = transportOpt.time[currentLang] || transportOpt.time.ru;
+            return {
+                isEn,
+                pal: getPdfSeasonPalette(),
+                city,
+                cityName,
+                transportOpt,
+                transportTitleRaw,
+                transportTimeRaw,
+                transportTitle: stripEmojiForPdf(transportTitleRaw),
+                transportTime: stripEmojiForPdf(transportTimeRaw),
+                totalBudget: document.getElementById('budget-total-val')?.textContent || '',
+                perPerson: document.getElementById('budget-per-person-val')?.textContent || '',
+                rowTrans: document.getElementById('row-transport-val')?.textContent || '',
+                rowHotel: document.getElementById('row-hotel-val')?.textContent || '',
+                rowFood: document.getElementById('row-food-val')?.textContent || '',
+                rowMuseums: document.getElementById('row-museums-val')?.textContent || '',
+                rowSouv: document.getElementById('row-souvenirs-val')?.textContent || '',
+                airportTextRaw: document.getElementById('city-airport-text')?.textContent || '',
+                airportText: stripEmojiForPdf(document.getElementById('city-airport-text')?.textContent || ''),
+                railTextRaw: document.getElementById('city-rail-text')?.textContent || '',
+                railText: stripEmojiForPdf(document.getElementById('city-rail-text')?.textContent || ''),
+                dateChipVal: tripDate ? formatTripDateDisplay(tripDate) : (isEn ? 'Flexible date' : 'Дата не задана'),
+                tzShort: isEn ? 'Local time: UTC+5 (MSK+2)' : 'Местное время: МСК+2 (UTC+5)',
+                shareUrl: buildTripShareUrl(),
+                shares: latestBudgetShares || { transport: 0, hotel: 0, food: 0, culture: 0, rawPcts: {}, hasFare: true },
+                programList: getActiveProgramList(),
+                checklistSaved: getSavedChecklist(),
+                checklistItems: getChecklistItems()
+            };
+        }
+
+        function shareTripPlan() {
+            const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+            const d = collectPlannerExportData();
+            const currentYear = new Date().getFullYear();
+            let text = d.isEn
+                ? `🧭 TRIP PLAN TO KRASNOUFIMSK (${currentYear})\n\n`
+                : `🧭 ПЛАН ПОЕЗКИ В КРАСНОУФИМСК (${currentYear})\n\n`;
+
+            text += d.isEn
+                ? `📍 Departure: ${d.cityName} (~${d.city.distKm} km)\n`
+                : `📍 Отправление: ${d.cityName} (~${d.city.distKm} км)\n`;
+
+            text += d.isEn
+                ? `🔀 Transport: ${d.transportTitleRaw} (${d.transportTimeRaw})\n`
+                : `🔀 Транспорт: ${d.transportTitleRaw} (${d.transportTimeRaw})\n`;
+
+            text += d.isEn
+                ? `📅 Duration: ${tripDays} days${tripDate ? ` from ${tripDate}` : ''} • Travelers: ${tripPersons} pers.\n`
+                : `📅 Длительность: ${tripDays} дн.${tripDate ? ` с ${tripDate}` : ''} • Путешественников: ${tripPersons} чел.\n`;
+
+            text += d.isEn
+                ? `💰 Total estimate: ${d.totalBudget} (${d.perPerson})\n\n`
+                : `💰 Примерный бюджет: ${d.totalBudget} (${d.perPerson})\n\n`;
+
+            text += d.isEn
+                ? `🔗 Open this trip preset: ${d.shareUrl}`
+                : `🔗 Открыть эту смету и маршрут: ${d.shareUrl}`;
+
+            const toastMsg = dict.shareCopiedToast || (d.isEn ? 'Trip itinerary & link copied to clipboard!' : 'Смета и ссылка скопированы в буфер обмена!');
+            copyToClipboard(text, toastMsg);
+        }
+
+        function copyPlannerSummary() {
+            const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+            const d = collectPlannerExportData();
+            const lines = [];
+            lines.push(d.isEn ? '🧭 KRASNOUFIMSK: TRIP ESTIMATE & ITINERARY' : '🧭 КРАСНОУФИМСК: СМЕТА И ПРОГРАММА ПОЕЗДКИ');
+            lines.push(d.isEn ? `Departure: ${d.cityName} (~${d.city.distKm} km)` : `Отправление: ${d.cityName} (~${d.city.distKm} км)`);
+            if (d.airportText) lines.push(`${d.isEn ? 'Airport' : 'Аэропорт'}: ${d.airportText}`);
+            if (d.railText) lines.push(`${d.isEn ? 'Rail station' : 'Вокзал'}: ${d.railText}`);
+            lines.push(`${d.isEn ? 'Transport' : 'Транспорт'}: ${d.transportTitleRaw} (${d.transportTimeRaw})`);
+            lines.push(`${d.isEn ? 'Parameters' : 'Параметры'}: ${tripDays} ${d.isEn ? 'days' : 'дн.'}, ${tripPersons} ${d.isEn ? 'pers.' : 'чел.'} • ${d.dateChipVal} • ${d.tzShort}`);
+            lines.push('');
+            lines.push(d.isEn ? '💰 BUDGET BREAKDOWN:' : '💰 СМЕТА РАСХОДОВ:');
+            lines.push(`• ${d.isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)'}: ${d.rowTrans}`);
+            lines.push(`• ${d.isEn ? 'Accommodation' : 'Проживание'}: ${d.rowHotel}`);
+            lines.push(`• ${d.isEn ? 'Food & dining' : 'Питание и кафе'}: ${d.rowFood}`);
+            lines.push(`• ${d.isEn ? 'Museums & exhibitions' : 'Музеи и выставки'}: ${d.rowMuseums}`);
+            lines.push(`• ${d.isEn ? 'Souvenirs' : 'Сувениры и гостинцы'}: ${d.rowSouv}`);
+            lines.push(`=> ${d.isEn ? 'TOTAL' : 'ИТОГО'}: ${d.totalBudget} (${d.perPerson})`);
+            lines.push('');
+            lines.push(d.isEn ? '🗺️ ITINERARY:' : '🗺️ ПРОГРАММА ПО ДНЯМ:');
+            d.programList.forEach(day => {
+                lines.push(`${d.isEn ? 'Day' : 'День'} ${day.dayNum}. ${day.title[currentLang] || day.title.ru}`);
+                day.places.forEach(p => lines.push(`  – ${p[currentLang] || p.ru}`));
+            });
+            lines.push('');
+            lines.push(`${d.isEn ? 'Open online' : 'Открыть онлайн'}: ${d.shareUrl}`);
+            copyToClipboard(lines.join('\n'), dict.summaryCopiedToast || (d.isEn ? 'Full estimate and itinerary copied!' : 'Полная смета и программа скопированы!'));
+        }
+
+        function renderPlannerPrintSheet() {
+            const container = document.getElementById('planner-print-sheet');
+            if (!container) return;
+            const esc = v => (typeof escapeHtml === 'function')
+                ? escapeHtml(v)
+                : String(v || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const d = collectPlannerExportData();
+            container.style.setProperty('--p-print-accent', d.pal.accent);
+            container.style.setProperty('--p-print-soft', d.pal.soft);
+            container.style.setProperty('--p-print-border', d.pal.border);
+
+            const sh = d.shares;
+            const barTotal = sh.transport + sh.hotel + sh.food + sh.culture;
+            const segDefs = [
+                { key: 'transport', val: sh.transport, color: d.pal.accent, label: d.isEn ? 'Travel' : 'Дорога' },
+                { key: 'hotel', val: sh.hotel, color: '#0ea5e9', label: d.isEn ? 'Lodging' : 'Жильё' },
+                { key: 'food', val: sh.food, color: '#10b981', label: d.isEn ? 'Food' : 'Еда' },
+                { key: 'culture', val: sh.culture, color: '#8b5cf6', label: d.isEn ? 'Culture' : 'Досуг' }
+            ];
+            const barHtml = barTotal > 0 ? `
+                <div class="p-print-bar">${segDefs.map(s => {
+                    if (s.val <= 0) return '';
+                    const pct = Math.max(2, (s.val / barTotal) * 100);
+                    return `<span class="p-print-bar-seg" style="width:${pct.toFixed(1)}%;background:${s.color};"></span>`;
+                }).join('')}</div>
+                <div class="p-print-legend">${segDefs.map(s => {
+                    const pctTxt = (s.key === 'transport' && !sh.hasFare) ? '—' : `${(sh.rawPcts && sh.rawPcts[s.key]) || 0}%`;
+                    return `<span class="p-print-legend-item"><span class="p-print-dot" style="background:${s.color};"></span>${esc(s.label)} ${esc(pctTxt)}</span>`;
+                }).join('')}</div>
+            ` : '';
+
+            const daysHtml = d.programList.map(day => {
+                const badge = d.isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+                const title = day.title[currentLang] || day.title.ru;
+                const rowsHtml = day.places.map(p => {
+                    const clean = stripEmojiForPdf(p[currentLang] || p.ru);
+                    const m = /^(\d{1,2}:\d{2})\s*[—-]\s*(.+)$/.exec(clean);
+                    return m
+                        ? `<li><span class="p-print-time">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`
+                        : `<li><span class="p-print-time">•</span><span>${esc(clean)}</span></li>`;
+                }).join('');
+                return `<div class="p-print-day-card"><div class="p-print-day-head"><span class="p-print-day-badge">${esc(badge)}</span><span class="p-print-day-title">${esc(title)}</span></div><ul class="p-print-day-list">${rowsHtml}</ul></div>`;
+            }).join('');
+
+            const checklistHtml = d.checklistItems.map(it => {
+                const done = d.checklistSaved.includes(it.id);
+                return `<div class="p-print-check-item ${done ? 'is-done' : ''}">${done ? '[✓]' : '[ ]'} ${esc(stripEmojiForPdf(it.text))}</div>`;
+            }).join('');
+
+            const hubsParts = [];
+            if (d.airportText) hubsParts.push(`${d.isEn ? 'Air' : 'Аэропорт'}: ${d.airportText}`);
+            if (d.railText) hubsParts.push(`${d.isEn ? 'Rail' : 'Вокзал'}: ${d.railText}`);
+
+            container.innerHTML = `
+                <div class="p-print-header">
+                    <div>
+                        <div class="p-print-eyebrow">${esc(d.isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRIP ESTIMATE & MEMO' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • СМЕТА И ПАМЯТКА ПОЕЗДКИ')}</div>
+                        <h1 class="p-print-title">${esc(d.isEn ? `Trip Plan from ${d.cityName} to Krasnoufimsk` : `Маршрут и смета: ${d.cityName} → Красноуфимск`)}</h1>
+                        <div class="p-print-meta">${esc(d.isEn ? 'Distance' : 'Расстояние')}: ~${esc(d.city.distKm)} ${esc(d.isEn ? 'km' : 'км')} • ${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} • ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')} • ${esc(d.dateChipVal)} • ${esc(d.tzShort)}</div>
+                        ${hubsParts.length ? `<div class="p-print-hubs">${esc(hubsParts.join('  |  '))}</div>` : ''}
+                    </div>
+                    <div class="p-print-qr-col">
+                        <img src="images/qr_code_site.png" alt="QR krasnoufimsk-history.site" class="p-print-qr-img">
+                        <div class="p-print-qr-domain">krasnoufimsk-history.site</div>
+                        <div class="p-print-qr-hint">${esc(d.isEn ? 'Scan to open portal' : 'Наведите камеру')}</div>
+                    </div>
+                </div>
+                <div class="p-print-accent-rule"></div>
+                <div class="p-print-kpi-grid">
+                    <div class="p-print-kpi-card">
+                        <div class="p-print-kpi-label">${esc(d.isEn ? 'SELECTED TRANSPORT' : 'ВЫБРАННЫЙ ТРАНСПОРТ')}</div>
+                        <div class="p-print-kpi-val">${esc(d.transportTitle)}</div>
+                        <div class="p-print-kpi-sub">${esc(d.transportTime)}</div>
+                    </div>
+                    <div class="p-print-kpi-card">
+                        <div class="p-print-kpi-label">${esc(d.isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ')}</div>
+                        <div class="p-print-kpi-val">${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} / ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')}</div>
+                        <div class="p-print-kpi-sub">${esc(d.dateChipVal)}</div>
+                    </div>
+                    <div class="p-print-kpi-card is-highlight">
+                        <div class="p-print-kpi-label">${esc(d.isEn ? 'TOTAL ESTIMATE' : 'ИТОГОВЫЙ БЮДЖЕТ')}</div>
+                        <div class="p-print-kpi-val">${esc(d.totalBudget)}</div>
+                        <div class="p-print-kpi-sub">${esc(d.perPerson)}</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="p-print-section-title">${esc(d.isEn ? 'Estimated Budget Breakdown' : 'Структура и смета расходов')}</div>
+                    ${barHtml}
+                    <table class="p-print-table">
+                        <thead><tr><th>${esc(d.isEn ? 'Expense category' : 'Статья расходов')}</th><th>${esc(d.isEn ? 'Estimate' : 'Оценка')}</th></tr></thead>
+                        <tbody>
+                            <tr><td>${esc(d.isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)')}</td><td>${esc(d.rowTrans)}</td></tr>
+                            <tr><td>${esc(d.isEn ? 'Accommodation' : 'Проживание')}</td><td>${esc(d.rowHotel)}</td></tr>
+                            <tr><td>${esc(d.isEn ? 'Food & dining' : 'Питание и кафе')}</td><td>${esc(d.rowFood)}</td></tr>
+                            <tr><td>${esc(d.isEn ? 'Museums & exhibitions' : 'Музеи и выставки')}</td><td>${esc(d.rowMuseums)}</td></tr>
+                            <tr><td>${esc(d.isEn ? 'Souvenirs & treats' : 'Сувениры и гостинцы')}</td><td>${esc(d.rowSouv)}</td></tr>
+                            <tr class="is-total"><td>${esc(d.isEn ? 'TOTAL ESTIMATE' : 'ИТОГО ПО СМЕТЕ')}</td><td>${esc(d.totalBudget)} (${esc(d.perPerson)})</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <div class="p-print-section-title">${esc(d.isEn ? 'Recommended Itinerary by Day' : 'Рекомендуемая программа по дням')}</div>
+                    <div class="p-print-days-grid">${daysHtml}</div>
+                </div>
+                <div>
+                    <div class="p-print-section-title">${esc(d.isEn ? 'Packing Checklist' : 'Чек-лист сборов в дорогу')}</div>
+                    <div class="p-print-checklist-grid">${checklistHtml}</div>
+                </div>
+                <div class="p-print-online-box">
+                    <div class="p-print-online-title">${esc(d.isEn ? 'Direct link to this trip calculation:' : 'Ссылка для открытия этого расчёта онлайн:')}</div>
+                    <div class="p-print-online-url">${esc(d.shareUrl)}</div>
+                </div>
+                <div class="p-print-credit">${esc(d.isEn ? 'Note: travel times and fares are preliminary estimates. Always verify carrier timetables, museum hours and actual fares for your travel date.' : 'Примечание: время в пути и цены — ориентировочные расчёты. Перед покупкой проверяйте расписание транспорта, часы работы музеев и фактические тарифы на дату поездки.')}</div>
+            `;
+        }
+
+        function printPlannerSheet() {
+            renderPlannerPrintSheet();
+            if (typeof window.print === 'function') window.print();
+        }
+
+        function resetPlannerState() {
+            const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+            tripDays = 2;
+            tripPersons = 2;
+            tripDate = '';
+            hotelCostPerNight = 2800;
+            foodCostPerDayPerPerson = 950;
+            selectedTransportIndex = 0;
+            safeStorageRemove(PLANNER_DRAFT_KEY);
+            safeStorageRemove('kuf_planner_checklist');
+            const hiddenDate = document.getElementById('trip-date-input');
+            if (hiddenDate) hiddenDate.value = '';
+            updateTripDateButtonText();
+            selectCustomOptionByVal('hotel', 2800);
+            selectCustomOptionByVal('food', 950);
+            syncControlSelectionsUI();
+            selectCity('ekb', 0);
+            renderChecklist();
+            try {
+                if (window.location.protocol !== 'file:' && window.location.search) {
+                    window.history.replaceState(null, '', window.location.pathname + (currentLang === 'en' ? '?lang=en' : ''));
+                }
+            } catch (e) {}
+            showToast(dict.resetPlannerToast || (currentLang === 'en' ? 'Trip settings reset to defaults' : 'Параметры поездки сброшены по умолчанию'));
+        }
+
+        function stripEmojiForPdf(str) {
+            return String(str || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function downloadPlannerPDF() {
+            const btn = document.getElementById('btn-download-planner-pdf');
+            const labelSpan = btn ? btn.querySelector('[data-lang="btnDownloadPlannerPdf"]') : null;
+            const isEn = currentLang === 'en';
+            if (btn) btn.disabled = true;
+            if (labelSpan) labelSpan.textContent = isEn ? 'Generating PDF...' : 'Генерация PDF...';
+
+            ensurePdfMakeLoaded().then(() => {
+                executePlannerPdf();
+            }).catch(() => {
+                showToast(isEn ? 'Failed to load the PDF library. Check connection.' : 'Не удалось загрузить библиотеку PDF.');
+            }).finally(() => {
+                if (btn) btn.disabled = false;
+                if (labelSpan) {
+                    const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+                    labelSpan.textContent = dict.btnDownloadPlannerPdf;
+                }
+            });
+        }
+
+        function getPdfSeasonPalette() {
+            if (document.body.classList.contains('season-winter')) return { accent: '#0369a1', soft: '#f0f9ff', border: '#bae6fd', badgeText: '#075985' };
+            if (document.body.classList.contains('season-spring')) return { accent: '#15803d', soft: '#f0fdf4', border: '#bbf7d0', badgeText: '#166534' };
+            if (document.body.classList.contains('season-summer')) return { accent: '#0f766e', soft: '#f0fdfa', border: '#99f6e4', badgeText: '#115e59' };
+            return { accent: '#b34a0c', soft: '#fff7ed', border: '#fed7aa', badgeText: '#9a3412' };
+        }
+
+        function executePlannerPdf() {
+            const isEn = currentLang === 'en';
+            const pal = getPdfSeasonPalette();
+            const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+            const cityName = city.name[currentLang] || city.name.ru;
+            const transportOpt = city.options[selectedTransportIndex] || city.options[0];
+            const transportTitle = stripEmojiForPdf(transportOpt.title[currentLang] || transportOpt.title.ru);
+            const transportTime = stripEmojiForPdf(transportOpt.time[currentLang] || transportOpt.time.ru);
+            const totalBudget = document.getElementById('budget-total-val')?.textContent || '';
+            const perPerson = document.getElementById('budget-per-person-val')?.textContent || '';
+            const rowTrans = document.getElementById('row-transport-val')?.textContent || '';
+            const rowHotel = document.getElementById('row-hotel-val')?.textContent || '';
+            const rowFood = document.getElementById('row-food-val')?.textContent || '';
+            const rowMuseums = document.getElementById('row-museums-val')?.textContent || '';
+            const rowSouv = document.getElementById('row-souvenirs-val')?.textContent || '';
+            const airportText = stripEmojiForPdf(document.getElementById('city-airport-text')?.textContent || '');
+            const railText = stripEmojiForPdf(document.getElementById('city-rail-text')?.textContent || '');
+            const shareUrl = buildTripShareUrl();
+
+            // Визуальная полоса пропорций бюджета в векторном canvas PDFMake (ширина контента A4 ≈ 527pt)
+            const barWidth = 527;
+            const sh = latestBudgetShares || { transport: 0, hotel: 0, food: 0, culture: 0, rawPcts: {}, hasFare: true };
+            const barTotal = sh.transport + sh.hotel + sh.food + sh.culture;
+            const barCanvas = [];
+            const segDefs = [
+                { key: 'transport', val: sh.transport, color: pal.accent, label: isEn ? 'Travel' : 'Дорога' },
+                { key: 'hotel', val: sh.hotel, color: '#0ea5e9', label: isEn ? 'Lodging' : 'Жильё' },
+                { key: 'food', val: sh.food, color: '#10b981', label: isEn ? 'Food' : 'Еда' },
+                { key: 'culture', val: sh.culture, color: '#8b5cf6', label: isEn ? 'Culture' : 'Досуг' }
+            ];
+            let cursorX = 0;
+            if (barTotal > 0) {
+                barCanvas.push({ type: 'rect', x: 0, y: 0, w: barWidth, h: 9, r: 4, color: '#e2e8f0' });
+                segDefs.forEach(s => {
+                    if (s.val <= 0) return;
+                    const w = Math.max(2, Math.round((s.val / barTotal) * barWidth * 10) / 10);
+                    const clippedW = Math.min(w, barWidth - cursorX);
+                    if (clippedW > 0) {
+                        barCanvas.push({ type: 'rect', x: cursorX, y: 0, w: clippedW, h: 9, color: s.color });
+                        cursorX += clippedW;
+                    }
+                });
+            }
+            const legendColumns = segDefs.map(s => {
+                const pctTxt = (s.key === 'transport' && !sh.hasFare) ? '—' : `${(sh.rawPcts && sh.rawPcts[s.key]) || 0}%`;
+                return {
+                    width: 'auto',
+                    margin: [0, 0, 14, 0],
+                    columns: [
+                        { canvas: [{ type: 'ellipse', x: 4, y: 5, r1: 3.5, r2: 3.5, color: s.color }], width: 10 },
+                        { text: `${s.label} ${pctTxt}`, fontSize: 8.2, bold: true, color: '#334155', width: 'auto' }
+                    ]
+                };
+            });
+
+            // Программа по дням с выделенной временной колонкой
+            const programBlocks = getActiveProgramList().map(day => {
+                const badge = isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+                const title = day.title[currentLang] || day.title.ru;
+                const rows = day.places.map(p => {
+                    const clean = stripEmojiForPdf(p[currentLang] || p.ru);
+                    const splitMatch = /^(\d{1,2}:\d{2})\s*[—-]\s*(.+)$/.exec(clean);
+                    if (splitMatch) {
+                        return [
+                            { text: splitMatch[1], bold: true, color: pal.accent, fontSize: 8.6, margin: [4, 2, 0, 2] },
+                            { text: splitMatch[2], color: '#334155', fontSize: 8.6, lineHeight: 1.25, margin: [0, 2, 4, 2] }
+                        ];
+                    }
+                    return [
+                        { text: '•', bold: true, color: pal.accent, fontSize: 9, alignment: 'center', margin: [0, 2, 0, 2] },
+                        { text: clean, color: '#334155', fontSize: 8.6, lineHeight: 1.25, margin: [0, 2, 4, 2] }
+                    ];
+                });
+
+                return {
+                    margin: [0, 5, 0, 6],
+                    unbreakable: true,
+                    stack: [
+                        {
+                            table: {
+                                widths: ['auto', '*'],
+                                body: [[
+                                    { text: badge, bold: true, fontSize: 8.2, color: '#ffffff', fillColor: pal.accent, margin: [6, 3, 6, 3] },
+                                    { text: title, bold: true, fontSize: 9.8, color: '#0f172a', fillColor: pal.soft, margin: [6, 3, 6, 3] }
+                                ]]
+                            },
+                            layout: 'noBorders',
+                            margin: [0, 0, 0, 3]
+                        },
+                        {
+                            table: { widths: [38, '*'], body: rows },
+                            layout: {
+                                hLineWidth: () => 0.4,
+                                vLineWidth: () => 0,
+                                hLineColor: () => '#e2e8f0',
+                                paddingTop: () => 2,
+                                paddingBottom: () => 2
+                            }
+                        }
+                    ]
+                };
+            });
+
+            // Чек-лист в 2 колонки
+            const checklistSaved = getSavedChecklist();
+            const checklistItems = getChecklistItems().map(it => {
+                const done = checklistSaved.includes(it.id);
+                return {
+                    text: `${done ? '[✓]' : '[  ]'}  ${stripEmojiForPdf(it.text)}`,
+                    fontSize: 8.3,
+                    color: done ? '#64748b' : '#1e293b',
+                    decoration: done ? 'lineThrough' : undefined,
+                    lineHeight: 1.28,
+                    margin: [0, 2, 8, 2]
+                };
+            });
+            const clLeft = [];
+            const clRight = [];
+            checklistItems.forEach((item, idx) => (idx % 2 === 0 ? clLeft : clRight).push(item));
+
+            const generatedStr = new Intl.DateTimeFormat(isEn ? 'en-GB' : 'ru-RU', { dateStyle: 'medium' }).format(new Date());
+            const dateChipVal = tripDate ? formatTripDateDisplay(tripDate) : (isEn ? 'Flexible date' : 'Дата не задана');
+
+            const docDefinition = {
+                pageSize: 'A4',
+                pageMargins: [34, 28, 34, 34],
+                footer: function (currentPage, pageCount) {
+                    return {
+                        margin: [34, 6, 34, 0],
+                        stack: [
+                            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: barWidth, y2: 0, lineWidth: 0.5, lineColor: '#cbd5e1' }], margin: [0, 0, 0, 5] },
+                            {
+                                columns: [
+                                    { text: `krasnoufimsk-history.site/planner.html • ${generatedStr}`, fontSize: 7.5, color: '#94a3b8' },
+                                    { text: `${currentPage} / ${pageCount}`, alignment: 'right', fontSize: 7.5, color: '#94a3b8' }
+                                ]
+                            }
+                        ]
+                    };
+                },
+                content: [
+                    // Акцентная верхняя плашка-шапка
+                    {
+                        table: {
+                            widths: ['*', 76],
+                            body: [[
+                                {
+                                    fillColor: pal.soft,
+                                    margin: [12, 10, 10, 10],
+                                    stack: [
+                                        { text: isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRAVEL DOSSIER' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • ПЕРСОНАЛЬНЫЙ МАРШРУТ', fontSize: 7.8, bold: true, color: pal.accent, margin: [0, 0, 0, 3] },
+                                        { text: isEn ? `Trip Plan & Budget from ${cityName}` : `План поездки и смета: ${cityName} → Красноуфимск`, fontSize: 15.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 4] },
+                                        { text: `${isEn ? 'Distance' : 'Расстояние'}: ~${city.distKm} ${isEn ? 'km' : 'км'} • ${tripDays} ${isEn ? 'days' : 'дн.'} • ${tripPersons} ${isEn ? 'pers.' : 'чел.'} • ${dateChipVal} • ${isEn ? 'UTC+5 (MSK+2)' : 'МСК+2 (UTC+5)'}`, fontSize: 8.6, color: '#334155', margin: [0, 0, 0, 2] },
+                                        ...(airportText ? [{ text: `${isEn ? 'Air' : 'Аэропорт'}: ${airportText}`, fontSize: 8, color: '#475569' }] : []),
+                                        ...(railText ? [{ text: `${isEn ? 'Rail' : 'Вокзал'}: ${railText}`, fontSize: 8, color: '#475569' }] : [])
+                                    ]
+                                },
+                                {
+                                    fillColor: '#ffffff',
+                                    alignment: 'center',
+                                    margin: [4, 7, 6, 6],
+                                    stack: [
+                                        { qr: shareUrl, fit: 58, alignment: 'center' },
+                                        { text: isEn ? 'Open online' : 'Смета онлайн', fontSize: 7, color: '#64748b', alignment: 'center', margin: [0, 3, 0, 0] }
+                                    ]
+                                }
+                            ]]
+                        },
+                        layout: {
+                            hLineWidth: (i) => (i === 0 ? 2.5 : 0.8),
+                            vLineWidth: () => 0.8,
+                            hLineColor: (i) => (i === 0 ? pal.accent : pal.border),
+                            vLineColor: () => pal.border
+                        },
+                        margin: [0, 0, 0, 10]
+                    },
+                    // 3 KPI карточки
+                    {
+                        table: {
+                            widths: ['36%', '30%', '34%'],
+                            body: [[
+                                {
+                                    fillColor: '#f8fafc',
+                                    margin: [8, 7, 8, 7],
+                                    stack: [
+                                        { text: isEn ? 'SELECTED TRANSPORT' : 'ВЫБРАННЫЙ ТРАНСПОРТ', fontSize: 7.2, bold: true, color: '#64748b' },
+                                        { text: transportTitle, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
+                                        { text: transportTime, fontSize: 8, color: '#475569' }
+                                    ]
+                                },
+                                {
+                                    fillColor: '#f8fafc',
+                                    margin: [8, 7, 8, 7],
+                                    stack: [
+                                        { text: isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ', fontSize: 7.2, bold: true, color: '#64748b' },
+                                        { text: `${tripDays} ${isEn ? 'days' : 'дн.'} / ${tripPersons} ${isEn ? 'pers.' : 'чел.'}`, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
+                                        { text: dateChipVal, fontSize: 8, color: '#475569' }
+                                    ]
+                                },
+                                {
+                                    fillColor: pal.soft,
+                                    margin: [8, 7, 8, 7],
+                                    stack: [
+                                        { text: isEn ? 'TOTAL ESTIMATE' : 'ИТОГОВЫЙ БЮДЖЕТ', fontSize: 7.2, bold: true, color: pal.badgeText },
+                                        { text: totalBudget, fontSize: 10.5, bold: true, color: pal.accent, margin: [0, 2, 0, 1] },
+                                        { text: perPerson, fontSize: 7.8, color: '#334155' }
+                                    ]
+                                }
+                            ]]
+                        },
+                        layout: {
+                            hLineWidth: () => 0.7,
+                            vLineWidth: () => 0.7,
+                            hLineColor: () => '#e2e8f0',
+                            vLineColor: () => '#e2e8f0'
+                        },
+                        margin: [0, 0, 0, 10]
+                    },
+                    // График структуры бюджета + таблица сметы
+                    { text: isEn ? 'ESTIMATED BUDGET BREAKDOWN' : 'СТРУКТУРА И СМЕТА РАСХОДОВ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 5] },
+                    ...(barCanvas.length ? [{ canvas: barCanvas, margin: [0, 0, 0, 5] }, { columns: legendColumns, margin: [0, 0, 0, 7] }] : []),
+                    {
+                        table: {
+                            widths: ['56%', '44%'],
+                            body: [
+                                [{ text: isEn ? 'Expense category' : 'Статья расходов', bold: true, fillColor: '#f1f5f9', color: '#0f172a', margin: [6, 5, 6, 5] }, { text: isEn ? 'Estimate' : 'Оценка', bold: true, fillColor: '#f1f5f9', color: '#0f172a', alignment: 'right', margin: [6, 5, 6, 5] }],
+                                [{ text: isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)', margin: [6, 4, 6, 4] }, { text: rowTrans, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                                [{ text: isEn ? 'Accommodation' : 'Проживание', margin: [6, 4, 6, 4] }, { text: rowHotel, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                                [{ text: isEn ? 'Food & dining' : 'Питание и кафе', margin: [6, 4, 6, 4] }, { text: rowFood, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                                [{ text: isEn ? 'Museums & exhibitions' : 'Музеи и выставки', margin: [6, 4, 6, 4] }, { text: rowMuseums, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                                [{ text: isEn ? 'Souvenirs & treats' : 'Сувениры и гостинцы', margin: [6, 4, 6, 4] }, { text: rowSouv, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                                [{ text: isEn ? 'TOTAL ESTIMATE' : 'ИТОГО ПО СМЕТЕ', bold: true, fillColor: pal.soft, color: pal.badgeText, margin: [6, 5, 6, 5] }, { text: `${totalBudget} (${perPerson})`, bold: true, alignment: 'right', fillColor: pal.soft, color: pal.accent, margin: [6, 5, 6, 5] }]
+                            ]
+                        },
+                        layout: {
+                            hLineWidth: () => 0.5,
+                            vLineWidth: () => 0,
+                            hLineColor: () => '#e2e8f0'
+                        },
+                        fontSize: 8.8,
+                        margin: [0, 0, 0, 12]
+                    },
+                    { text: isEn ? 'RECOMMENDED ITINERARY BY DAY' : 'РЕКОМЕНДУЕМАЯ ПРОГРАММА ПО ДНЯМ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 3] },
+                    ...programBlocks,
+                    {
+                        margin: [0, 8, 0, 4],
+                        unbreakable: true,
+                        stack: [
+                            { text: isEn ? 'PACKING CHECKLIST' : 'ЧЕК-ЛИСТ СБОРОВ В ДОРОГУ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 5] },
+                            {
+                                columns: [
+                                    { width: '50%', stack: clLeft },
+                                    { width: '50%', stack: clRight }
+                                ],
+                                columnGap: 12
+                            }
+                        ]
+                    },
+                    { text: isEn ? 'Note: travel times and costs are preliminary estimates. Always verify carrier schedules, local museum hours and actual fares for your travel dates.' : 'Примечание: расчёты являются предварительным ориентиром. Перед покупкой уточняйте расписание транспорта, режим работы музеев и фактические тарифы на дату поездки.', fontSize: 7.8, color: '#64748b', italics: true, margin: [0, 10, 0, 0] }
+                ],
+                defaultStyle: { font: 'Roboto' }
+            };
+
+            const fileName = isEn ? 'Krasnoufimsk_Trip_Plan_EN.pdf' : 'Krasnoufimsk_Trip_Plan.pdf';
+            pdfMake.createPdf(docDefinition).download(fileName);
+            showToast(isEn ? 'PDF trip plan generated!' : 'План и смета сохранены в PDF!');
         }
 
 
@@ -3533,7 +4493,8 @@
         function getSavedChecklist() {
             try {
                 const raw = safeStorageGet('kuf_planner_checklist', null);
-                return raw ? JSON.parse(raw) : [];
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string') : [];
             } catch(e) {
                 return [];
             }
@@ -3590,6 +4551,9 @@
                     badge.style.background = '';
                     badge.style.color = '';
                 }
+            }
+            if (plannerInitComplete && typeof renderPlannerPrintSheet === 'function') {
+                renderPlannerPrintSheet();
             }
         }
 

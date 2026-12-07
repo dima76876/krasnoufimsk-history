@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -118,6 +118,7 @@
 
 
 
+    <link rel="stylesheet" href="assets/shared.css">
     <link rel="stylesheet" href="assets/planner.css">
     <script>
         // Cross-document View Transitions требуют same-origin. Соседние страницы при file://
@@ -253,7 +254,8 @@
     <!-- Hero-блок -->
     <section class="planner-hero reveal-on-scroll">
         <div class="hero-badge">
-            <span class="hero-badge-desktop-icons" aria-hidden="true">🚆 🚗 🚌</span><svg class="hero-badge-mobile-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5 5-2.2Z"/></svg> <span data-lang="heroBadge">Умный калькулятор путешествия • 2026</span>
+            <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5 5-2.2Z"/></svg>
+            <span data-lang="heroBadge">Умный калькулятор путешествия • 2026</span>
         </div>
         <h1 class="hero-title" id="page-hero-title" data-lang="pageHeroTitle">
             Как добраться и <span class="highlight">спланировать поездку</span> в Красноуфимск
@@ -267,10 +269,12 @@
     <section id="city-picker-section" class="city-picker-card reveal-on-scroll">
         <div class="section-label-bar">
             <h2 class="section-heading-title">
-                <span>📍</span> <span data-lang="citySectionTitle">Шаг 1. Откуда вы отправляетесь?</span>
+                <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                <span data-lang="citySectionTitle">Шаг 1. Откуда вы отправляетесь?</span>
             </h2>
             <div class="city-summary-pill" id="city-distance-badge">
-                <span>📏</span> <span id="city-distance-text">Екатеринбург → Красноуфимск: ~200 км по автодороге</span>
+                <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="m15 6 6 6-6 6"/></svg>
+                <span id="city-distance-text">Екатеринбург → Красноуфимск: ~200 км по автодороге</span>
             </div>
         </div>
 
@@ -301,13 +305,36 @@
         <div class="city-chips-grid" id="city-chips-container">
             <!-- Заполняется динамически (только главные хабы + выбранный город) -->
         </div>
+
+        <!-- Сводка транспортных узлов выбранного города -->
+        <div class="city-hubs-grid" id="city-hubs-grid">
+            <div class="city-hub-card is-airport" id="city-airport-badge">
+                <div class="city-hub-icon" aria-hidden="true">
+                    <svg class="planner-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </div>
+                <div class="city-hub-body">
+                    <span class="city-hub-label" data-lang="hubAirLabel">По воздуху</span>
+                    <span class="city-hub-value" id="city-airport-text">Кольцово (SVX) — аэропорт назначения</span>
+                </div>
+            </div>
+            <div class="city-hub-card is-rail" id="city-rail-badge">
+                <div class="city-hub-icon" aria-hidden="true">
+                    <svg class="planner-ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18l-2 3M16 18l2 3M8.5 14.5h.01M15.5 14.5h.01"/></svg>
+                </div>
+                <div class="city-hub-body">
+                    <span class="city-hub-label" data-lang="hubRailLabel">По железной дороге</span>
+                    <span class="city-hub-value" id="city-rail-text">Вокзал: Екатеринбург-Пассажирский</span>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- 2. ВАРИАНТЫ ТРАНСПОРТА И ПЕРЕСАДОК -->
     <section id="transport-section" class="transport-section-card reveal-on-scroll">
         <div class="section-label-bar">
             <h2 class="section-heading-title">
-                <span>🔀</span> <span data-lang="transSectionTitle">Шаг 2. Выберите способ передвижения</span>
+                <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 4-4v-5.5"/><path d="M6 15.5V9a4 4 0 0 1 4-4h5.5"/></svg>
+                <span data-lang="transSectionTitle">Шаг 2. Выберите способ передвижения</span>
             </h2>
             <span style="font-size:0.85rem; color:var(--text-muted);" data-lang="transHint">💡 Нажмите на подходящий вариант, чтобы применить его к смете</span>
         </div>
@@ -327,7 +354,8 @@
     <section id="trip-settings-section" class="trip-settings-card trip-settings-card--v3 reveal-on-scroll">
         <div class="section-label-bar">
             <h2 class="section-heading-title">
-                <span>🗓️</span> <span data-lang="settingsSectionTitle">Шаг 3. Детали вашей поездки</span>
+                <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                <span data-lang="settingsSectionTitle">Шаг 3. Детали вашей поездки</span>
             </h2>
         </div>
 
@@ -386,6 +414,13 @@
                         <span class="custom-select-arrow">▾</span>
                     </button>
                     <div class="custom-select-menu" id="hotel-menu" role="listbox" aria-labelledby="label-hotel">
+                        <div class="custom-select-option" data-val="0" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(0,this);}" onclick="chooseHotel(0, this)">
+                            <span class="opt-icon">🏠</span>
+                            <div class="opt-text">
+                                <span class="opt-title">У родных / без затрат на жильё</span>
+                                <span class="opt-price">0 ₽ / сутки</span>
+                            </div>
+                        </div>
                         <div class="custom-select-option" data-val="1600" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(1600,this);}" onclick="chooseHotel(1600, this)">
                             <span class="opt-icon">🏡</span>
                             <div class="opt-text">
@@ -409,6 +444,7 @@
                         </div>
                     </div>
                     <select id="hotel-select" style="display:none;" onchange="onHotelChange(this.value)">
+                        <option value="0">У родных (0 ₽)</option>
                         <option value="1600">Гостевой дом</option>
                         <option value="2800" selected>Гостиница</option>
                         <option value="4200">Комфорт</option>
@@ -464,13 +500,29 @@
         <!-- Левая колонка: Калькулятор сметы -->
         <aside class="budget-card reveal-on-scroll">
             <h3 class="section-heading-title" style="margin-bottom:14px;">
-                <span>💰</span> <span data-lang="budgetTitle">Примерная смета поездки</span>
+                <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h5"/><circle cx="16.5" cy="12.5" r="0.8" fill="currentColor"/></svg>
+                <span data-lang="budgetTitle">Примерная смета поездки</span>
             </h3>
 
             <div class="budget-total-box">
                 <div class="budget-total-label" data-lang="budgetTotalLabel">Итоговый бюджет:</div>
                 <div class="budget-total-amount" id="budget-total-val">~10 600 ₽</div>
                 <div class="budget-per-person" id="budget-per-person-val">~5 300 ₽ на человека</div>
+            </div>
+
+            <div class="budget-breakdown-wrap" id="budget-breakdown-wrap">
+                <div class="budget-breakdown-bar" id="budget-breakdown-bar" role="img" aria-label="Структура расходов бюджета">
+                    <span class="budget-seg seg-transport" id="seg-transport"></span>
+                    <span class="budget-seg seg-hotel" id="seg-hotel"></span>
+                    <span class="budget-seg seg-food" id="seg-food"></span>
+                    <span class="budget-seg seg-culture" id="seg-culture"></span>
+                </div>
+                <div class="budget-breakdown-legend" id="budget-breakdown-legend">
+                    <span class="budget-legend-item"><i class="legend-dot seg-transport" aria-hidden="true"></i> <span data-lang="legendTransport">Дорога</span> <strong id="pct-transport">0%</strong></span>
+                    <span class="budget-legend-item"><i class="legend-dot seg-hotel" aria-hidden="true"></i> <span data-lang="legendHotel">Жильё</span> <strong id="pct-hotel">0%</strong></span>
+                    <span class="budget-legend-item"><i class="legend-dot seg-food" aria-hidden="true"></i> <span data-lang="legendFood">Еда</span> <strong id="pct-food">0%</strong></span>
+                    <span class="budget-legend-item"><i class="legend-dot seg-culture" aria-hidden="true"></i> <span data-lang="legendCulture">Досуг</span> <strong id="pct-culture">0%</strong></span>
+                </div>
             </div>
 
             <div class="budget-rows-list">
@@ -496,13 +548,32 @@
                 </div>
             </div>
 
+            <div class="planner-tz-note" id="planner-tz-note" data-lang="plannerTzNote">🕒 Местное время в Красноуфимске: Екатеринбург (МСК+2 / UTC+5)</div>
+
             <div class="budget-actions">
                 <a href="https://yandex.ru/maps/?rtext=56.8389,60.6057~56.6160,57.7660&amp;rtt=auto" target="_blank" rel="noopener noreferrer" class="btn-budget-primary" id="btn-open-navigator">
-                    <span>🧭</span> <span data-lang="btnNavigator">Построить маршрут в Яндекс.Картах</span>
+                    <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                    <span data-lang="btnNavigator">Построить маршрут в Яндекс.Картах</span>
                 </a>
-                <button type="button" class="btn-budget-secondary" id="btn-share-trip" onclick="shareTripPlan()" style="width:100%; margin-top:8px;">
-                    <span>🔗</span> <span data-lang="btnShareTrip">Поделиться сметой поездки</span>
+                <button type="button" class="btn-budget-secondary" id="btn-share-trip" onclick="shareTripPlan()" style="width:100%; margin-top:4px;">
+                    <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+                    <span data-lang="btnShareTrip">Поделиться сметой и ссылкой</span>
                 </button>
+                <div class="budget-actions-row">
+                    <button type="button" class="btn-budget-secondary" id="btn-copy-summary" onclick="copyPlannerSummary()">
+                        <span aria-hidden="true">📋</span>
+                        <span data-lang="btnCopySummary">Скопировать смету</span>
+                    </button>
+                    <button type="button" class="btn-budget-secondary" id="btn-print-planner" onclick="printPlannerSheet()">
+                        <span aria-hidden="true">🖨️</span>
+                        <span data-lang="btnPrintPlanner">Печать памятки</span>
+                    </button>
+                </div>
+                <button type="button" class="btn-budget-secondary" id="btn-download-planner-pdf" onclick="downloadPlannerPDF()" style="width:100%;">
+                    <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9.5 15.5 2.5 2.5 2.5-2.5"/></svg>
+                    <span data-lang="btnDownloadPlannerPdf">Скачать план и смету (PDF)</span>
+                </button>
+                <button type="button" class="btn-budget-reset" id="btn-reset-planner" onclick="resetPlannerState()" data-lang="btnResetPlanner">↺ Сбросить расчёт</button>
             </div>
         </aside>
 
@@ -511,8 +582,10 @@
             <!-- Программа по дням -->
             <div class="program-card reveal-on-scroll">
                 <h3 class="program-title">
-                    <span>📋</span> <span data-lang="programTitle">Рекомендуемая программа в Красноуфимске</span>
+                    <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                    <span data-lang="programTitle">Рекомендуемая программа в Красноуфимске</span>
                 </h3>
+                <div id="day-trip-warning" class="day-trip-warning" role="note" style="display:none;"></div>
                 <div id="program-days-list">
                     <!-- Заполняется динамически под количество дней -->
                 </div>
@@ -522,7 +595,8 @@
             <div class="program-card checklist-card reveal-on-scroll" style="margin-top:20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                     <h3 class="program-title" style="margin-bottom:0;">
-                        <span>🎒</span> <span data-lang="checklistTitle">Чек-лист сборов в дорогу</span>
+                        <svg class="planner-ui-icon planner-heading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        <span data-lang="checklistTitle">Чек-лист сборов в дорогу</span>
                     </h3>
                     <span id="checklist-progress-badge" class="city-summary-pill" style="font-size:0.8rem; padding:4px 12px;">0/7</span>
                 </div>
@@ -551,8 +625,8 @@
             <a href="index.html#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
             <a href="index.html#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
             <a href="index.html#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
-            <a href="index.html#privacy-modal" class="footer-link" onclick="window.location.href='index.html#privacy-modal'; return false;" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
-            <a href="index.html#sources-modal" class="footer-link" onclick="window.location.href='index.html#sources-modal'; return false;" data-lang="footerLinkSources">📚 Источники</a>
+            <a href="index.html?from=planner#privacy-modal" class="footer-link" onclick="window.location.href='index.html?from=planner#privacy-modal'; return false;" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
+            <a href="index.html?from=planner#sources-modal" class="footer-link" onclick="window.location.href='index.html?from=planner#sources-modal'; return false;" data-lang="footerLinkSources">📚 Источники</a>
         </div>
         <p data-lang="footerCopy">© 2026 «Красноуфимск: Сквозь эпохи». Выполнен в ходе индивидуального проекта.</p>
     </footer>
@@ -645,9 +719,13 @@
         <div class="planner-notice-content"><span aria-hidden="true">🍪</span><span data-lang="cookieNotice">Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.</span></div>
         <div class="planner-notice-actions">
             <button type="button" class="planner-notice-accept" onclick="acceptPlannerNotice()" data-lang="cookieAccept">Понятно</button>
-            <a class="planner-notice-info" href="index.html#privacy-modal" data-lang="cookieInfo">Подробнее</a>
+            <a class="planner-notice-info" href="index.html?from=planner#privacy-modal" data-lang="cookieInfo">Подробнее</a>
         </div>
     </div>
+    <!-- Печатная версия сметы и памятки поездки (Ctrl+P / кнопка печати, по стилю как памятка на главной) -->
+    <section id="planner-print-sheet" class="planner-print-sheet print-only" aria-hidden="true"></section>
+    <script src="assets/shared.js"></script>
+    <script src="assets/planner-hubs.js"></script>
     <script src="assets/planner.js"></script>
     <button type="button" id="btn-back-to-top" title="Вернуться к началу страницы" aria-label="Вернуться к началу страницы">↑</button>
 </body>
