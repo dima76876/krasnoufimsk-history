@@ -575,7 +575,7 @@ async function fetchKrasnoufimskWeather() {
         const metTimer = setTimeout(() => metCtrl.abort(), 7000);
         let response;
         try {
-            response = await fetch(baseUrl, { signal: metCtrl.signal });
+            response = await fetch(baseUrl, { signal: metCtrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
         } finally {
             clearTimeout(metTimer);
         }
@@ -648,7 +648,7 @@ async function fetchKrasnoufimskWeather() {
             const omTimer = setTimeout(() => omCtrl.abort(), 7000);
             let omRes;
             try {
-                omRes = await fetch(openMeteoUrl, { signal: omCtrl.signal });
+                omRes = await fetch(openMeteoUrl, { signal: omCtrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
             } finally {
                 clearTimeout(omTimer);
             }

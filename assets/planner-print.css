@@ -1,0 +1,358 @@
+/* Стили печати и памятки сметы планировщика (подключаются с media="print") */
+
+@page {
+    size: A4 portrait;
+    margin: 11mm 12mm;
+}
+
+*,
+*::before,
+*::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+body > *:not(#planner-print-sheet) {
+    display: none !important;
+}
+
+body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 9pt;
+    line-height: 1.32;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#planner-print-sheet.print-only {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+}
+
+.p-print-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+}
+
+.p-print-eyebrow {
+    font-size: 7.4pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--p-print-accent, #b34a0c) !important;
+    margin-bottom: 2px !important;
+}
+
+.p-print-title {
+    font-size: 16pt !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    line-height: 1.12 !important;
+    margin: 0 0 4px !important;
+}
+
+.p-print-meta {
+    font-size: 8.2pt !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    margin-bottom: 2px !important;
+}
+
+.p-print-hubs {
+    font-size: 7.4pt !important;
+    color: #475569 !important;
+    line-height: 1.3 !important;
+}
+
+.p-print-qr-col {
+    text-align: center !important;
+    flex: 0 0 auto !important;
+}
+
+.p-print-qr-img {
+    width: 60px !important;
+    height: 60px !important;
+    display: block !important;
+    margin: 0 auto !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+}
+
+.p-print-qr-domain {
+    font-size: 6.5pt !important;
+    color: #475569 !important;
+    margin-top: 2px !important;
+}
+
+.p-print-qr-hint {
+    font-size: 6.4pt !important;
+    font-weight: 700 !important;
+    color: var(--p-print-accent, #b34a0c) !important;
+}
+
+.p-print-accent-rule {
+    height: 2.5px !important;
+    background: var(--p-print-accent, #b34a0c) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-kpi-grid {
+    display: grid !important;
+    grid-template-columns: 1.08fr 0.92fr 1fr !important;
+    gap: 8px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.p-print-kpi-card {
+    border: 0.7pt solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 6px 8px !important;
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-kpi-card.is-highlight {
+    background: var(--p-print-soft, #fff7ed) !important;
+    border-color: var(--p-print-border, #fed7aa) !important;
+}
+
+.p-print-kpi-label {
+    font-size: 6.8pt !important;
+    font-weight: 800 !important;
+    color: #64748b !important;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px !important;
+}
+
+.p-print-kpi-val {
+    font-size: 9.2pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.2 !important;
+}
+
+.p-print-kpi-card.is-highlight .p-print-kpi-val {
+    color: var(--p-print-accent, #b34a0c) !important;
+    font-size: 10pt !important;
+}
+
+.p-print-kpi-sub {
+    font-size: 7.4pt !important;
+    color: #475569 !important;
+    margin-top: 2px !important;
+}
+
+.p-print-section-title {
+    font-size: 9.2pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: 0.25px;
+    margin: 2px 0 4px !important;
+    text-transform: uppercase;
+}
+
+.p-print-bar {
+    display: flex !important;
+    width: 100% !important;
+    height: 8px !important;
+    border-radius: 4px !important;
+    overflow: hidden !important;
+    background: #e2e8f0 !important;
+    margin-bottom: 4px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-bar-seg {
+    display: block !important;
+    height: 100% !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-legend {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    margin-bottom: 5px !important;
+}
+
+.p-print-legend-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+.p-print-dot {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    display: inline-block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.p-print-table th,
+.p-print-table td {
+    padding: 3.5px 6px !important;
+    border-bottom: 0.6pt solid #e2e8f0 !important;
+    font-size: 8.2pt !important;
+    text-align: left !important;
+}
+
+.p-print-table th {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-table th:last-child,
+.p-print-table td:last-child {
+    text-align: right !important;
+    font-weight: 700 !important;
+}
+
+.p-print-table tr.is-total td {
+    background: var(--p-print-soft, #fff7ed) !important;
+    color: var(--p-print-accent, #b34a0c) !important;
+    font-weight: 800 !important;
+    border-bottom: 0.8pt solid var(--p-print-border, #fed7aa) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-days-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.p-print-day-card {
+    border: 0.6pt solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    overflow: hidden !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.p-print-day-head {
+    display: flex !important;
+    align-items: center !important;
+    background: var(--p-print-soft, #fff7ed) !important;
+    border-bottom: 0.6pt solid #e2e8f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-day-badge {
+    background: var(--p-print-accent, #b34a0c) !important;
+    color: #ffffff !important;
+    font-size: 7.4pt !important;
+    font-weight: 800 !important;
+    padding: 3.5px 7px !important;
+    white-space: nowrap !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.p-print-day-title {
+    font-size: 8.6pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    padding: 3px 8px !important;
+}
+
+.p-print-day-list {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 3px 8px !important;
+}
+
+.p-print-day-list li {
+    display: grid !important;
+    grid-template-columns: 36px 1fr !important;
+    gap: 6px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.28 !important;
+    padding: 2px 0 !important;
+    border-bottom: 0.4pt solid #f1f5f9 !important;
+}
+
+.p-print-day-list li:last-child {
+    border-bottom: none !important;
+}
+
+.p-print-time {
+    font-weight: 800 !important;
+    color: var(--p-print-accent, #b34a0c) !important;
+}
+
+.p-print-checklist-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3px 14px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.p-print-check-item {
+    font-size: 7.6pt !important;
+    line-height: 1.28 !important;
+    color: #1e293b !important;
+}
+
+.p-print-check-item.is-done {
+    color: #64748b !important;
+    text-decoration: line-through !important;
+}
+
+.p-print-online-box {
+    border: 0.8pt solid #334155 !important;
+    border-radius: 4px !important;
+    padding: 5px 8px !important;
+    text-align: center !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.p-print-online-title {
+    font-size: 8pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+}
+
+.p-print-online-url {
+    font-size: 7pt !important;
+    color: #334155 !important;
+    word-break: break-all !important;
+    margin-top: 1px !important;
+}
+
+.p-print-credit {
+    font-size: 6.9pt !important;
+    color: #64748b !important;
+    font-style: italic !important;
+}

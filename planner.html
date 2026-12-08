@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -84,52 +84,13 @@
     }
     </script>
 
-    <!-- Регистрация PWA Service Worker и фиксация посещения планировщика -->
-    <script>
-        try {
-            localStorage.setItem('kuf_planner_opened', 'true');
-        } catch(e) {}
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-                navigator.serviceWorker.register('./sw.js').then(function(reg) {
-                    reg.update().catch(function() {});
-                }).catch(function() {});
-            });
-        }
-    </script>
-
-    <!-- Локальные шрифты Inter и Playfair Display: работают без Google Fonts и после первого визита офлайн -->
-    <script>
-        // Preload шрифтов нужен только HTTP/HTTPS: при file:// Chromium отклоняет CORS-preload,
-        // хотя сам @font-face из локального CSS загружается нормально.
-        if (window.location.protocol !== 'file:') {
-            ['assets/fonts/inter-cyrillic-wght-normal.woff2', 'assets/fonts/playfair-display-cyrillic-wght-normal.woff2'].forEach(function(href) {
-                const kufFontPreload = document.createElement('link');
-                kufFontPreload.rel = 'preload';
-                kufFontPreload.href = href;
-                kufFontPreload.as = 'font';
-                kufFontPreload.type = 'font/woff2';
-                kufFontPreload.crossOrigin = 'anonymous';
-                document.head.appendChild(kufFontPreload);
-            });
-        }
-    </script>
+    <!-- PWA-инициализация, фиксация планировщика, предзагрузка шрифтов и адаптация file:// без инлайн-скриптов -->
+    <script src="assets/boot.js" data-page="planner"></script>
     <link rel="stylesheet" href="assets/fonts.css">
-
-
 
     <link rel="stylesheet" href="assets/shared.css">
     <link rel="stylesheet" href="assets/planner.css">
-    <script>
-        // Cross-document View Transitions требуют same-origin. Соседние страницы при file://
-        // Chromium считает opaque origin и может прерывать переход с pageerror, поэтому
-        // только для открытия распакованного архива отключаем эту анимацию навигации.
-        if (window.location.protocol === 'file:') {
-            const kufFileStyle = document.createElement('style');
-            kufFileStyle.textContent = '@view-transition { navigation: none; }';
-            document.head.appendChild(kufFileStyle);
-        }
-    </script>
+    <link rel="stylesheet" href="assets/planner-print.css" media="print">
 </head>
 
 <body class="season-autumn">
@@ -163,7 +124,7 @@
 
             <div class="header-right">
                 <!-- Виджет погоды Красноуфимска -->
-                <button type="button" class="weather-pill" id="weather-pill" title="Прогноз погоды в Красноуфимске на 7 дней" aria-label="Открыть прогноз погоды в Красноуфимске на 7 дней" onclick="openWeatherModal()">
+                <button type="button" class="weather-pill" id="weather-pill" title="Прогноз погоды в Красноуфимске на 7 дней" aria-label="Открыть прогноз погоды в Красноуфимске на 7 дней">
                     <span class="weather-status-dot"></span>
                     <span id="weather-icon">🌤️</span>
                     <span id="weather-temp">--°C</span>
@@ -172,17 +133,17 @@
 
                 <!-- Выбор дизайна (сезон) в шапке -->
                 <div class="season-dropdown-wrap" id="season-dropdown-wrap">
-                    <button type="button" class="control-btn" id="btn-season-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="season-dropdown-menu" onclick="toggleSeasonMenu(event)" title="Выбрать сезонное оформление (дизайн)">
+                    <button type="button" class="control-btn" id="btn-season-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="season-dropdown-menu" title="Выбрать сезонное оформление (дизайн)">
                         <span id="season-btn-icon">🔄</span>
                         <span id="season-btn-label">Авто</span>
                         <span style="font-size:0.7rem; opacity:0.6;">▾</span>
                     </button>
                     <div class="season-dropdown-menu" id="season-dropdown-menu">
-                        <button type="button" class="season-menu-item active" data-season="auto" aria-pressed="true" data-lang="seasonOptAuto" onclick="applySeason('auto')">🔄 Авто</button>
-                        <button type="button" class="season-menu-item" data-season="autumn" aria-pressed="false" data-lang="seasonOptAutumn" onclick="applySeason('autumn')">🍂 Осень</button>
-                        <button type="button" class="season-menu-item" data-season="winter" aria-pressed="false" data-lang="seasonOptWinter" onclick="applySeason('winter')">❄️ Зима</button>
-                        <button type="button" class="season-menu-item" data-season="spring" aria-pressed="false" data-lang="seasonOptSpring" onclick="applySeason('spring')">🌱 Весна</button>
-                        <button type="button" class="season-menu-item" data-season="summer" aria-pressed="false" data-lang="seasonOptSummer" onclick="applySeason('summer')">☀️ Лето</button>
+                        <button type="button" class="season-menu-item active" data-season="auto" aria-pressed="true" data-lang="seasonOptAuto">🔄 Авто</button>
+                        <button type="button" class="season-menu-item" data-season="autumn" aria-pressed="false" data-lang="seasonOptAutumn">🍂 Осень</button>
+                        <button type="button" class="season-menu-item" data-season="winter" aria-pressed="false" data-lang="seasonOptWinter">❄️ Зима</button>
+                        <button type="button" class="season-menu-item" data-season="spring" aria-pressed="false" data-lang="seasonOptSpring">🌱 Весна</button>
+                        <button type="button" class="season-menu-item" data-season="summer" aria-pressed="false" data-lang="seasonOptSummer">☀️ Лето</button>
                     </div>
                 </div>
 
@@ -208,12 +169,12 @@
     <!-- Мобильная панель навигации -->
     <nav class="mobile-panel" id="mobile-nav-panel" aria-label="Мобильная навигация">
         <!-- Кнопка на главную -->
-        <a href="index.html" class="mobile-nav-item" onclick="closeMobilePanel()">
+        <a href="index.html" class="mobile-nav-item">
             <span>🏠</span> <span data-lang="navHomeFull">На главную страницу</span>
         </a>
 
         <!-- Погода в Красноуфимске (для мобилок) -->
-        <div class="mobile-weather-row" onclick="closeMobilePanel(); openWeatherModal();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); closeMobilePanel(); openWeatherModal();}" role="button" tabindex="0" title="Открыть подробный прогноз на 7 дней">
+        <div class="mobile-weather-row" role="button" tabindex="0" title="Открыть подробный прогноз на 7 дней">
             <span class="weather-status-dot"></span>
             <span id="mobile-weather-icon">🌤️</span>
             <span id="mobile-weather-temp" style="font-weight:700;">--°C</span>
@@ -225,16 +186,16 @@
 
         <!-- Быстрая навигация по шагам калькулятора -->
         <div class="mobile-nav-section-title" data-lang="mobileNavSectionsTitle">📍 Быстрый переход по шагам:</div>
-        <a href="#city-picker-section" class="mobile-nav-item" onclick="closeMobilePanel()">
+        <a href="#city-picker-section" class="mobile-nav-item">
             <span>📍</span> <span data-lang="mobileNavStep1">1. Город отправления</span>
         </a>
-        <a href="#transport-section" class="mobile-nav-item" onclick="closeMobilePanel()">
+        <a href="#transport-section" class="mobile-nav-item">
             <span>🚆</span> <span data-lang="mobileNavStep2">2. Транспорт и билеты</span>
         </a>
-        <a href="#trip-settings-section" class="mobile-nav-item" onclick="closeMobilePanel()">
+        <a href="#trip-settings-section" class="mobile-nav-item">
             <span>🏨</span> <span data-lang="mobileNavStep3">3. Отель и параметры</span>
         </a>
-        <a href="#budget-section" class="mobile-nav-item" onclick="closeMobilePanel()">
+        <a href="#budget-section" class="mobile-nav-item">
             <span>💰</span> <span data-lang="mobileNavStep4">4. Смета и программа тура</span>
         </a>
 
@@ -243,11 +204,11 @@
         <!-- Выбор темы / сезона -->
         <div class="mobile-nav-section-title" data-lang="mobileSeasonTitle">🎨 ВЫБОР ДИЗАЙНА (СЕЗОН):</div>
         <div class="mobile-seasons-grid">
-            <button type="button" class="season-chip-btn active" data-season="auto" aria-pressed="true" data-lang="mobileSeasonAuto" onclick="applySeason('auto'); closeMobilePanel();">🔄 Авто</button>
-            <button type="button" class="season-chip-btn" data-season="autumn" data-lang="mobileSeasonAutumn" onclick="applySeason('autumn'); closeMobilePanel();">🍂 Осень</button>
-            <button type="button" class="season-chip-btn" data-season="winter" data-lang="mobileSeasonWinter" onclick="applySeason('winter'); closeMobilePanel();">❄️ Зима</button>
-            <button type="button" class="season-chip-btn" data-season="spring" data-lang="mobileSeasonSpring" onclick="applySeason('spring'); closeMobilePanel();">🌱 Весна</button>
-            <button type="button" class="season-chip-btn" data-season="summer" data-lang="mobileSeasonSummer" onclick="applySeason('summer'); closeMobilePanel();">☀️ Лето</button>
+            <button type="button" class="season-chip-btn active" data-season="auto" aria-pressed="true" data-lang="mobileSeasonAuto">🔄 Авто</button>
+            <button type="button" class="season-chip-btn" data-season="autumn" data-lang="mobileSeasonAutumn">🍂 Осень</button>
+            <button type="button" class="season-chip-btn" data-season="winter" data-lang="mobileSeasonWinter">❄️ Зима</button>
+            <button type="button" class="season-chip-btn" data-season="spring" data-lang="mobileSeasonSpring">🌱 Весна</button>
+            <button type="button" class="season-chip-btn" data-season="summer" data-lang="mobileSeasonSummer">☀️ Лето</button>
         </div>
     </nav>
 
@@ -285,11 +246,9 @@
                 <label class="sr-only" for="city-search-input" data-lang="citySearchLabel">Город отправления</label>
                 <input type="text" id="city-search-input" class="city-search-input" maxlength="80"
                        placeholder="Поиск города отправления (например: Москва, Новосибирск, Казань...)"
-                       autocomplete="off" spellcheck="false"
-                       onfocus="showCitySearchDropdown()"
-                       oninput="onCitySearchInput(this.value)">
+                       autocomplete="off" spellcheck="false">
                 <button type="button" id="city-search-clear-btn" class="city-search-clear-btn"
-                        onclick="clearCitySearch()" aria-label="Очистить поиск" title="Очистить" style="display:none;">✕</button>
+                        aria-label="Очистить поиск" title="Очистить" style="display:none;">✕</button>
                 <div class="city-search-dropdown" id="city-search-dropdown">
                     <!-- Заполняется динамически -->
                 </div>
@@ -364,14 +323,14 @@
             <div class="setting-col setting-panel setting-panel--days">
                 <label class="setting-label" data-lang="labelDays">📅 На сколько дней едете?</label>
                 <div class="button-group-row">
-                    <button type="button" class="setting-btn" data-type="days" data-val="1" onclick="setSetting('days', 1)">1 день</button>
-                    <button type="button" class="setting-btn active" data-type="days" data-val="2" onclick="setSetting('days', 2)">2 дня</button>
-                    <button type="button" class="setting-btn" data-type="days" data-val="3" onclick="setSetting('days', 3)">3 дня</button>
-                    <button type="button" class="setting-btn" data-type="days" data-val="4" onclick="setSetting('days', 4)">4 дня</button>
+                    <button type="button" class="setting-btn" data-type="days" data-val="1">1 день</button>
+                    <button type="button" class="setting-btn active" data-type="days" data-val="2">2 дня</button>
+                    <button type="button" class="setting-btn" data-type="days" data-val="3">3 дня</button>
+                    <button type="button" class="setting-btn" data-type="days" data-val="4">4 дня</button>
                 </div>
                 <div class="exact-control">
                     <label class="exact-label" for="days-exact-input" data-lang="labelDaysExact">Точное количество (1–14):</label>
-                    <input class="planner-field exact-input" type="number" id="days-exact-input" min="1" max="14" step="1" value="2" inputmode="numeric" oninput="setExactDays(this.value)" onblur="if (!this.value) this.value = tripDays">
+                    <input class="planner-field exact-input" type="number" id="days-exact-input" min="1" max="14" step="1" value="2" inputmode="numeric">
                 </div>
             </div>
 
@@ -379,14 +338,14 @@
             <div class="setting-col setting-panel setting-panel--persons">
                 <label class="setting-label" data-lang="labelPersons">👥 Количество человек?</label>
                 <div class="button-group-row">
-                    <button type="button" class="setting-btn" data-type="persons" data-val="1" onclick="setSetting('persons', 1)">1 чел.</button>
-                    <button type="button" class="setting-btn active" data-type="persons" data-val="2" onclick="setSetting('persons', 2)">2 чел.</button>
-                    <button type="button" class="setting-btn" data-type="persons" data-val="3" onclick="setSetting('persons', 3)">3 чел.</button>
-                    <button type="button" class="setting-btn" data-type="persons" data-val="4" onclick="setSetting('persons', 4)">4 чел.</button>
+                    <button type="button" class="setting-btn" data-type="persons" data-val="1">1 чел.</button>
+                    <button type="button" class="setting-btn active" data-type="persons" data-val="2">2 чел.</button>
+                    <button type="button" class="setting-btn" data-type="persons" data-val="3">3 чел.</button>
+                    <button type="button" class="setting-btn" data-type="persons" data-val="4">4 чел.</button>
                 </div>
                 <div class="exact-control">
                     <label class="exact-label" for="persons-exact-input" data-lang="labelPersonsExact">Точное количество (1–20):</label>
-                    <input class="planner-field exact-input" type="number" id="persons-exact-input" min="1" max="20" step="1" value="2" inputmode="numeric" oninput="setExactPersons(this.value)" onblur="if (!this.value) this.value = tripPersons">
+                    <input class="planner-field exact-input" type="number" id="persons-exact-input" min="1" max="20" step="1" value="2" inputmode="numeric">
                 </div>
             </div>
 
@@ -395,7 +354,7 @@
                 <label class="setting-label" id="trip-date-label" data-lang="labelTripDate">📆 Дата поездки:</label>
                 <div class="trip-date-picker" id="trip-date-picker">
                     <input type="hidden" id="trip-date-input" value="">
-                    <button type="button" class="planner-field date-picker-btn" id="trip-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="trip-date-label trip-date-text" onclick="toggleTripCalendar(event)">
+                    <button type="button" class="planner-field date-picker-btn" id="trip-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="trip-date-label trip-date-text">
                         <span class="date-picker-icon" aria-hidden="true">📅</span>
                         <span class="date-picker-text is-placeholder" id="trip-date-text">дд.мм.гггг</span>
                         <span class="date-picker-chevron" aria-hidden="true">▾</span>
@@ -409,33 +368,33 @@
             <div class="setting-col setting-panel setting-panel--hotel">
                 <label class="setting-label" for="hotel-trigger" id="label-hotel" data-lang="labelHotel">🏨 Проживание (в сутки):</label>
                 <div class="custom-select-wrap" id="hotel-custom-wrap">
-                    <button type="button" class="custom-select-trigger" id="hotel-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="hotel-menu" onclick="toggleCustomSelect('hotel')">
+                    <button type="button" class="custom-select-trigger" id="hotel-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="hotel-menu">
                         <span class="custom-select-value" id="hotel-trigger-text">🏨 Гостиница «Центральная» / «Ковчег» (~2 800 ₽)</span>
                         <span class="custom-select-arrow">▾</span>
                     </button>
                     <div class="custom-select-menu" id="hotel-menu" role="listbox" aria-labelledby="label-hotel">
-                        <div class="custom-select-option" data-val="0" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(0,this);}" onclick="chooseHotel(0, this)">
+                        <div class="custom-select-option" data-val="0" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">🏠</span>
                             <div class="opt-text">
                                 <span class="opt-title">У родных / без затрат на жильё</span>
                                 <span class="opt-price">0 ₽ / сутки</span>
                             </div>
                         </div>
-                        <div class="custom-select-option" data-val="1600" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(1600,this);}" onclick="chooseHotel(1600, this)">
+                        <div class="custom-select-option" data-val="1600" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">🏡</span>
                             <div class="opt-text">
                                 <span class="opt-title">Гостевой дом / Квартира</span>
                                 <span class="opt-price">~1 600 ₽ / сутки</span>
                             </div>
                         </div>
-                        <div class="custom-select-option selected" data-val="2800" role="option" tabindex="0" aria-selected="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(2800,this);}" onclick="chooseHotel(2800, this)">
+                        <div class="custom-select-option selected" data-val="2800" role="option" tabindex="0" aria-selected="true">
                             <span class="opt-icon">🏨</span>
                             <div class="opt-text">
                                 <span class="opt-title">Гостиница «Центральная» / «Ковчег»</span>
                                 <span class="opt-price">~2 800 ₽ / сутки</span>
                             </div>
                         </div>
-                        <div class="custom-select-option" data-val="4200" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseHotel(4200,this);}" onclick="chooseHotel(4200, this)">
+                        <div class="custom-select-option" data-val="4200" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">⭐</span>
                             <div class="opt-text">
                                 <span class="opt-title">Комфорт / Отель с завтраком</span>
@@ -443,7 +402,7 @@
                             </div>
                         </div>
                     </div>
-                    <select id="hotel-select" style="display:none;" onchange="onHotelChange(this.value)">
+                    <select id="hotel-select" style="display:none;">
                         <option value="0">У родных (0 ₽)</option>
                         <option value="1600">Гостевой дом</option>
                         <option value="2800" selected>Гостиница</option>
@@ -457,26 +416,26 @@
             <div class="setting-col setting-panel setting-panel--food">
                 <label class="setting-label" for="food-trigger" id="label-food" data-lang="labelFood">🍽️ Питание в день на человека:</label>
                 <div class="custom-select-wrap" id="food-custom-wrap">
-                    <button type="button" class="custom-select-trigger" id="food-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="food-menu" onclick="toggleCustomSelect('food')">
+                    <button type="button" class="custom-select-trigger" id="food-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="food-menu">
                         <span class="custom-select-value" id="food-trigger-text">🍽️ Стандарт: уютные кафе на Советской (~950 ₽)</span>
                         <span class="custom-select-arrow">▾</span>
                     </button>
                     <div class="custom-select-menu" id="food-menu" role="listbox" aria-labelledby="label-food">
-                        <div class="custom-select-option" data-val="500" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseFood(500,this);}" onclick="chooseFood(500, this)">
+                        <div class="custom-select-option" data-val="500" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">☕</span>
                             <div class="opt-text">
                                 <span class="opt-title">Эконом: выпечка, столовые</span>
                                 <span class="opt-price">~500 ₽ / день</span>
                             </div>
                         </div>
-                        <div class="custom-select-option selected" data-val="950" role="option" tabindex="0" aria-selected="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseFood(950,this);}" onclick="chooseFood(950, this)">
+                        <div class="custom-select-option selected" data-val="950" role="option" tabindex="0" aria-selected="true">
                             <span class="opt-icon">🍽️</span>
                             <div class="opt-text">
                                 <span class="opt-title">Стандарт: уютные кафе на Советской</span>
                                 <span class="opt-price">~950 ₽ / день</span>
                             </div>
                         </div>
-                        <div class="custom-select-option" data-val="1600" role="option" tabindex="0" aria-selected="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseFood(1600,this);}" onclick="chooseFood(1600, this)">
+                        <div class="custom-select-option" data-val="1600" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">🍷</span>
                             <div class="opt-text">
                                 <span class="opt-title">Рестораны и уральская кухня</span>
@@ -484,7 +443,7 @@
                             </div>
                         </div>
                     </div>
-                    <select id="food-select" style="display:none;" onchange="onFoodChange(this.value)">
+                    <select id="food-select" style="display:none;">
                         <option value="500">Эконом</option>
                         <option value="950" selected>Стандарт</option>
                         <option value="1600">Рестораны</option>
@@ -555,25 +514,25 @@
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                     <span data-lang="btnNavigator">Построить маршрут в Яндекс.Картах</span>
                 </a>
-                <button type="button" class="btn-budget-secondary" id="btn-share-trip" onclick="shareTripPlan()" style="width:100%; margin-top:4px;">
+                <button type="button" class="btn-budget-secondary" id="btn-share-trip" style="width:100%; margin-top:4px;">
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
                     <span data-lang="btnShareTrip">Поделиться сметой и ссылкой</span>
                 </button>
                 <div class="budget-actions-row">
-                    <button type="button" class="btn-budget-secondary" id="btn-copy-summary" onclick="copyPlannerSummary()">
+                    <button type="button" class="btn-budget-secondary" id="btn-copy-summary">
                         <span aria-hidden="true">📋</span>
                         <span data-lang="btnCopySummary">Скопировать смету</span>
                     </button>
-                    <button type="button" class="btn-budget-secondary" id="btn-print-planner" onclick="printPlannerSheet()">
+                    <button type="button" class="btn-budget-secondary" id="btn-print-planner">
                         <span aria-hidden="true">🖨️</span>
                         <span data-lang="btnPrintPlanner">Печать памятки</span>
                     </button>
                 </div>
-                <button type="button" class="btn-budget-secondary" id="btn-download-planner-pdf" onclick="downloadPlannerPDF()" style="width:100%;">
+                <button type="button" class="btn-budget-secondary" id="btn-download-planner-pdf" style="width:100%;">
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9.5 15.5 2.5 2.5 2.5-2.5"/></svg>
                     <span data-lang="btnDownloadPlannerPdf">Скачать план и смету (PDF)</span>
                 </button>
-                <button type="button" class="btn-budget-reset" id="btn-reset-planner" onclick="resetPlannerState()" data-lang="btnResetPlanner">↺ Сбросить расчёт</button>
+                <button type="button" class="btn-budget-reset" id="btn-reset-planner" data-lang="btnResetPlanner">↺ Сбросить расчёт</button>
             </div>
         </aside>
 
@@ -625,8 +584,8 @@
             <a href="index.html#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
             <a href="index.html#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
             <a href="index.html#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
-            <a href="index.html?from=planner#privacy-modal" class="footer-link" onclick="window.location.href='index.html?from=planner#privacy-modal'; return false;" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
-            <a href="index.html?from=planner#sources-modal" class="footer-link" onclick="window.location.href='index.html?from=planner#sources-modal'; return false;" data-lang="footerLinkSources">📚 Источники</a>
+            <a href="index.html?from=planner#privacy-modal" class="footer-link" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
+            <a href="index.html?from=planner#sources-modal" class="footer-link" data-lang="footerLinkSources">📚 Источники</a>
         </div>
         <p data-lang="footerCopy">© 2026 «Красноуфимск: Сквозь эпохи». Выполнен в ходе индивидуального проекта.</p>
     </footer>
@@ -634,7 +593,7 @@
     <!-- ==========================================================================
        МОДАЛЬНОЕ ОКНО ПОГОДЫ И ПРОГНОЗА НА 7 ДНЕЙ
        ========================================================================== -->
-    <div class="weather-modal-backdrop" id="weather-modal-backdrop" aria-hidden="true" onclick="handleWeatherBackdropClick(event)">
+    <div class="weather-modal-backdrop" id="weather-modal-backdrop" aria-hidden="true">
         <div class="weather-modal-window" id="weather-details-card" role="dialog" aria-modal="true" aria-labelledby="weather-card-desc">
             <!-- Шапка окна погоды -->
             <div class="weather-modal-header">
@@ -647,7 +606,7 @@
                 </div>
                 <div class="weather-modal-actions">
                     <span id="weather-card-badge" class="weather-status-badge" data-lang="weatherOnlineBadge">● Онлайн</span>
-                    <button type="button" id="btn-close-weather" class="weather-modal-close" onclick="closeWeatherModal()" title="Закрыть" aria-label="Закрыть окно погоды">✕</button>
+                    <button type="button" id="btn-close-weather" class="weather-modal-close" title="Закрыть" aria-label="Закрыть окно погоды">✕</button>
                 </div>
             </div>
 
@@ -704,7 +663,7 @@
             <!-- Футер окна -->
             <div class="weather-modal-footer">
                 <span id="weather-time">Ожидание данных...</span>
-                <button type="button" class="btn-refresh-weather" id="btn-refresh-weather" onclick="refreshWeatherWithAnimation()">
+                <button type="button" class="btn-refresh-weather" id="btn-refresh-weather">
                     <span class="weather-refresh-icon" id="weather-refresh-icon">🔄</span>
                     <span id="weather-refresh-text" data-lang="weatherBtnRefresh">Обновить</span>
                 </button>
@@ -718,7 +677,7 @@
     <div id="cookie-banner" class="planner-notice" role="region" aria-live="polite" style="display:none;">
         <div class="planner-notice-content"><span aria-hidden="true">🍪</span><span data-lang="cookieNotice">Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.</span></div>
         <div class="planner-notice-actions">
-            <button type="button" class="planner-notice-accept" onclick="acceptPlannerNotice()" data-lang="cookieAccept">Понятно</button>
+            <button type="button" class="planner-notice-accept" data-lang="cookieAccept">Понятно</button>
             <a class="planner-notice-info" href="index.html?from=planner#privacy-modal" data-lang="cookieInfo">Подробнее</a>
         </div>
     </div>
@@ -727,6 +686,7 @@
     <script src="assets/shared.js"></script>
     <script src="assets/planner-hubs.js"></script>
     <script src="assets/planner.js"></script>
+    <script src="assets/planner-export.js"></script>
     <button type="button" id="btn-back-to-top" title="Вернуться к началу страницы" aria-label="Вернуться к началу страницы">↑</button>
 </body>
 
