@@ -8016,3 +8016,8 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
   #privacy-modal .passport-modal-footer .passport-reset-btn,
   #privacy-modal .passport-modal-footer .passport-done-btn { width: 100%; min-height: 44px; text-align: center; }
 }
+
+/* Центрируем текст ссылки возврата в планировщик на телефоне. */
+@media (max-width: 600px) {
+  #privacy-modal .legal-return-planner { justify-content: center; align-items: center; }
+}
