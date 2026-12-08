@@ -8008,3 +8008,11 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
 }
 
 /* Печатные стили вынесены в assets/index-print.css (media="print") */
+
+/* Кнопки политики конфиденциальности: на телефоне друг под другом. */
+@media (max-width: 600px) {
+  #privacy-modal .passport-modal-footer { flex-direction: column; align-items: stretch; }
+  #privacy-modal .passport-modal-footer > div { width: 100%; margin-left: 0 !important; flex-direction: column; }
+  #privacy-modal .passport-modal-footer .passport-reset-btn,
+  #privacy-modal .passport-modal-footer .passport-done-btn { width: 100%; min-height: 44px; text-align: center; }
+}
