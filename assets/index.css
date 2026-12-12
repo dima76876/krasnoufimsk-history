@@ -7900,6 +7900,30 @@ body.dark-theme .sights-nav-btn:focus-visible, body.dark-theme .sights-custom-tr
 /* Адрес для обращений и ссылки должны помещаться в окне на узких экранах. */
 #privacy-modal .passport-modal-body, #sources-modal .passport-modal-body { overflow-wrap: anywhere; }
 
+/* Текст политики и источников выключен по ширине — так же, как в планировщике.
+   Переносы включены, чтобы в узком окне на телефоне между словами не появлялись
+   «дыры», а длинные адреса и имена ключей (kuf_planner_state_v1) переносились. */
+#privacy-modal .passport-modal-body p,
+#sources-modal .passport-modal-body p {
+    text-align: justify;
+    text-align-last: left;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+/* Служебные имена вроде kuf_planner_state_v1 содержат <wbr> и теперь
+   переносятся по границам слов, поэтому лишние просветы в строке не появляются. */
+#privacy-modal .passport-modal-body code {
+    overflow-wrap: break-word;
+}
+/* Пункты со ссылками выключивать нельзя: длинные адреса разрывают строку,
+   и между ссылками появляются большие просветы. Списки остаются по левому краю. */
+#privacy-modal .passport-modal-body li,
+#sources-modal .passport-modal-body li,
+#sources-modal .sources-modal-list li {
+    text-align: left;
+    text-align-last: left;
+}
+
 /* Прокрутка длинных юридических окон не передаётся странице под ними. */
 html.legal-dialog-open { overflow: hidden; overscroll-behavior: none; }
 #privacy-modal .passport-modal-body, #sources-modal .passport-modal-body {
