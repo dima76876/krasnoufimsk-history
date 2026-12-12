@@ -826,18 +826,21 @@
             letter-spacing: -0.5px;
         }
 
-        .hero-title .highlight {
-            background: linear-gradient(120deg, var(--main-color), color-mix(in srgb, var(--main-color) 62%, var(--dark-accent, #38bdf8)));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+        /* Заголовок целиком — одного цвета: подсветка отдельного слова убрана.
+           Раньше заливался только фрагмент, и фраза выглядела покрашенной наполовину.
+           Цвет — как основной текст страницы (тёмно-графитовый в светлой теме). */
+        .hero-title {
+            color: var(--text-main);
         }
 
-        body.dark-mode .hero-title .highlight {
-            background: linear-gradient(120deg, var(--dark-accent-text, #7dd3fc), var(--main-color));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .hero-title .highlight {
+            color: inherit;
+            -webkit-text-fill-color: currentColor;
+            background: none;
+        }
+
+        body.dark-mode .hero-title {
+            color: var(--dark-accent-text, #7dd3fc);
         }
 
 
@@ -1646,6 +1649,8 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             text-justify: inter-word;
             -webkit-hyphens: auto;
             hyphens: auto;
+            /* Длинный текст в карточке переносится по словам, а не рвёт блок */
+            overflow-wrap: break-word;
             background: color-mix(in srgb, var(--main-color) 6%, transparent);
             padding: 8px 12px;
             border-radius: 8px;
@@ -2250,21 +2255,32 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             align-items: baseline;
             gap: 8px;
             line-height: 1.45;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
         }
 
         .day-place-content {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
+            /* Блочный бокс: только так text-align: justify растягивает строки.
+               Ссылки на карту переносятся ниже отдельной строкой, чтобы не рвать
+               выключенную строку и не оставлять «дыру» перед словом «храма». */
+            display: block;
             flex: 1;
             min-width: 0;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
         }
 
         .day-place-map-links {
-            display: inline-flex;
+            display: flex;
             flex-wrap: wrap;
             gap: 6px;
+            margin-top: 4px;
         }
 
         .day-place-map-link {
@@ -2921,6 +2937,11 @@ body.dark-mode .planner-field{
     color:var(--text-muted);
     font-size:.84rem;
     line-height:1.5;
+    text-align:justify;
+    text-align-last:left;
+    text-justify:inter-word;
+    -webkit-hyphens:auto;
+    hyphens:auto;
 }
 .settings-grid--v3 .custom-select-trigger{
     min-height:54px;

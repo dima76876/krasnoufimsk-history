@@ -22,8 +22,8 @@
             /* Общие нейтральные цвета интерфейса */
             --text-main: #1e293b;
             /* Основной цвет текста (тёмно-серый) */
-            --text-muted: #64748b;
-            /* Второстепенный цвет текста */
+            --text-muted: #52637a;
+            /* Второстепенный цвет текста (контраст ≥5.4:1 на всех сезонных фонах, WCAG AA) */
             --text-light: #94a3b8;
             /* Цвет мелких подписей и дат */
             --bg-body: #faf7f2;
@@ -72,7 +72,6 @@
         /* ==========================================================================
            [2. БАЗОВЫЙ СБРОС И ШРИФТЫ]
            ========================================================================== */
-
 
         html {
             scroll-behavior: smooth;
@@ -686,12 +685,6 @@
             transition: var(--transition);
             box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
         }
-
-        .btn-refresh-weather:hover {
-            filter: brightness(1.1);
-            transform: translateY(-1px);
-        }
-
         .btn-refresh-weather:disabled {
             opacity: 0.7;
             cursor: not-allowed;
@@ -1514,10 +1507,6 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
-
-        .timeline-arrow.prev { left: 4px; }
-        .timeline-arrow.next { right: 4px; }
-
         .timeline-arrow:hover:not(:disabled) {
             color: var(--main-color);
             border-color: var(--main-color);
@@ -1665,16 +1654,6 @@
             color: rgba(255, 255, 255, 0.95) !important;
             font-weight: 700;
         }
-
-        .time-btn.active .time-node-dot {
-            width: 10px;
-            height: 10px;
-            background: #ffffff;
-            border: 2.5px solid var(--main-color);
-            box-shadow: 0 0 12px 3px var(--main-color), 0 2px 6px rgba(0, 0, 0, 0.2);
-            transform: scale(1.4);
-        }
-
         @media (max-width: 640px) {
             .timeline-wrapper {
                 padding: 0 36px;
@@ -2278,16 +2257,6 @@
             gap: 7px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
         }
-
-        .btn-view-route:hover,
-        .btn-route-timeline:hover {
-            background: var(--main-color);
-            border-color: var(--main-color);
-            color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px var(--accent-glow);
-        }
-
         /* ==========================================================================
            [10. ИНТЕРАКТИВНАЯ ВИКТОРИНА «ЗНАТОК КРАСНОУФИМСКА»]
            ========================================================================== */
@@ -4578,14 +4547,6 @@
             #theme-icon {
                 font-size: 0.82rem;
             }
-
-            .lang-switch-btn {
-                padding: 3px 5px;
-                font-size: 10px;
-                gap: 2px;
-                border-radius: 12px;
-            }
-
             .mobile-menu-btn {
                 width: 31px;
                 height: 31px;
@@ -4663,7 +4624,6 @@
             padding-top: 24px;
             border-top: 1px solid var(--border-card);
         }
-
 
         /* ==========================================================================
            [СЕКЦИЯ: КАТАЛОГ 12 ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ И РЕЕСТР 30 ПАМЯТНИКОВ]
@@ -5264,7 +5224,6 @@
             transition: var(--transition);
         }
 
-
         .sight-showcase-desc {
             font-size: 0.96rem;
             line-height: 1.65;
@@ -5277,7 +5236,6 @@
             overflow-wrap: break-word;
             margin-bottom: 16px;
         }
-
 
         .sight-showcase-address {
             display: flex;
@@ -5340,7 +5298,6 @@
             animation: fadeIn 0.3s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
-
 
         @media (max-width: 768px) {
 
@@ -5435,14 +5392,6 @@
         body.dark-theme .theme-switch-btn:hover {
             background: rgba(0, 0, 0, 0.5);
         }
-
-        body.dark-theme .timeline-section {
-            background: rgba(15, 23, 42, 0.95);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-        }
-
         body.dark-theme .nav-link {
             color: var(--text-muted);
         }
@@ -5655,11 +5604,10 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
         }
 
-
         /* Обводка кнопок фильтров интерактивной карты в светлой и тёмной темах */
         .map-filter-btn:not(.active) {
             background: #ffffff !important;
-            border: 1.5px solid rgba(0, 0, 0, 0.22) !important;
+            border: 1.5px solid rgba(0, 0, 0, 0.32) !important;
             color: var(--text-main) !important;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
         }
@@ -5780,12 +5728,6 @@
         body.dark-theme .time-topic-text {
             color: #94a3b8 !important;
         }
-
-        body.dark-theme .time-node-dot {
-            background: #475569 !important;
-            border-color: #1e293b !important;
-        }
-
         body.dark-theme .timeline-arrow {
             background: rgba(30, 41, 59, 0.9) !important;
             border-color: rgba(255, 255, 255, 0.16) !important;
@@ -5964,7 +5906,6 @@
             color: #ffffff !important;
             box-shadow: 0 4px 14px var(--accent-glow) !important;
         }
-
 
         /* ==========================================================================
            ИНТЕРАКТИВНАЯ КАРТА ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ КРАСНОУФИМСКА
@@ -6249,7 +6190,6 @@
             overflow-wrap: break-word;
         }
 
-
         .map-popup-btn {
             width: 100%;
             display: flex;
@@ -6283,11 +6223,19 @@
                 font-size: 1.25rem;
             }
             .sights-map-filter-bar {
-                gap: 6px;
+                gap: 8px;
             }
+            /* Кнопки фильтров на телефоне: крупнее текст и выше кнопка,
+               чтобы подписи читались, а попадать пальцем было удобно
+               (минимальная зона нажатия — 40 px). */
             .map-filter-btn {
-                padding: 6px 12px;
-                font-size: 0.8rem;
+                padding: 9px 14px;
+                font-size: 0.86rem;
+                min-height: 40px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                line-height: 1.15;
             }
         }
 
@@ -6628,7 +6576,7 @@
         .passport-rank-badge {
             display: inline-block;
             background: rgba(245, 158, 11, 0.15);
-            color: #d97706;
+            color: #b45309;
             border: 1px solid rgba(245, 158, 11, 0.3);
             border-radius: 8px;
             padding: 2px 10px;
@@ -6718,12 +6666,6 @@
                 padding: 8px 18px;
                 font-size: 0.85rem;
             }
-
-            .passport-reset-btn {
-                padding: 7px 10px;
-                font-size: 0.74rem;
-            }
-
             .passport-grid {
                 grid-template-columns: 1fr;
             }
@@ -6856,13 +6798,6 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-
-        .passport-reset-btn:hover {
-            border-color: #ef4444;
-            color: #ef4444;
-            background: rgba(239, 68, 68, 0.06);
-        }
-
         .passport-done-btn {
             background: var(--main-color);
             border: none;
@@ -6887,6 +6822,9 @@
             bottom: 24px;
             right: 24px;
             z-index: 10002;
+            /* Тост — уведомление, а не помеха: он не должен перехватывать клики
+               по кнопкам модальных окон, которые он перекрывает. */
+            pointer-events: none;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -6922,7 +6860,7 @@
         .achieve-toast-tag {
             display: block;
             font-size: 0.7rem;
-            color: #f59e0b;
+            color: #b45309;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -6950,7 +6888,7 @@
         .achieve-toast-btn {
             background: rgba(245, 158, 11, 0.15);
             border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #d97706;
+            color: #92400e;
             font-size: 0.78rem;
             font-weight: 600;
             padding: 6px 12px;
@@ -6963,6 +6901,12 @@
         body.dark-theme .achieve-toast-btn,
         .dark-theme .achieve-toast-btn {
             color: #fbbf24;
+        }
+
+        /* Тёмная тема: янтарный #b45309 на тёмной карточке даёт 2.9:1 — осветляем метку */
+        body.dark-theme .achieve-toast-tag,
+        .dark-theme .achieve-toast-tag {
+            color: #f59e0b;
         }
 
         .achieve-toast-btn:hover {
@@ -7441,15 +7385,9 @@
             .sights-menu-controls .sights-nav-btn{flex:1 1 0}
         }
 
-
         .sights-map-alt{font-size:.85rem;color:var(--text-muted);margin-top:8px}
         @media (pointer:coarse) and (min-width:561px){.achieve-btn,.theme-switch-btn,.lang-switch-btn,.mobile-menu-btn{min-width:44px;min-height:44px}.theme-switch-btn{width:44px!important;height:44px!important}.logo-group{min-height:44px}}
         @media (pointer:coarse){.sights-nav-btn{min-width:44px;min-height:44px}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}}
-
-
-
-
-
 
 /* Owner revision v3.1: compact registry status + Sources modal list */
 .registry-pill{font:inherit;cursor:pointer;text-align:left}
@@ -7566,9 +7504,7 @@ body.dark-theme .timeline-progress { background: #1e293b; color: #f8fafc; }
 .sights-menu-label { white-space: normal; line-height: 1.3; }
 .sights-custom-trigger { min-height: 52px; border-radius: 14px; }
 .sights-nav-btn { width: 48px; height: 48px; border-radius: 14px; }
-.sights-custom-menu { background: #fff; border-radius: 16px; }
-body.dark-theme .sights-custom-menu { background: #111c2f; }
-.sights-menu-search-box { background: transparent; padding: 12px; }
+.sights-custom-menu { background: #fff; border-radius: 16px; }.sights-menu-search-box { background: transparent; padding: 12px; }
 .sights-search-input { height: 44px; }
 .sights-custom-options-list { max-height: min(390px, 52vh); padding: 8px; gap: 5px; }
 .sights-custom-opt-item { padding: 10px; border: 1px solid transparent; align-items: flex-start; }
@@ -7584,9 +7520,7 @@ body.dark-theme .sights-opt-check-mark { color: #fbc68f; }
     .timeline-heading { padding: 0 16px; }
     .sights-menu-selector-bar { padding: 16px; }
 }
-@media (max-width: 560px) {
-    .timeline-section { padding: 20px 0 14px; }
-    .timeline-heading { align-items: flex-start; gap: 10px; }
+@media (max-width: 560px) {    .timeline-heading { align-items: flex-start; gap: 10px; }
     .timeline-heading p { font-size: .78rem; }
     .timeline-progress { font-size: .72rem; padding: 7px 9px; }
     .timeline-wrapper { padding: 0 36px; }
@@ -7766,13 +7700,7 @@ body.dark-theme .weather-modal-window .weather-day-card.is-today .weather-day-we
     .timeline-heading {
         margin: 0 16px 4px; padding: 0 0 0 10px;
         flex-direction: row; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .timeline-heading h2 { font-size: 1rem; }
-    .timeline-progress { padding: 4px 8px; font-size: .7rem; }
-    .timeline-wrapper { padding: 0 36px; }
-    .timeline-wrapper::before { left: 36px; right: 36px; }
-    .time-btn-pill { min-width: 118px; }
-}
+    }    .timeline-progress { padding: 4px 8px; font-size: .7rem; }    .timeline-wrapper::before { left: 36px; right: 36px; }}
 
 /* Компактная лента: музейная шкала, выровненные узлы, ровные цифры и подсветка пройденных вех. */
 #timeline-top-marker, #timeline { scroll-margin-top: 92px; }

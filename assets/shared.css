@@ -58,8 +58,8 @@ body.season-winter {
 
 /* Весна */
 body.season-spring {
-    --main-color: #15803d;
-    --main-hover: #166534;
+    --main-color: #14722f;
+    --main-hover: #115e28;
     --season-bright: #86e8a6;
     --main-light: #dcfce7;
     --bg-accent: #e2f7e9;

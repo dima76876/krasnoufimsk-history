@@ -2443,6 +2443,14 @@
             m.setAttribute('aria-hidden', 'true');
             unlockLegalPageScroll();
             restoreDialogFocus();
+            // Убираем #privacy-modal / #sources-modal из адреса: иначе после
+            // закрытия и обновления страницы окно открывалось бы снова.
+            try {
+                const h = window.location.hash;
+                if (h === '#privacy-modal' || h === '#privacy' || h === '#sources-modal' || h === '#sources') {
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+            } catch (e) {}
         }
         function updateLegalReturnLinks() {
             let fromPlanner = false;
@@ -2452,6 +2460,8 @@
             } catch (e) {}
             document.querySelectorAll('.legal-return-planner').forEach(el => {
                 el.style.display = fromPlanner ? 'inline-flex' : 'none';
+                // Раздел открыт с планировщика — возвращаем туда же (включая язык и тему).
+                if (fromPlanner) el.setAttribute('href', 'planner.html');
             });
         }
         window.openPrivacyModal = function() { hydrateContactEmails(); updateLegalReturnLinks(); openLegalDialog('privacy-modal'); };
