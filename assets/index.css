@@ -1868,7 +1868,12 @@
             color: var(--text-main);
             font-size: 17px;
             line-height: 1.82;
-            text-align: left;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+            overflow-wrap: break-word;
             text-wrap: pretty;
             margin-bottom: 24px;
         }
@@ -1883,6 +1888,12 @@
             font-size: 15px;
             color: var(--text-muted);
             line-height: 1.6;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+            overflow-wrap: break-word;
             box-shadow: 0 2px 8px color-mix(in srgb, var(--main-color) 8%, transparent);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
@@ -2210,6 +2221,11 @@
             font-size: 14px;
             color: var(--text-muted);
             line-height: 1.6;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             margin-bottom: 18px;
         }
 
@@ -3418,6 +3434,11 @@
             font-size: 14px;
             color: var(--text-muted);
             line-height: 1.6;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             margin-bottom: 16px;
             flex-grow: 1;
         }
@@ -3590,6 +3611,11 @@
             border-radius: 0 12px 12px 0;
             font-size: 0.92rem;
             color: var(--text-main);
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             margin-bottom: 16px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
             backdrop-filter: blur(8px);
@@ -3620,6 +3646,12 @@
             margin: 0;
             line-height: 1.6;
             color: var(--text-main);
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+            overflow-wrap: break-word;
         }
 
         /* Плавная анимация переключения контента */
@@ -3726,6 +3758,11 @@
             font-size: 0.92rem;
             color: var(--text-muted);
             line-height: 1.5;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             margin: 0;
         }
 
@@ -4297,6 +4334,25 @@
         }
 
         @media (max-width: 600px) {
+            /* На узких экранах выключка по ширине даёт «рваные» пробелы — вернём выравнивание по левому краю */
+            .event-card p.event-desc,
+            .historical-fact-box,
+            .route-card p,
+            .guide-item p,
+            .sight-showcase-desc,
+            .sight-fact-text,
+            .sight-showcase-fact,
+            .sights-map-desc,
+            .planner-cta-desc,
+            .pwa-subtitle,
+            .intro-card p,
+            .quiz-explainer-box {
+                text-align: left !important;
+                -webkit-hyphens: manual !important;
+                hyphens: manual !important;
+                overflow-wrap: break-word;
+            }
+
             .header-wrapper {
                 padding: 0 6px;
             }
@@ -4646,7 +4702,7 @@
         /* Меню выбора достопримечательностей с кнопками листания */
         .sights-menu-selector-bar {
             max-width: 1060px;
-            margin: 0 auto 26px auto;
+            margin: 0 auto 14px auto;
             background: var(--bg-card);
             border: 1px solid var(--border-card);
             border-radius: var(--radius-md);
@@ -5129,7 +5185,7 @@
             transition: var(--transition);
             animation: fadeIn 0.35s ease;
             max-width: 1060px;
-            margin: 0 auto 30px auto;
+            margin: 0 auto 18px auto;
             text-align: left;
             box-sizing: border-box;
         }
@@ -5151,9 +5207,17 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 32px 40px;
-            gap: 20px;
+            padding: 22px 30px;
+            gap: 16px;
             min-height: unset;
+        }
+
+        /* Промежутки внутри карточки задаёт gap — убираем дублирующие margin'ы */
+        .sight-showcase-body--full .sight-showcase-meta,
+        .sight-showcase-body--full .sight-showcase-title,
+        .sight-showcase-body--full .sight-showcase-desc,
+        .sight-showcase-body--full .sight-showcase-fact {
+            margin-bottom: 0;
         }
 
         .sight-showcase-top {
@@ -5205,6 +5269,12 @@
             font-size: 0.96rem;
             line-height: 1.65;
             color: var(--text-main);
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+            overflow-wrap: break-word;
             margin-bottom: 16px;
         }
 
@@ -5262,6 +5332,11 @@
             font-size: 0.92rem;
             color: var(--text-main);
             line-height: 1.55;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             animation: fadeIn 0.3s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
@@ -5952,6 +6027,9 @@
             color: var(--text-muted);
             margin: 0;
             line-height: 1.5;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
         }
 
         .sights-map-btn-reset {
@@ -7053,6 +7131,11 @@
             font-size: 0.94rem;
             line-height: 1.5;
             color: var(--text-muted, #64748b);
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             transition: color 0.3s ease;
         }
 
@@ -7319,9 +7402,13 @@
             }
         }
 
-        /* --- 7. 4K и сверхширокие: текст не растекается --- */
+        /* --- 7. 4K и сверхширокие: текст не растекается.
+           Длину строки ограничиваем только у «потоковых» абзацев разделов,
+           но не внутри карточек: там ограничение оставляло пустую полосу справа. --- */
         @media (min-width: 1920px) {
-            section p, section li { max-width: 75ch; }
+            section > p:not([class]),
+            section > ul:not([class]) > li,
+            .intro-card > p:not([class]) { max-width: 75ch; }
         }
 
         /* --- 8. Защита от паразитного зума Safari iOS при фокусе --- */

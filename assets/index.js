@@ -348,9 +348,6 @@
                     <div class="event-card-watermark" aria-hidden="true">${cleanYear}</div>
                     <div class="card-header-bar">
                         <span class="epoch-badge">${ev.badge[currentLang]}</span>
-                        <span class="epoch-step-badge">
-                            <span class="epoch-step-year">${cleanYear}</span>
-                        </span>
                     </div>
                     <h3>${ev.title[currentLang]}</h3>
                     <p class="event-desc">${ev.desc[currentLang]}</p>

@@ -143,3 +143,26 @@ button.weather-pill {
         font-size: 10px;
     }
 }
+
+/* Политика конфиденциальности и «Источники»: выключка по ширине.
+   На узких экранах возвращаем выравнивание по левому краю, чтобы не было
+   «рваных» пробелов в коротких строках. */
+#privacy-modal .passport-modal-body p,
+#sources-modal .passport-modal-body p {
+    margin: 0 0 10px 0;
+    text-align: justify;
+    text-align-last: left;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+
+@media (max-width: 640px) {
+    #privacy-modal .passport-modal-body p,
+    #sources-modal .passport-modal-body p {
+        margin-bottom: 9px;
+        text-align: left;
+        -webkit-hyphens: manual;
+        hyphens: manual;
+    }
+}

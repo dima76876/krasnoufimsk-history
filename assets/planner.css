@@ -847,6 +847,11 @@
             color: var(--text-muted);
             font-size: 1.02rem;
             line-height: 1.56;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
         }
 
         /* Смещение при переходе по якорным ссылкам с учётом липкой шапки */
@@ -1245,6 +1250,11 @@
             line-height: 1.45;
             color: var(--text-main);
             flex: 1;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
         }
 
         .city-search-not-found-msg {
@@ -1631,6 +1641,11 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             font-size: 0.84rem;
             color: var(--text-main);
             line-height: 1.5;
+            text-align: justify;
+            text-align-last: left;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
             background: color-mix(in srgb, var(--main-color) 6%, transparent);
             padding: 8px 12px;
             border-radius: 8px;
@@ -2679,9 +2694,11 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             }
         }
 
-        /* --- 7. 4K и сверхширокие: текст не растекается --- */
+        /* --- 7. 4K и сверхширокие: текст не растекается.
+           Только «потоковые» абзацы разделов, не внутри карточек. --- */
         @media (min-width: 1920px) {
-            section p, section li { max-width: 75ch; }
+            section > p:not([class]),
+            section > ul:not([class]) > li { max-width: 75ch; }
         }
 
         /* --- 8. Защита от паразитного зума Safari iOS при фокусе --- */
