@@ -4303,7 +4303,9 @@
         }
 
         @media (max-width: 600px) {
-            /* На узких экранах выключка по ширине даёт «рваные» пробелы — вернём выравнивание по левому краю */
+            /* Абзацы на телефоне выключены по ширине — так же, как на компьютере.
+               Чтобы выключка не давала «рваных» пробелов в узкой колонке,
+               включаем переносы и разрешаем аварийный разрыв длинных слов. */
             .event-card p.event-desc,
             .historical-fact-box,
             .route-card p,
@@ -4316,9 +4318,10 @@
             .pwa-subtitle,
             .intro-card p,
             .quiz-explainer-box {
-                text-align: left !important;
-                -webkit-hyphens: manual !important;
-                hyphens: manual !important;
+                text-align: justify !important;
+                text-align-last: left !important;
+                -webkit-hyphens: auto !important;
+                hyphens: auto !important;
                 overflow-wrap: break-word;
             }
 
@@ -5971,6 +5974,8 @@
             text-align: justify;
             text-align-last: left;
             text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
         }
 
         .sights-map-btn-reset {
