@@ -14,71 +14,96 @@
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=7" data-root-href="images/apple-touch-icon.png?v=7">
     <meta name="theme-color" id="theme-color-meta" content="#faf7f2">
     <style>
+        /* ==========================================================================
+           ПАЛИТРА 404 — идентична index.html и planner.html
+           (те же имена и значения токенов, что в assets/shared.css + assets/index.css:
+           четыре сезона + тёмная тема). Отдельные имена-«синонимы» убраны,
+           чтобы страница 404 не расходилась по цветам с основным сайтом.
+           ========================================================================== */
         :root {
-            --main-color: #d9651a;
-            --main-hover: #b84f0e;
-            --accent-soft: #faede1;
-            --dark-accent: #ffb279;
-            --focus-ring: var(--main-color);
+            /* Осень (по умолчанию) */
+            --main-color: #b34a0c;
+            --main-hover: #8f3a08;
+            --season-bright: #ffb279;
+            --main-light: #faede1;
+            --bg-accent: #f8f3eb;
             --bg-body: #faf7f2;
             --bg-card: rgba(255, 255, 255, 0.95);
-            --border-card: rgba(217, 101, 26, 0.18);
+            --border-card: rgba(217, 101, 26, 0.15);
             --text-main: #1e293b;
-            --text-muted: #64748b;
-            --card-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.14);
-            --glow-opacity: 0.22;
+            --text-muted: #52637a;
+            --text-light: #94a3b8;
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 18px;
+            --radius-lg: 28px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --focus-ring: var(--main-color);
+            --glow-opacity: 0.15;
         }
 
+        /* Зима */
         body.season-winter {
-            --main-color: #0284c7;
-            --main-hover: #0369a1;
-            --accent-soft: #e0f2fe;
-            --dark-accent: #86d5ff;
+            --main-color: #0369a1;
+            --main-hover: #075985;
+            --season-bright: #86d5ff;
+            --main-light: #e0f2fe;
+            --bg-accent: #e1f0fe;
             --bg-body: #e6f2fd;
-            --bg-card: rgba(244, 250, 255, 0.95);
+            --bg-card: rgba(244, 250, 255, 0.94);
             --border-card: rgba(2, 132, 199, 0.22);
         }
 
+        /* Весна */
         body.season-spring {
-            --main-color: #16a34a;
-            --main-hover: #15803d;
-            --accent-soft: #dcfce7;
-            --dark-accent: #86e8a6;
+            --main-color: #14722f;
+            --main-hover: #115e28;
+            --season-bright: #86e8a6;
+            --main-light: #dcfce7;
+            --bg-accent: #e2f7e9;
             --bg-body: #eaf6ee;
-            --bg-card: rgba(246, 254, 249, 0.95);
+            --bg-card: rgba(246, 254, 249, 0.94);
             --border-card: rgba(22, 163, 74, 0.22);
         }
 
+        /* Лето */
         body.season-summer {
-            --main-color: #0d9488;
-            --main-hover: #0f766e;
-            --accent-soft: #ccfbf1;
-            --dark-accent: #72e4d6;
+            --main-color: #0f766e;
+            --main-hover: #115e59;
+            --season-bright: #72e4d6;
+            --main-light: #ccfbf1;
+            --bg-accent: #dcf4f2;
             --bg-body: #e6f6f5;
-            --bg-card: rgba(244, 254, 253, 0.95);
+            --bg-card: rgba(244, 254, 253, 0.94);
             --border-card: rgba(13, 148, 136, 0.22);
         }
 
+        /* Осень (явный класс) */
         body.season-autumn {
-            --main-color: #d9651a;
-            --main-hover: #b84f0e;
-            --accent-soft: #faede1;
-            --dark-accent: #ffb279;
+            --main-color: #b34a0c;
+            --main-hover: #8f3a08;
+            --season-bright: #ffb279;
+            --main-light: #faede1;
+            --bg-accent: #f8f3eb;
             --bg-body: #faf7f2;
             --bg-card: rgba(255, 255, 255, 0.95);
-            --border-card: rgba(217, 101, 26, 0.18);
+            --border-card: rgba(217, 101, 26, 0.15);
         }
 
+        /* Тёмная тема — значения как в assets/index.css (body.dark-theme) */
         body.dark-theme {
             --bg-body: #0f172a;
-            --bg-card: rgba(30, 41, 59, 0.84);
-            --border-card: rgba(255, 255, 255, 0.14);
+            --bg-card: rgba(30, 41, 59, 0.72);
             --text-main: #f8fafc;
             --text-muted: #cbd5e1;
-            --accent-soft: rgba(255, 255, 255, 0.08);
-            --focus-ring: var(--dark-accent);
-            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
-            --glow-opacity: 0.28;
+            --bg-accent: #334155;
+            --main-light: color-mix(in srgb, var(--main-color) 20%, rgba(30, 41, 59, 0.7));
+            --border-card: rgba(255, 255, 255, 0.16);
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5);
+            --focus-ring: var(--season-bright);
+            --glow-opacity: 0.22;
         }
 
         * {
@@ -109,7 +134,7 @@
             inset: 0;
             pointer-events: none;
             background: radial-gradient(circle at 20% 20%, var(--main-color), transparent 48%),
-                        radial-gradient(circle at 82% 78%, var(--dark-accent), transparent 52%);
+                        radial-gradient(circle at 82% 78%, var(--season-bright), transparent 52%);
             opacity: var(--glow-opacity);
             z-index: 0;
         }
@@ -123,7 +148,7 @@
             padding: 36px 28px 34px;
             max-width: 520px;
             width: 100%;
-            box-shadow: var(--card-shadow);
+            box-shadow: var(--shadow-card);
         }
 
         .card-controls {
@@ -143,7 +168,7 @@
             padding: 6px 14px;
             border-radius: 999px;
             border: 1px solid var(--border-card);
-            background: var(--accent-soft);
+            background: var(--main-light);
             color: var(--text-main);
             font: inherit;
             font-size: 0.82rem;
@@ -168,7 +193,7 @@
             font-size: 3.2rem;
             font-weight: 800;
             line-height: 1.05;
-            background: linear-gradient(135deg, var(--main-color), var(--dark-accent));
+            background: linear-gradient(135deg, var(--main-color), var(--season-bright));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -232,7 +257,7 @@
         }
 
         body.dark-theme .secondary-link {
-            color: var(--dark-accent);
+            color: var(--season-bright);
         }
 
         .secondary-link:hover {

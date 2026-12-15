@@ -397,6 +397,8 @@ function updateWeatherDisplay(lang = (typeof currentLang !== 'undefined' ? curre
     const tempEl = document.getElementById('weather-temp');
     if (iconEl) iconEl.textContent = data.current.wmo.icon;
     if (tempEl) tempEl.textContent = tempStr;
+    // E2: температура входит в видимый текст кнопки — обновляем доступное имя вместе с ней
+    if (typeof window.syncAccessibleNames === 'function') window.syncAccessibleNames();
 
     const mobIconEl = document.getElementById('mobile-weather-icon');
     const mobTempEl = document.getElementById('mobile-weather-temp');
@@ -833,6 +835,33 @@ function loadScriptWithIntegrity(src, integrity) {
         document.head.appendChild(script);
     });
 }
+
+/* E2 · WCAG 2.5.3 «Label in Name»: доступное имя должно содержать видимый текст.
+   Собираем aria-label из фактически отрисованного текста кнопки + пояснения,
+   чтобы голосовое управление («нажми 1736», «нажми Погода») работало. */
+function syncAccessibleNames() {
+    const en = (typeof currentLang !== 'undefined' && currentLang === 'en');
+    const targets = [
+        ['#weather-pill', 'открыть прогноз погоды на 7 дней', 'open the 7-day weather forecast'],
+        ['#achieve-btn', 'паспорт исследователя и достижения', 'explorer passport and achievements'],
+        ['#lang-switch-btn', 'переключить язык', 'switch language'],
+        ['#btn-lang-toggle', 'переключить язык', 'switch language'],
+        ['#btn-season-toggle', 'выбрать сезонное оформление', 'choose a seasonal theme'],
+        ['.btn-home-pill', 'вернуться на главный портал города', 'return to the main city guide'],
+        ['.sights-map-btn-reset', 'показать все объекты карты', 'show all map objects'],
+        ['#sights-custom-trigger', 'открыть список достопримечательностей', 'open the attractions list'],
+        ['a.logo-group', 'перейти на главную страницу', 'go to the main page']
+    ];
+    targets.forEach(function (item) {
+        const base = en ? item[2] : item[1];
+        document.querySelectorAll(item[0]).forEach(function (el) {
+            const visible = (el.innerText || '').replace(/\s+/g, ' ').trim();
+            if (!visible) return;
+            el.setAttribute('aria-label', visible + ' — ' + base);
+        });
+    });
+}
+window.syncAccessibleNames = syncAccessibleNames;
 
 async function ensurePdfMakeLoaded() {
     if (typeof pdfMake !== 'undefined') return;

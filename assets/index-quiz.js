@@ -2077,6 +2077,8 @@ function updatePassportBadgeCount() {
     if (mobileBadge) {
         mobileBadge.textContent = `${count}/${PASSPORT_BADGES.length}`;
     }
+    // E2: видимый счётчик входит в доступное имя кнопки паспорта
+    if (typeof window.syncAccessibleNames === 'function') window.syncAccessibleNames();
 }
 
 function checkAutoAchievements() {
@@ -2154,6 +2156,9 @@ function unlockAchievement(id) {
 
     savePassportState();
     showAchieveToast(badge);
+    // E4: счётчик наград и строка прогресса должны обновляться сразу, а не после перезагрузки
+    updatePassportBadgeCount();
+    updatePassportProgressHeader();
 
     const modal = document.getElementById('passport-modal');
     if (modal && modal.classList.contains('active')) {
@@ -2179,6 +2184,7 @@ function showAchieveToast(badge) {
     if (typeof launchConfetti === 'function') {
         launchConfetti({ count: 45 });
     }
+    toast.removeAttribute('aria-hidden');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
         hideAchieveToast();
@@ -2187,8 +2193,33 @@ function showAchieveToast(badge) {
 
 function hideAchieveToast() {
     const toast = document.getElementById('achieve-toast');
-    if (toast) toast.classList.remove('show');
+    if (!toast) return;
+    toast.classList.remove('show');
+    // E8: скрытый тост не должен оставаться в live-области со старым текстом —
+    // иначе скринридер объявит достижение, которого уже нет (сброс прогресса).
+    toast.setAttribute('aria-hidden', 'true');
+    ['achieve-toast-icon', 'achieve-toast-title', 'achieve-toast-desc'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '';
+    });
 }
+
+/* E4: единая функция обновления верхнего блока паспорта (прогресс, полоса, ранг) —
+   вызывается и при отрисовке, и сразу после выдачи/сброса достижений. */
+function updatePassportProgressHeader() {
+    if (!passportState) return;
+    const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'ru';
+    const unlockedCount = getUnlockedCount();
+    const totalBadges = PASSPORT_BADGES.length;
+    const pct = Math.round((unlockedCount / totalBadges) * 100);
+    const ratioEl = document.getElementById('passport-progress-ratio');
+    if (ratioEl) ratioEl.textContent = `${unlockedCount}/${totalBadges}`;
+    const fillEl = document.getElementById('passport-bar-fill');
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    const rankBadge = document.getElementById('passport-rank-val');
+    if (rankBadge) rankBadge.textContent = getPassportRank(unlockedCount, lang);
+}
+window.updatePassportProgressHeader = updatePassportProgressHeader;
 
 function getPassportRank(unlockedCount, lang) {
     if (lang === 'en') {
@@ -2389,10 +2420,12 @@ window.resetPassportProgress = function() {
             safeStorageRemove('kuf_planner_opened');
         } catch(e) {}
         savePassportState();
+        hideAchieveToast();
         renderPassportBadges();
         if (typeof updatePassportBadgeCount === 'function') {
             updatePassportBadgeCount();
         }
+        updatePassportProgressHeader();
         showWeatherToast(lang === 'en' ? '✅ Achievement progress has been reset' : '✅ Прогресс достижений сброшен');
     }
 };

@@ -260,7 +260,7 @@
     <!-- ==========================================================================
        2. ПЕРВЫЙ ЭКРАН (HERO): НАЗВАНИЕ, ЦИФРЫ И СЕЗОН
        ========================================================================== -->
-    <section class="hero" id="hero">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
         <!-- Холст для анимированных сезонных частиц -->
         <canvas id="particle-canvas"></canvas>
 
@@ -304,7 +304,7 @@
     <!-- ==========================================================================
        3. ВВЕДЕНИЕ И СЕЛЕКТОР СЕЗОНОВ (ДЛЯ ДЕМОНСТРАЦИИ НА ЗАЩИТЕ)
        ========================================================================== -->
-    <section class="intro-section" id="intro">
+    <section class="intro-section" id="intro" aria-labelledby="intro-heading">
         <div class="intro-card">
             <h2 id="intro-heading" data-i18n="introHeading">Город на живописных берегах реки Уфы</h2>
             <p data-i18n="introText">
@@ -367,11 +367,11 @@
     <!-- ==========================================================================
        4. ИНТЕРАКТИВНЫЙ КАТАЛОГ 27 ОБЪЕКТОВ НАСЛЕДИЯ
        ========================================================================== -->
-    <section class="sights-section" id="sights">
+    <section class="sights-section" id="sights" aria-labelledby="sights-heading">
         <div class="sights-header">
             <span class="sights-badge" data-i18n="sightsBadge">🏛️ Культурное наследие • Объекты истории,
                 архитектуры и природы</span>
-            <h2 data-i18n="sightsHeading">Достопримечательности и памятники Красноуфимска</h2>
+            <h2 id="sights-heading" data-i18n="sightsHeading">Достопримечательности и памятники Красноуфимска</h2>
             <p data-i18n="sightsSub">Интерактивный каталог памятников истории, архитектуры и природы Красноуфимска.
                 Выберите объект, чтобы прочитать описание, исторический факт и адрес, а также найти его на карте.</p>
         </div>
@@ -507,10 +507,10 @@
 
     </section>
 
-    <section class="routes-section" id="routes">
+    <section class="routes-section" id="routes" aria-labelledby="routes-heading">
         <div class="routes-header">
             <span class="routes-badge" data-i18n="routesBadge">Маршруты для самостоятельных поездок и прогулок</span>
-            <h2 data-i18n="routesHeading">Туристические маршруты по Красноуфимску</h2>
+            <h2 id="routes-heading" data-i18n="routesHeading">Туристические маршруты по Красноуфимску</h2>
             <p data-i18n="routesSub">Готовые маршруты для самостоятельного знакомства с историческим наследием города
             </p>
         </div>
@@ -596,11 +596,11 @@
     <!-- ==========================================================================
        6. ПАМЯТКА ДЛЯ ТУРИСТА
        ========================================================================== -->
-    <section class="tourist-guide-section" id="guide">
+    <section class="tourist-guide-section" id="guide" aria-labelledby="guide-heading">
         <div class="tourist-guide-card">
             <div class="guide-header">
                 <span class="guide-badge" data-i18n="guideBadge">🎒 Полезно для поездки</span>
-                <h2 data-i18n="guideTitle">Памятка для туриста: Красноуфимск</h2>
+                <h2 id="guide-heading" data-i18n="guideTitle">Памятка для туриста: Красноуфимск</h2>
                 <p data-i18n="guideSubtitle">Всё самое важное — история, достопримечательности, маршруты и практическая
                     информация</p>
             </div>
@@ -708,12 +708,12 @@
     <!-- ==========================================================================
        6.1. ПЛАНИРОВЩИК И КАЛЬКУЛЯТОР ПОЕЗДКИ В КРАСНОУФИМСК
        ========================================================================== -->
-    <section class="planner-promo-section" id="planner-promo">
+    <section class="planner-promo-section" id="planner-promo" aria-labelledby="planner-cta-heading">
         <div class="planner-cta-card reveal-on-scroll">
             <div class="planner-cta-icon">🧭</div>
             <div class="planner-cta-content">
                 <span class="planner-cta-badge" data-i18n="plannerCtaBadge">🧭 Планирование поездки • 2026</span>
-                <h3 class="planner-cta-title" data-i18n="plannerCtaTitle">Планируете поездку в Красноуфимск?</h3>
+                <h3 class="planner-cta-title" id="planner-cta-heading" data-i18n="plannerCtaTitle">Планируете поездку в Красноуфимск?</h3>
                 <p class="planner-cta-desc" data-i18n="plannerCtaDesc">Сравните варианты дороги из вашего города — поезд, автобус или автомобиль; для Екатеринбурга доступен скорый электропоезд. Планировщик покажет ориентировочное время в пути, примерную смету и рекомендуемую программу, а расписание и тариф нужно проверить на дату поездки.</p>
             </div>
             <a href="planner.html" class="planner-cta-btn">
@@ -726,11 +726,11 @@
        7. ИНТЕРАКТИВНАЯ ВИКТОРИНА «ЗНАТОК КРАСНОУФИМСКА» (ПО КНОПКЕ)
        ========================================================================== -->
 
-    <section class="quiz-section" id="quiz">
+    <section class="quiz-section" id="quiz" aria-labelledby="quiz-heading">
         <div class="quiz-card">
             <div class="quiz-header">
                 <span class="quiz-badge" data-i18n="quizBadge">💡 Проверь свои знания</span>
-                <h2 data-i18n="quizHeading">Викторина: «Знаток Красноуфимска»</h2>
+                <h2 id="quiz-heading" data-i18n="quizHeading">Викторина: «Знаток Красноуфимска»</h2>
                 <p data-i18n="quizSub">Ответьте на вопросы 3 уровней сложности по истории города и получите именной диплом!</p>
                 <button type="button" class="btn-toggle-quiz" id="btn-toggle-quiz">
                     🎯 <span id="quiz-toggle-text" data-i18n="btnStartQuiz">Начать викторину</span>
@@ -810,7 +810,7 @@
     <!-- ==========================================================================
        8.5. PWA: УСТАНОВКА МОБИЛЬНОГО ПРИЛОЖЕНИЯ (PWA INSTALL SECTION)
        ========================================================================== -->
-    <section class="pwa-install-section" id="pwa-app-section">
+    <section class="pwa-install-section" id="pwa-app-section" aria-labelledby="pwa-heading">
         <div class="pwa-install-card">
             <div class="pwa-card-header">
                 <div class="pwa-icon-glow">
@@ -818,7 +818,7 @@
                 </div>
                 <div class="pwa-text-header">
                     <span class="pwa-badge" data-i18n="pwaBadge">📲 Мобильное приложение PWA</span>
-                    <h2 class="pwa-title" data-i18n="pwaTitle">Установите путеводитель на смартфон или ПК</h2>
+                    <h2 class="pwa-title" id="pwa-heading" data-i18n="pwaTitle">Установите путеводитель на смартфон или ПК</h2>
                     <p class="pwa-subtitle" data-i18n="pwaSubtitle">
                         Быстрый доступ ко всем 27 достопримечательностям, истории и викторине даже без интернета (офлайн). Без App Store и Google Play — в 1 клик!
                     </p>
@@ -1129,7 +1129,7 @@
                     <li><a href="https://ksk66.ru/2026/04/01/оазис-здоровья-и-истории-прогулка-по-п/" target="_blank" rel="noopener noreferrer" data-i18n="sourceParkHistory">Государственный архив: парк «Целитель»</a></li>
                     <li><a href="https://nashural.ru/dostoprimechatelnosti-urala/sverdlovskaya-oblast/krasnoufimskaya-zemskaya-bolnitsa/" target="_blank" rel="noopener noreferrer" data-i18n="sourceHospitalMuseum">Наш Урал: музей земской больницы</a></li>
                     <li><a href="https://2gis.ru/krasnoufimsk/geo/70030076416340639" target="_blank" rel="noopener noreferrer" data-i18n="sourceShark2020">2ГИС: скульптура «Акула Геликоприон»</a></li>
-                    <li><a href="https://ksk66.ru/2019/08/23/%D1%83%D0%BD%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%B0%D1%80%D1%82-%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D1%8B-%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F-%D0%B2-%D0%BA%D1%80%D0%B0/" target="_blank" rel="noopener noreferrer" data-i18n="sourceSharkTrial">КСК66: пробная установка скульптуры в 2019 году</a></li>
+                    <li><a href="https://web.archive.org/web/20250710004746/https://ksk66.ru/2019/08/23/%D1%83%D0%BD%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%B0%D1%80%D1%82-%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D1%8B-%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F-%D0%B2-%D0%BA%D1%80%D0%B0/" target="_blank" rel="noopener noreferrer" data-i18n="sourceSharkTrial">КСК66: пробная установка скульптуры в 2019 году</a></li>
                     <li><a href="https://bskportal.ru/travel/longrid/viaduki-v-krasnoufimske-sverdlovskaja-oblast" target="_blank" rel="noopener noreferrer" data-i18n="sourceViaductMore">BSK-портал: виадуки Красноуфимска</a></li>
                     <li><a href="https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA" target="_blank" rel="noopener noreferrer" data-i18n="sourceWikiCity">Википедия: Красноуфимск</a> • <a href="https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C" target="_blank" rel="noopener noreferrer" data-i18n="sourceWikiRock">Соколовский (Соколиный) камень</a> • <a href="https://ru.wikipedia.org/wiki/%D0%9C12_(%D0%B0%D0%B2%D1%82%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B0)" target="_blank" rel="noopener noreferrer" data-i18n="sourceWikiM12">автодорога М-12</a> • <a href="https://favt.gov.ru/" target="_blank" rel="noopener noreferrer" data-i18n="sourceRosaviatsiya">Росавиация (ФАВТ)</a> • <span data-i18n="sourceRailAirNote">справочные координаты вокзалов и аэропортов — открытые данные OpenStreetMap (без API РЖД)</span></li>
                     <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> • <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a> (<a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener noreferrer" aria-label="Leaflet — GitHub">GitHub</a>) • <span data-i18n="sourceMapCredits">локальный PMTiles-пакет Protomaps на данных OpenStreetMap</span></li>

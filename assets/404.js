@@ -137,7 +137,8 @@
         document.getElementById('err-planner').textContent = t.planner;
         if (langBtn) {
             langBtn.textContent = t.langBtn;
-            langBtn.setAttribute('aria-label', t.langAria);
+            // E2 (WCAG 2.5.3): видимое «🌐 EN» должно входить в доступное имя
+            langBtn.setAttribute('aria-label', t.langBtn + ' — ' + t.langAria);
         }
         renderCountdown();
         renderTheme();

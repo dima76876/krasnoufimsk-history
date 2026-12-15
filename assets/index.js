@@ -235,6 +235,8 @@
             });
             setAria('#weather-pill', 'Открыть прогноз погоды в Красноуфимске на 7 дней', 'Open the 7-day weather forecast for Krasnoufimsk');
             setAria('#achieve-btn', 'Паспорт исследователя', 'Explorer Passport');
+            // E2: добавляем видимый текст (температура, счётчик наград, RU/EN) в доступное имя
+            if (typeof window.syncAccessibleNames === 'function') window.syncAccessibleNames();
             setAria('#timeline', 'Лента времени', 'Timeline');
             setAria('#mobile-menu-btn', 'Меню навигации', 'Navigation menu');
             setAria('.mobile-close-btn', 'Закрыть меню', 'Close menu');
@@ -495,7 +497,7 @@
                             type="button"
                             aria-pressed="${isActive}"
                             title="${localizeSightYear(ev.year)} — ${cleanTag}"
-                            aria-label="${localizeSightYear(ev.year)} — ${cleanTag}">
+                            aria-label="#${epochNum} · ${localizeSightYear(ev.year)} — ${cleanTag}">
                         <div class="time-btn-pill">
                             <div class="time-year-row">
                                 <span class="time-epoch-icon" aria-hidden="true">${ev.icon || '🏛️'}</span>
@@ -1410,6 +1412,8 @@
             if (selectDropdown && selectDropdown.value !== sight.id) {
                 selectDropdown.value = sight.id;
             }
+            // E2: название объекта входит в видимый текст кнопки — синхронизируем доступное имя
+            if (typeof window.syncAccessibleNames === 'function') window.syncAccessibleNames();
         }
 
         function syncSightsCustomMenuSelection() {
@@ -1808,15 +1812,89 @@
                 spinner.setAttribute('aria-hidden', 'true');
                 notice.append(caption, spinner);
             } else {
+                const hint = document.createElement('span');
+                hint.className = 'map-load-caption';
+                hint.textContent = currentLang === 'en'
+                    ? 'Check your connection and try again — the catalog below works without the map.'
+                    : 'Проверьте соединение и попробуйте ещё раз — каталог объектов ниже работает и без карты.';
+                notice.appendChild(hint);
                 const retry = document.createElement('button');
                 retry.type = 'button';
                 retry.textContent = currentLang === 'en' ? 'Try again' : 'Попробовать снова';
                 retry.addEventListener('click', () => {
-                    if (sightsMap && sightsBaseLayer) { watchSightsBaseLayer(); sightsBaseLayer.redraw(); }
-                    else filterSightsMap(currentMapFilter);
+                    // Повторная попытка должна пересоздавать слой целиком:
+                    // redraw() не помогает, если тайлы не декодировались или архив не загрузился.
+                    setSightsMapLoadState('loading');
+                    sightsBaseRetryUsed = false;
+                    if (sightsMap && sightsBaseLayer) {
+                        try { sightsMap.removeLayer(sightsBaseLayer); } catch (e) {}
+                        sightsBaseLayer = null;
+                        sightsBaseLayerKey = null;
+                        refreshSightsBaseLayer();
+                        if (sightsBaseLayer) return;
+                    }
+                    sightsPmtilesArchive = null;
+                    leafletLoadPromise = null;
+                    if (sightsMap) { try { sightsMap.remove(); } catch (e) {} sightsMap = null; }
+                    if (typeof filterSightsMap === 'function') filterSightsMap(currentMapFilter);
+                    else initSightsMap();
                 });
                 notice.appendChild(retry);
             }
+        }
+
+        /* Проверяем, что базовый слой действительно что-то нарисовал.
+           Leaflet генерирует событие 'load' даже когда ни один тайл не отрисовался
+           (сбой canvas/декодирования, гонка с размером контейнера, обновление драйвера),
+           из-за чего карта могла остаться серой без всякого сообщения об ошибке. */
+        function sightsBaseHasPaintedTiles(layer) {
+            if (!layer || !layer._tiles) return true;
+            let tiles;
+            try { tiles = Object.values(layer._tiles); } catch (e) { return true; }
+            if (!tiles.length) return false;
+            let canvasTiles = 0;
+            for (const t of tiles) {
+                const el = t && t.el;
+                if (!el) continue;
+                const canvas = el.tagName === 'CANVAS' ? el : (el.querySelector ? el.querySelector('canvas') : null);
+                if (!canvas || !canvas.width || !canvas.height) continue;
+                canvasTiles++;
+                try {
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    if (!ctx) return true; // WebGL-контекст: прочитать пиксели нельзя, считаем успехом
+                    const w = Math.min(48, canvas.width);
+                    const h = Math.min(48, canvas.height);
+                    const data = ctx.getImageData(0, 0, w, h).data;
+                    for (let i = 3; i < data.length; i += 4) {
+                        if (data[i] !== 0) return true;
+                    }
+                } catch (e) {
+                    return true; // canvas «запачкан» CORS-ом — не повод считать карту пустой
+                }
+            }
+            return canvasTiles === 0 ? true : false;
+        }
+
+        let sightsBaseRetryUsed = false;
+        let sightsBaseSizeRecheckUsed = false;
+
+        /* Одна автоматическая повторная попытка, затем — честное сообщение с кнопкой.
+           Без этого сбой отрисовки приводил к «серой карте без объяснений» у пользователя. */
+        function handleSightsBaseFailure(layer, reason) {
+            const mapEl = document.getElementById('sights-leaflet-map');
+            console.warn('Sights map: базовый слой не отрисован (' + reason + ')');
+            const canRetry = !sightsBaseRetryUsed && sightsMap;
+            if (canRetry) {
+                sightsBaseRetryUsed = true;
+                try { sightsMap.invalidateSize({ pan: false }); } catch (e) {}
+                try { if (layer) sightsMap.removeLayer(layer); } catch (e) {}
+                if (layer === sightsBaseLayer) { sightsBaseLayer = null; sightsBaseLayerKey = null; }
+                setSightsMapLoadState('loading');
+                refreshSightsBaseLayer();
+                if (sightsBaseLayer) return;
+            }
+            if (mapEl) mapEl.classList.add('map-base-unavailable');
+            setSightsMapLoadState('error');
         }
 
         // Оставляем заставку до появления тайлов; при сбое предлагаем повторить.
@@ -1833,6 +1911,7 @@
                 layer.off('load', onLoad);
                 layer.off('tileload', scheduleCheck);
                 layer.off('tileunload', scheduleCheck);
+                layer.off('tileerror', onTileError);
                 clearTimeout(settleCheckTimer);
             };
             const finishLoad = () => {
@@ -1844,7 +1923,60 @@
                     layer._loading = false;
                 }
                 clearTimeout(sightsBaseLoadTimer);
+                // Скрытая вкладка не рисует тайлы — ложную ошибку не показываем
+                if (document.visibilityState === 'hidden') {
+                    setSightsMapLoadState(null);
+                    return;
+                }
+                // Нулевой размер контейнера — тоже частая причина «пустой» карты
+                const mapSize = sightsMap ? sightsMap.getSize() : null;
+                if (!mapSize || !mapSize.x || !mapSize.y) {
+                    handleSightsBaseFailure(layer, 'нулевой размер контейнера');
+                    return;
+                }
+                // Рассинхрон размера карты и контейнера: тайлы рисуются «мимо» кадра,
+                // поэтому пользователь видит пустое поле с кучкой маркеров в углу.
+                const mapElForSize = document.getElementById('sights-leaflet-map');
+                const sizeDrift = mapElForSize && (
+                    Math.abs(mapSize.x - mapElForSize.clientWidth) > 2 ||
+                    Math.abs(mapSize.y - mapElForSize.clientHeight) > 2);
+                if (sizeDrift) {
+                    try { sightsMap.invalidateSize({ pan: false }); } catch (e) {}
+                }
+                // 'load' ещё не значит «нарисовано»: проверяем пиксели тайлов
+                if (!sightsBaseHasPaintedTiles(layer)) {
+                    if (sizeDrift && !sightsBaseSizeRecheckUsed) {
+                        // после invalidateSize тайлы перерисовываются — даём им кадр и проверяем снова
+                        sightsBaseSizeRecheckUsed = true;
+                        setTimeout(() => {
+                            if (layer !== sightsBaseLayer) return;
+                            if (sightsBaseHasPaintedTiles(layer)) {
+                                sightsBaseRetryUsed = false;
+                                if (mapElForSize) mapElForSize.classList.remove('map-base-unavailable');
+                                setSightsMapLoadState(null);
+                            } else {
+                                handleSightsBaseFailure(layer, 'пустая отрисовка после пересчёта размера');
+                            }
+                        }, 500);
+                        return;
+                    }
+                    handleSightsBaseFailure(layer, 'пустая отрисовка');
+                    return;
+                }
+                sightsBaseRetryUsed = false;
+                const mapEl = document.getElementById('sights-leaflet-map');
+                if (mapEl) mapEl.classList.remove('map-base-unavailable');
                 setSightsMapLoadState(null);
+            };
+            let tileErrors = 0;
+            const onTileError = () => {
+                if (settled || layer !== sightsBaseLayer) return;
+                tileErrors++;
+                if (tileErrors < 3) return;
+                settled = true;
+                cleanup();
+                clearTimeout(sightsBaseLoadTimer);
+                handleSightsBaseFailure(layer, 'tileerror ×' + tileErrors);
             };
             const onLoad = () => finishLoad();
             const scheduleCheck = () => {
@@ -1864,9 +1996,11 @@
             layer.on('load', onLoad);
             layer.on('tileload', scheduleCheck);
             layer.on('tileunload', scheduleCheck);
+            layer.on('tileerror', onTileError);
             sightsBaseLoadTimer = setTimeout(() => {
                 cleanup();
                 if (layer === sightsBaseLayer && !settled) {
+                    settled = true;
                     setSightsMapLoadState('error');
                 }
             }, 20000);
@@ -1966,6 +2100,44 @@
                 return Promise.resolve(null);
             }
         }
+
+        /* Диагностика карты для будущих обращений: выполнить в консоли
+           kufSightsMapDiagnose() и прислать вывод, если карта снова станет пустой. */
+        window.kufSightsMapDiagnose = function () {
+            const mapEl = document.getElementById('sights-leaflet-map');
+            const notice = document.querySelector('.map-load-notice');
+            let canvases = 0, painted = 0, tiles = 0;
+            if (sightsBaseLayer && sightsBaseLayer._tiles) {
+                const list = Object.values(sightsBaseLayer._tiles);
+                tiles = list.length;
+                list.forEach(t => {
+                    const el = t && t.el;
+                    const canvas = el && (el.tagName === 'CANVAS' ? el : (el.querySelector ? el.querySelector('canvas') : null));
+                    if (!canvas) return;
+                    canvases++;
+                    try {
+                        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                        const data = ctx.getImageData(0, 0, Math.min(32, canvas.width), Math.min(32, canvas.height)).data;
+                        for (let i = 3; i < data.length; i += 4) { if (data[i] !== 0) { painted++; break; } }
+                    } catch (e) {}
+                });
+            }
+            return {
+                версия: (document.querySelector('meta[name="version"]') || {}).content || document.documentElement.dataset.build || 'не указана',
+                картаСоздана: !!sightsMap,
+                размерКарты: sightsMap ? sightsMap.getSize() : null,
+                размерКонтейнера: mapEl ? [mapEl.clientWidth, mapEl.clientHeight] : null,
+                архивЗагружен: !!sightsPmtilesArchive,
+                библиотеки: { leaflet: typeof L, protomaps: typeof window.protomapsL, pmtiles: typeof window.pmtiles },
+                тайлов: tiles,
+                канвасов: canvases,
+                сРисунком: painted,
+                состояниеУведомления: notice ? notice.dataset.state : null,
+                маркеров: document.querySelectorAll('.leaflet-marker-icon').length,
+                тема: document.body.classList.contains('dark-theme') ? 'тёмная' : 'светлая',
+                сезон: (document.body.className.match(/season-\w+/) || ['—'])[0]
+            };
+        };
 
         function renderSightsMapMarkers(category) {
             if (!sightsMap || !sightsMarkersLayer) return;
@@ -2388,6 +2560,7 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             bindIndexEvents();
+            resolvePwaHintPlatform();
             // Поддержка прямого перехода к конкретной достопримечательности из планировщика (?sight=...)
             let requestedSightId = null;
             try {
@@ -2632,6 +2805,17 @@
         let pwaDeferredPrompt = null;
         // var доступен при ранней инициализации языка до DOMContentLoaded.
         var pwaHintState = 'default';
+
+        /* E7: подсказка установки должна соответствовать платформе сразу, а не после клика.
+           Раньше до первого нажатия на кнопку всем показывался текст про iPhone/iPad. */
+        function resolvePwaHintPlatform() {
+            if (pwaHintState && pwaHintState !== 'default') return;
+            var isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+            var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            var isLocal = window.location.protocol === 'file:';
+            pwaHintState = isStandalone ? 'standalone' : isIos ? 'ios' : isLocal ? 'local' : 'browser';
+            updatePwaHintLanguage();
+        }
 
         function updatePwaHintLanguage() {
             const hint = document.getElementById('pwa-install-hint');

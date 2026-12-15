@@ -1188,6 +1188,8 @@
             setPlannerAria('#mobile-nav-panel', 'Мобильная навигация', 'Mobile navigation');
             setPlannerAria('#city-search-clear-btn', 'Очистить поиск', 'Clear search');
             setPlannerAria('#btn-close-weather', 'Закрыть окно погоды', 'Close weather dialog');
+            // E2 (WCAG 2.5.3): доступное имя должно содержать видимый текст (логотип, «EN», температура)
+            if (typeof window.syncAccessibleNames === 'function') window.syncAccessibleNames();
 
             // Кнопка даты поездки и открытый календарь следуют за языком интерфейса
             if (typeof updateTripDateButtonText === 'function') updateTripDateButtonText();
@@ -2864,7 +2866,7 @@
                                     </svg>
                                 </span>
                             </div>
-                            <h4 class="transport-title">${opt.icon} ${title}</h4>
+                            <h3 class="transport-title">${opt.icon} ${title}</h3>
                             <div class="transport-meta-row">
                                 <span class="transport-meta-item">${svgClock} ${time}</span>
                                 <span class="transport-meta-item">${svgTicket} ${priceLabel}</span>

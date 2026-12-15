@@ -1566,8 +1566,14 @@
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0.05em;
-            color: var(--main-color);
-            opacity: 0.8;
+            /* Контраст ≥4,5:1 (WCAG AA) в обеих темах: насыщенный оттенок вместо
+               акцентного цвета с прозрачностью 0,8 (было 3,83:1 / 2,1:1). */
+            color: var(--main-hover);
+            opacity: 1;
+        }
+
+        body.dark-theme .time-epoch-index {
+            color: var(--season-bright, #86d5ff);
         }
 
         .time-year-text {
