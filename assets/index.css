@@ -8065,3 +8065,168 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
 @media (max-width: 600px) {
   #privacy-modal .legal-return-planner { justify-content: center; align-items: center; }
 }
+
+/* ==========================================================================
+   [13. ФИЛЬТРЫ КАТЕГОРИЙ: ЧИТАЕМОСТЬ И УДОБСТВО НА ТЕЛЕФОНЕ]
+   Кнопки «Все / Архитектура / Памятники / Природа / Виадуки» в каталоге
+   и на карте: контрастные рамки, крупный текст и зона нажатия >= 44 px.
+   ========================================================================== */
+
+/* Базовые размеры: текст крупнее, кнопка выше, отступы щедрее */
+.sights-cat-tab,
+.map-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 18px;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-align: center;
+}
+
+/* Светлая тема: неактивная кнопка читается как кнопка, а не как фон */
+.sights-cat-tab:not(.active),
+.map-filter-btn:not(.active) {
+    background: #ffffff !important;
+    border: 1.5px solid rgba(15, 23, 42, 0.30) !important;
+    color: var(--text-main) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10) !important;
+}
+
+.sights-cat-tab:hover:not(.active),
+.map-filter-btn:hover:not(.active) {
+    background: #ffffff !important;
+    border-color: var(--main-color) !important;
+    color: var(--main-color) !important;
+}
+
+/* Активная кнопка: жирнее шрифт и заметное свечение */
+.sights-cat-tab.active,
+.map-filter-btn.active {
+    font-weight: 700;
+    box-shadow: 0 4px 14px var(--accent-glow) !important;
+}
+
+/* Тёмная тема: светлая рамка вместо почти невидимой */
+body.dark-theme .sights-cat-tab:not(.active),
+.dark-theme .sights-cat-tab:not(.active),
+body.dark-theme .map-filter-btn:not(.active),
+.dark-theme .map-filter-btn:not(.active) {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark-theme .sights-cat-tab:hover:not(.active),
+.dark-theme .sights-cat-tab:hover:not(.active),
+body.dark-theme .map-filter-btn:hover:not(.active),
+.dark-theme .map-filter-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-color: var(--main-color) !important;
+    color: #ffffff !important;
+}
+
+/* Клавиатурный фокус виден на обеих темах */
+.sights-cat-tab:focus-visible,
+.map-filter-btn:focus-visible {
+    outline: 2px solid var(--main-color);
+    outline-offset: 2px;
+}
+
+/* Телефон: сетка 2 колонки — подписи не сжимаются и не обрезаются,
+   «Все» занимает всю ширину как главный фильтр. */
+@media (max-width: 768px) {
+    .sights-cat-filter-tabs,
+    .sights-map-filter-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+        justify-content: stretch;
+    }
+
+    /* Плитка: иконка сверху, подпись снизу — подпись получает всю ширину
+       кнопки и не рвётся на «Архитектура (» + «12)». */
+    .sights-cat-tab,
+    .map-filter-btn {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 64px;
+        padding: 8px;
+        font-size: 0.9rem;
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+        border-radius: 14px;
+        margin: 0;
+    }
+
+    .cat-filter-ico {
+        font-size: 1.15rem;
+    }
+
+    /* «Все» — главный фильтр: на всю ширину и в одну строку с иконкой. */
+    .sights-cat-tab[data-cat="all"],
+    .map-filter-btn[data-cat="all"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 6px;
+        min-height: 48px;
+        font-size: 0.95rem;
+    }
+
+    .sights-cat-filter-tabs {
+        margin-bottom: 16px;
+    }
+
+    .sights-map-filter-bar {
+        margin-bottom: 16px;
+    }
+}
+
+/* Очень узкие экраны: чуть меньше кегль, но зона нажатия сохраняется */
+@media (max-width: 380px) {
+    .sights-cat-tab,
+    .map-filter-btn {
+        min-height: 44px;
+        padding: 9px 8px;
+        font-size: 0.88rem;
+        gap: 4px;
+    }
+}
+
+/* Иконка-эмодзи фильтра вынесена в отдельный элемент: она всегда стоит
+   слева от подписи и не переносится на отдельную строку на узких экранах. */
+.sights-cat-tab .cat-filter-ico,
+.map-filter-btn .cat-filter-ico {
+    flex: 0 0 auto;
+    font-size: 1.05em;
+    line-height: 1;
+    display: inline-block;
+}
+
+/* Подпись занимает остаток ширины и переносится по словам аккуратно. */
+.sights-cat-tab > span:not(.cat-filter-ico),
+.map-filter-btn > span:not(.cat-filter-ico) {
+    min-width: 0;
+    text-wrap: balance;
+}
+
+/* ==========================================================================
+   [14. ДЕКОРАТИВНЫЙ ГОД В КАРТОЧКЕ ЭПОХИ НА ТЕЛЕФОНЕ]
+   «Призрачный» год стоит в правом верхнем углу карточки и на узком экране
+   почти всегда уходит под бейдж и заголовок (в заголовке год и так есть:
+   «1736 год — Рождение крепости»). Поэтому на телефоне убираем его совсем,
+   а на планшетах и десктопе оставляем как декоративный акцент.
+   ========================================================================== */
+@media (max-width: 768px) {
+    .event-card-watermark {
+        display: none;
+    }
+}
