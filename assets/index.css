@@ -8230,3 +8230,84 @@ body.dark-theme .map-filter-btn:hover:not(.active),
         display: none;
     }
 }
+
+/* ==========================================================================
+   [15. ЛЕНТА ВРЕМЕНИ: СТРЕЛКИ ПЕРЕМОТКИ И «БЕЛОЕ ПОЛОТНО» ПОД ЛЕНТОЙ]
+   ========================================================================== */
+
+/* Стрелка в состоянии «листать некуда» больше не исчезает: раньше
+   opacity 0.25–0.35 на белой стеклянной кнопке делала её неотличимой от фона,
+   из-за чего казалось, что кнопки перемотки пропали. Теперь состояние
+   читается как «неактивно», но сама кнопка всегда на месте. */
+.timeline-arrow:disabled {
+    opacity: 0.55;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.timeline-arrow:disabled:hover {
+    transform: translateY(-50%);
+    border-color: var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* На телефоне доводим стрелку до 44 px и отдаём ей отступ,
+   чтобы она не наезжала на первую карточку эпохи. */
+@media (max-width: 640px) {
+    .timeline-wrapper {
+        padding: 0 48px;
+    }
+    .timeline-wrapper::before {
+        left: 44px;
+        right: 44px;
+    }
+    .timeline-arrow {
+        width: 44px;
+        height: 44px;
+    }
+    .timeline-arrow.prev { left: 2px; }
+    .timeline-arrow.next { right: 2px; }
+    .timeline-arrow svg { width: 17px; height: 17px; }
+}
+
+/* --- «Белое полотно» под лентой -------------------------------------------
+   Полоса ленты — полупрозрачная белая плашка с backdrop-filter и высоким
+   z-index. На мобильных браузерах такой слой иногда отрисовывается с
+   «залипшими» границами и белой заливкой залезает на карточку эпохи ниже.
+   Даём секции собственный слой с обрезкой по границам, опускаем z-index
+   (текст карточки теперь всегда выше фона ленты) и на телефоне убираем
+   размытие, заменив его на непрозрачный фон того же оттенка. */
+.timeline-section {
+    isolation: isolate;
+    overflow: clip;
+    z-index: 5;
+}
+
+@supports not (overflow: clip) {
+    .timeline-section {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 768px) {
+    .timeline-section {
+        background: #fdfefe;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    body.dark-theme .timeline-section,
+    .dark-theme .timeline-section {
+        background: #0f172a !important;
+    }
+}
+
+/* Текст карточки эпохи всегда выше фона полосы ленты: даже если мобильный
+   браузер отрисует фон ленты с «залипшими» границами, текст останется
+   читаемым и не будет перекрыт белым полотном. */
+.events-container {
+    position: relative;
+    z-index: 6;
+}

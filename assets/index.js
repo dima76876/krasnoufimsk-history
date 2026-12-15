@@ -390,10 +390,11 @@
             const prevBtn = document.getElementById('timeline-prev-btn');
             const nextBtn = document.getElementById('timeline-next-btn');
             if (!container) return;
-            const atStart = container.scrollLeft <= 8;
-            const atEnd = (container.scrollLeft + container.clientWidth) >= (container.scrollWidth - 8);
-            if (prevBtn) prevBtn.disabled = atStart;
-            if (nextBtn) nextBtn.disabled = atEnd;
+            const nothingToScroll = container.scrollWidth <= container.clientWidth + 2;
+            const atStart = container.scrollLeft <= 4;
+            const atEnd = (container.scrollLeft + container.clientWidth) >= (container.scrollWidth - 4);
+            if (prevBtn) prevBtn.disabled = nothingToScroll || atStart;
+            if (nextBtn) nextBtn.disabled = nothingToScroll || atEnd;
         }
 
         // Плавная свободная прокрутка ленты времени стрелками
@@ -542,6 +543,44 @@
 
             requestAnimationFrame(() => syncTimelineRail(true));
             updateTimelineArrows();
+
+            // Стрелки пересчитываем не только при прокрутке. Если первый расчёт
+            // прошёл до раскладки (ширина контейнера = 0) или страница была
+            // открыта в фоновой вкладке, обе стрелки оставались в состоянии
+            // «листать нечего» и выглядели пропавшими, пока ленту не тронешь.
+            if (typeof ResizeObserver !== 'undefined') {
+                const arrowsObserver = new ResizeObserver(() => updateTimelineArrows());
+                arrowsObserver.observe(container);
+            }
+            // Лента появляется на экране позже загрузки — пересчитываем стрелки,
+            // как только полоса реально попала во вьюпорт.
+            if (typeof IntersectionObserver !== 'undefined') {
+                const timelineSectionEl = document.getElementById('timeline');
+                if (timelineSectionEl) {
+                    const arrowsVisibilityObserver = new IntersectionObserver(
+                        () => updateTimelineArrows(),
+                        { threshold: [0, 0.05, 0.5, 1] }
+                    );
+                    arrowsVisibilityObserver.observe(timelineSectionEl);
+                }
+            }
+            // Тап/клик по полосе тоже освежает состояние стрелок: неактивная
+            // стрелка пропускает событие сквозь себя, и раньше кнопки
+            // «появлялись» только после случайного попадания в карточку эпохи.
+            const timelineWrapperEl = document.querySelector('.timeline-wrapper');
+            if (timelineWrapperEl) {
+                timelineWrapperEl.addEventListener('pointerdown', updateTimelineArrows, { passive: true });
+            }
+            window.addEventListener('orientationchange', () => setTimeout(updateTimelineArrows, 250));
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) requestAnimationFrame(updateTimelineArrows);
+            });
+            window.addEventListener('pageshow', () => requestAnimationFrame(updateTimelineArrows));
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => updateTimelineArrows());
+            }
+            requestAnimationFrame(updateTimelineArrows);
+            setTimeout(updateTimelineArrows, 400);
         }
 
         function openEvent(index, eventId, autoScroll = false) {
