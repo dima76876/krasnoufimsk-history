@@ -454,6 +454,63 @@ function updateWeatherDisplay(lang = (typeof currentLang !== 'undefined' ? curre
     if (timeEl) timeEl.textContent = formatWeatherUpdatedLabel(data, isEn);
 }
 
+/* ==========================================================================
+   БЛОКИРОВКА ПРОКРУТКИ СТРАНИЦЫ ПОД МОДАЛЬНЫМ ОКНОМ (iOS-БЕЗОПАСНАЯ)
+   Раньше здесь хватало `body { overflow:hidden; touch-action:none }`, но от этого
+   на телефоне страница дёргалась: смена touch-action и пересчёт раскладки на всю
+   длину документа, а внутренние списки окна (прогноз) переставали прокручиваться
+   пальцем. Теперь страница фиксируется со сдвигом на текущую позицию прокрутки,
+   а после закрытия позиция восстанавливается — визуально ничего не прыгает.
+   ========================================================================== */
+let pageScrollLock = null;
+
+function anyModalActive() {
+    return !!document.querySelector('.passport-modal-backdrop.active, .weather-modal-backdrop.active, #mobile-nav-panel.open, #privacy-modal.active, #sources-modal.active');
+}
+
+function lockPageScroll() {
+    if (pageScrollLock) return;
+    const body = document.body;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    pageScrollLock = {
+        y: y,
+        position: body.style.position,
+        top: body.style.top,
+        width: body.style.width,
+        overflow: body.style.overflow
+    };
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    body.classList.add('modal-open');
+}
+window.lockPageScroll = lockPageScroll;
+
+function unlockPageScroll(force = false) {
+    const body = document.body;
+    if (!pageScrollLock) {
+        if (force) body.classList.remove('modal-open');
+        return;
+    }
+    if (!force && anyModalActive()) return;
+    const saved = pageScrollLock;
+    pageScrollLock = null;
+    Object.assign(body.style, {
+        position: saved.position,
+        top: saved.top,
+        width: saved.width,
+        overflow: saved.overflow
+    });
+    body.classList.remove('modal-open');
+    try {
+        window.scrollTo({ top: saved.y, left: 0, behavior: 'instant' });
+    } catch (e) {
+        window.scrollTo(0, saved.y);
+    }
+}
+window.unlockPageScroll = unlockPageScroll;
+
 let lastWeatherDialogTrigger = null;
 function openWeatherModal() {
     const lang = typeof currentLang !== 'undefined' ? currentLang : 'ru';
@@ -464,13 +521,15 @@ function openWeatherModal() {
     lastWeatherDialogTrigger = document.activeElement;
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
-    if (document.getElementById('passport-modal')) {
-        document.body.classList.add('modal-open');
-    }
+    lockPageScroll();
     const dialog = modal.querySelector('[role="dialog"]') || modal;
     if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
     const firstFocusable = dialog.querySelector('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
-    setTimeout(() => { (firstFocusable || dialog).focus(); }, 50);
+    // preventScroll: иначе браузер на телефоне подкручивает страницу к элементу фокуса
+    setTimeout(() => {
+        const target = firstFocusable || dialog;
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    }, 50);
 }
 window.openWeatherModal = openWeatherModal;
 
@@ -480,14 +539,9 @@ function closeWeatherModal() {
         modal.classList.remove('active');
         modal.setAttribute('aria-hidden', 'true');
     }
-    const passport = document.getElementById('passport-modal');
-    const mobilePanel = document.getElementById('mobile-nav-panel');
-    if ((!passport || !passport.classList.contains('active')) &&
-        (!mobilePanel || !mobilePanel.classList.contains('open'))) {
-        document.body.classList.remove('modal-open');
-    }
+    unlockPageScroll();
     if (lastWeatherDialogTrigger && document.contains(lastWeatherDialogTrigger)) {
-        lastWeatherDialogTrigger.focus();
+        try { lastWeatherDialogTrigger.focus({ preventScroll: true }); } catch (e) { lastWeatherDialogTrigger.focus(); }
     }
     lastWeatherDialogTrigger = null;
 }

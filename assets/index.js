@@ -867,17 +867,25 @@
         let heroSeasonAnimTimer = null;
         let seasonSwitchTimer = null;
         function setSeasonTheme(season, isAuto = false) {
-            // На время подмены сезона гасим цветовые transition у всех элементов:
-            // иначе браузер ~0.3 с пересчитывает стили и заново размывает все
-            // «стеклянные» слои — это и было то самое секундное «провисание».
-            // Плавность даёт анимация фона героя (она остаётся).
-            const rootEl = document.documentElement;
-            rootEl.classList.add('season-switching');
-            clearTimeout(seasonSwitchTimer);
-            seasonSwitchTimer = setTimeout(() => rootEl.classList.remove('season-switching'), 150);
+            // Если тема уже стоит (при заходе на сайт её выставил assets/season-boot.js
+            // ещё до разбора страницы) — второй проход не нужен: ни анимация героя,
+            // ни подмена класса, ни гашение переходов. Раньше этот «второй проход»
+            // как раз и давал рывок при загрузке.
+            const seasonAlreadyApplied = document.body.classList.contains('season-' + season);
+
+            if (!seasonAlreadyApplied) {
+                // На время подмены сезона гасим цветовые transition у всех элементов:
+                // иначе браузер ~0.3 с пересчитывает стили и заново размывает все
+                // «стеклянные» слои — это и было то самое секундное «провисание».
+                // Плавность даёт анимация фона героя (она остаётся).
+                const rootEl = document.documentElement;
+                rootEl.classList.add('season-switching');
+                clearTimeout(seasonSwitchTimer);
+                seasonSwitchTimer = setTimeout(() => rootEl.classList.remove('season-switching'), 150);
+            }
 
             const hero = document.getElementById('hero');
-            if (hero) {
+            if (hero && !seasonAlreadyApplied) {
                 // Перезапуск анимации без forced reflow (void offsetWidth):
                 // синхронный пересчёт раскладки на клике тоже давал «дёрганье».
                 hero.classList.remove('season-morphing');
@@ -888,8 +896,10 @@
                 });
             }
 
-            document.body.classList.remove('season-winter', 'season-spring', 'season-summer', 'season-autumn');
-            document.body.classList.add('season-' + season);
+            if (!seasonAlreadyApplied) {
+                document.body.classList.remove('season-winter', 'season-spring', 'season-summer', 'season-autumn');
+                document.body.classList.add('season-' + season);
+            }
 
             updateSeasonText(season);
             refreshPrintMemoSeason(season);

@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (полный офлайн-пакет, 2026-12-15) */
-const CACHE = 'kuf-history-v193-offline-20261215';
+const CACHE = 'kuf-history-v194-offline-20261215';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const FONT_FILES = [
   'inter-cyrillic-ext-wght-normal.woff2',
@@ -23,7 +23,7 @@ const CORE = [
   '/assets/fonts.css',
   ...FONT_FILES.map(file => `/assets/fonts/${file}`),
   '/assets/shared.css', '/assets/index.css', '/assets/index-print.css', '/assets/planner.css', '/assets/planner-print.css',
-  '/assets/boot.js', '/assets/404.js', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/index-quiz.js', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js',
+  '/assets/boot.js', '/assets/season-boot.js', '/assets/404.js', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/index-quiz.js', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js',
   '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
   '/vendor/pdfmake.min.js', '/vendor/vfs_fonts.js'
@@ -33,7 +33,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Перезагружаем обновлённые изображения с теми же именами, минуя старый HTTP-кэш.
-    const refreshedHeroImages = new Set(['/index.html', '/planner.html', '/404.html', '/assets/boot.js', '/assets/404.js', '/assets/shared.css', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/index-quiz.js', '/assets/index.css', '/assets/index-print.css', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js', '/assets/planner.css', '/assets/planner-print.css', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp']);
+    const refreshedHeroImages = new Set(['/index.html', '/planner.html', '/404.html', '/assets/boot.js', '/assets/season-boot.js', '/assets/404.js', '/assets/shared.css', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/index-quiz.js', '/assets/index.css', '/assets/index-print.css', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js', '/assets/planner.css', '/assets/planner-print.css', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp']);
     await Promise.allSettled(CORE.map(url => cache.add(refreshedHeroImages.has(url) ? new Request(url, { cache: 'reload' }) : url)));
     await self.skipWaiting();
   })());

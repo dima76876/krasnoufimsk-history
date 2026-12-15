@@ -3225,3 +3225,9 @@ body .reveal-on-scroll { will-change:auto; }
         transition: opacity 0.2s ease-out, visibility 0.2s ease;
     }
 }
+
+/* Прокрутка внутри окна прогноза не «протекает» на страницу под ним. */
+.weather-modal-body {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: auto;
+}

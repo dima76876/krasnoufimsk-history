@@ -6250,7 +6250,10 @@
 
         body.modal-open {
             overflow: hidden !important;
-            touch-action: none !important;
+            /* touch-action: none здесь больше не нужен: страница фиксируется
+               скриптом (lockPageScroll), а из-за touch-action: none внутренние
+               списки модального окна не прокручивались пальцем и страница
+               дёргалась при открытии/закрытии. */
         }
 
         body.dark-theme .map-filter-btn.active,
@@ -8359,4 +8362,13 @@ html.season-switching *,
 html.season-switching *::before,
 html.season-switching *::after {
     transition-property: none !important;
+}
+
+/* Прокрутка внутри модальных окон не «протекает» на страницу под ними
+   и не даёт резинового отскока, который на телефоне выглядит как рывок. */
+.weather-modal-body,
+.passport-modal-body,
+.passport-modal-window {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: auto;
 }

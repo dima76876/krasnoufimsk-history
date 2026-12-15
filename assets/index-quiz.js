@@ -1303,10 +1303,14 @@ document.addEventListener('click', function (e) {
         if (mobilePanel && mobilePanel.classList.contains('open')) isModalOpen = true;
 
         if (isModalOpen) {
-            document.body.classList.add('modal-open');
+            if (typeof lockPageScroll === 'function') lockPageScroll();
+            else document.body.classList.add('modal-open');
         } else {
-            document.body.classList.remove('modal-open');
-            document.body.style.overflow = '';
+            if (typeof unlockPageScroll === 'function') unlockPageScroll();
+            else {
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+            }
         }
     }, 60);
 });
@@ -2309,8 +2313,11 @@ window.openPassportModal = function() {
     renderPassportBadges();
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    document.body.classList.add('modal-open');
+    if (typeof lockPageScroll === 'function') lockPageScroll();
+    else {
+        document.body.style.overflow = 'hidden';
+        document.body.classList.add('modal-open');
+    }
     focusDialog(modal);
 };
 
@@ -2319,8 +2326,11 @@ window.closePassportModal = function() {
     if (!modal) return;
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    document.body.classList.remove('modal-open');
+    if (typeof unlockPageScroll === 'function') unlockPageScroll();
+    else {
+        document.body.style.overflow = '';
+        document.body.classList.remove('modal-open');
+    }
     const drop = document.getElementById('passport-avatar-dropdown');
     if (drop) drop.style.display = 'none';
     restoreDialogFocus();
