@@ -803,8 +803,8 @@
                 metaColor: '#0ea5e9'
             },
             spring: {
-                ru: { title: 'СКВОЗЬ ЭПОХИ', heading: 'Цветущий город на живописном берегу реки Уфы' },
-                en: { title: 'THROUGH THE AGES', heading: 'Blooming city on the scenic banks of the Ufa River' },
+                ru: { title: 'СКВОЗЬ ЭПОХИ', heading: 'Цветущий город на берегу реки Уфы' },
+                en: { title: 'THROUGH THE AGES', heading: 'Blooming city on the banks of the Ufa River' },
                 metaColor: '#10b981'
             },
             summer: {
@@ -830,22 +830,69 @@
             if (metaTheme) metaTheme.setAttribute('content', info.metaColor);
         }
 
+        // Печатная памятка (#guide-print-sheet) на экране не видна — она нужна только
+        // при печати. От сезона в ней зависят лишь класс с палитрой и блок подсказки,
+        // поэтому при смене сезона НЕ пересобираем лист целиком (полная пересборка —
+        // это ~250 мс работы и заметное «подвисание» интерфейса), а правим два узла.
+        // Полная пересборка гарантированно выполняется перед печатью.
+        function refreshPrintMemoSeason(season) {
+            const container = document.getElementById('guide-print-sheet');
+            if (!container || !container.firstElementChild) return;
+            container.className = `guide-print-sheet print-only memo-season-${season}`;
+            if (typeof getGuideSeasonMeta !== 'function') return;
+            const isRu = typeof currentLang !== 'undefined' ? currentLang !== 'en' : true;
+            const meta = getGuideSeasonMeta(isRu);
+            const tip = container.querySelector('.memo-season-tip');
+            if (!tip || !meta) return;
+            tip.textContent = '';
+            const strong = document.createElement('strong');
+            strong.textContent = meta.seasonTipTitle + ' ';
+            tip.appendChild(strong);
+            tip.appendChild(document.createTextNode(meta.seasonTip));
+        }
+
+        function rebuildPrintMemo() {
+            if (typeof renderPrintMemo === 'function') {
+                renderPrintMemo(typeof currentLang !== 'undefined' ? currentLang : 'ru');
+            }
+        }
+        window.addEventListener('beforeprint', rebuildPrintMemo);
+        if (window.matchMedia) {
+            const printMediaQuery = window.matchMedia('print');
+            const onPrintMediaChange = (e) => { if (e.matches) rebuildPrintMemo(); };
+            if (printMediaQuery.addEventListener) printMediaQuery.addEventListener('change', onPrintMediaChange);
+            else if (printMediaQuery.addListener) printMediaQuery.addListener(onPrintMediaChange);
+        }
+
+        let heroSeasonAnimTimer = null;
+        let seasonSwitchTimer = null;
         function setSeasonTheme(season, isAuto = false) {
+            // На время подмены сезона гасим цветовые transition у всех элементов:
+            // иначе браузер ~0.3 с пересчитывает стили и заново размывает все
+            // «стеклянные» слои — это и было то самое секундное «провисание».
+            // Плавность даёт анимация фона героя (она остаётся).
+            const rootEl = document.documentElement;
+            rootEl.classList.add('season-switching');
+            clearTimeout(seasonSwitchTimer);
+            seasonSwitchTimer = setTimeout(() => rootEl.classList.remove('season-switching'), 150);
+
             const hero = document.getElementById('hero');
             if (hero) {
+                // Перезапуск анимации без forced reflow (void offsetWidth):
+                // синхронный пересчёт раскладки на клике тоже давал «дёрганье».
                 hero.classList.remove('season-morphing');
-                void hero.offsetWidth;
-                hero.classList.add('season-morphing');
-                setTimeout(() => { hero.classList.remove('season-morphing'); }, 700);
+                requestAnimationFrame(() => {
+                    hero.classList.add('season-morphing');
+                    clearTimeout(heroSeasonAnimTimer);
+                    heroSeasonAnimTimer = setTimeout(() => hero.classList.remove('season-morphing'), 500);
+                });
             }
 
             document.body.classList.remove('season-winter', 'season-spring', 'season-summer', 'season-autumn');
             document.body.classList.add('season-' + season);
 
             updateSeasonText(season);
-            if (typeof renderPrintMemo === 'function') {
-                renderPrintMemo(currentLang);
-            }
+            refreshPrintMemoSeason(season);
 
             document.querySelectorAll('.season-btn').forEach(btn => {
                 if (isAuto && btn.dataset.season === 'auto') {
@@ -857,7 +904,7 @@
                 }
             });
 
-            initParticleCanvas(season);
+            requestAnimationFrame(() => initParticleCanvas(season));
             if (typeof trackSeasonExplored === 'function') {
                 trackSeasonExplored(season);
             }

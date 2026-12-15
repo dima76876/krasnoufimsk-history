@@ -575,11 +575,27 @@ function fallbackCopy(text, toastMsg) {
     document.body.removeChild(ta);
 }
 
+let showToastTimer = null;
 function showToast(msg) {
     const toast = document.getElementById('toast-notify');
     const textEl = document.getElementById('toast-text');
+    const iconEl = document.getElementById('toast-icon');
     if (!toast || !textEl) return;
-    textEl.textContent = msg;
+
+    // Статус-эмодзи должен жить в отдельном слоте иконки. Раньше «✅» стоял
+    // в разметке тоста и приходил ЕЩЁ РАЗ в тексте сообщения — в итоге в
+    // уведомлении было две галочки (а при тексте «⚠️ …» — галочка с треугольником).
+    let text = String(msg == null ? '' : msg).trim();
+    let icon = '✅';
+    const lead = text.match(/^(✅|⚠️|⚠|❌|❎|⛔|ℹ️|ℹ|❗|❕|‼️|🔄|📄|📥|📎|📌|🔔)\s*/u);
+    if (lead) {
+        icon = lead[1];
+        text = text.slice(lead[0].length);
+    }
+    if (iconEl) iconEl.textContent = icon;
+    textEl.textContent = text;
+
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    clearTimeout(showToastTimer);
+    showToastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }

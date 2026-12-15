@@ -342,6 +342,8 @@ function renderForecastDays(daysList, lang) {
     container.innerHTML = html;
 }
 
+let weatherRenderKey = null;
+
 function updateWeatherDisplay(lang = (typeof currentLang !== 'undefined' ? currentLang : 'ru')) {
     if (!cachedWeatherState) {
         const season = getNaturalSeason();
@@ -365,6 +367,29 @@ function updateWeatherDisplay(lang = (typeof currentLang !== 'undefined' ? curre
     }
 
     const data = cachedWeatherState;
+
+    // Не перерисовываем окно, если данные и язык не изменились: раньше каждое
+    // открытие прогноза заново писало ~30 узлов DOM и заново вставляло карточки
+    // дней (это давало заметную задержку открытия и сбивало прокрутку ленты дней).
+    const renderKey = [
+        lang,
+        data.timeStr || '',
+        data.isOffline ? 1 : 0,
+        data.isCached ? 1 : 0,
+        data.current && data.current.temp,
+        data.current && data.current.feels,
+        data.current && data.current.wmo && data.current.wmo.code,
+        data.current && data.current.windMs,
+        data.current && data.current.hum,
+        data.current && data.current.precip,
+        data.current && data.current.pressure,
+        (data.daysList || []).map(d => (d.high + '/' + d.low + '/' + (d.symCode || d.code || ''))).join(',')
+    ].join('|');
+    if (renderKey === weatherRenderKey && document.getElementById('weather-modal-main-icon')) {
+        return;
+    }
+    weatherRenderKey = renderKey;
+
     const isEn = lang === 'en';
     const tempStr = (data.current.temp > 0 ? '+' : '') + data.current.temp + '°C';
 
@@ -432,8 +457,7 @@ function updateWeatherDisplay(lang = (typeof currentLang !== 'undefined' ? curre
 let lastWeatherDialogTrigger = null;
 function openWeatherModal() {
     const lang = typeof currentLang !== 'undefined' ? currentLang : 'ru';
-    if (!cachedWeatherState) updateWeatherDisplay(lang);
-    else updateWeatherDisplay(lang);
+    updateWeatherDisplay(lang);
 
     const modal = document.getElementById('weather-modal-backdrop');
     if (!modal) return;

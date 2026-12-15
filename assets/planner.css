@@ -3214,3 +3214,14 @@ body.page-is-scrolling .ambient-glow-orb { animation-play-state:paused; }
 body .reveal-on-scroll { will-change:auto; }
 
 /* Стили печати вынесены в assets/planner-print.css (media="print") */
+
+/* Окно прогноза на телефоне: без полноэкранного backdrop-filter.
+   Он вызывал секундное «провисание» при открытии прогноза. */
+@media (max-width: 768px) {
+    .weather-modal-backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(15, 23, 42, 0.82);
+        transition: opacity 0.2s ease-out, visibility 0.2s ease;
+    }
+}

@@ -8311,3 +8311,52 @@ body.dark-theme .map-filter-btn:hover:not(.active),
     position: relative;
     z-index: 6;
 }
+
+/* ==========================================================================
+   [16. ПЛАВНОСТЬ: ПЕРЕКЛЮЧЕНИЕ СЕЗОНА И ОКНО ПРОГНОЗА
+   ========================================================================== */
+
+/* Фейд фона героя — только прозрачность.
+   Анимация filter: blur(4px) на полноэкранном фоне заставляла браузер
+   размывать весь экран каждый кадр: на телефоне это и выглядело как
+   «всё дёргается и провисает» на секунду. */
+.hero.season-morphing::before {
+    animation: heroSeasonFadeLight 0.45s ease-out;
+}
+
+@keyframes heroSeasonFadeLight {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}
+
+/* Заголовок интро: резервируем две строки, чтобы блок не прыгал,
+   если в каком-то сезоне или языке текста окажется меньше. */
+#intro-heading {
+    min-height: 3.4em;
+}
+
+/* Окно прогноза на телефоне: убираем полноэкранное размытие подложки —
+   именно оно давало секундную задержку при открытии. */
+@media (max-width: 768px) {
+    .weather-modal-backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(15, 23, 42, 0.82);
+        transition: opacity 0.2s ease-out, visibility 0.2s ease;
+    }
+
+    .weather-modal-window {
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease;
+    }
+}
+
+/* На время смены сезона гасим цветовые переходы: без этого браузер ~0.3 с
+   пересчитывает стили всей страницы и заново размывает «стеклянные» слои,
+   что на телефоне выглядит как секундное «провисание» интерфейса.
+   Анимация фона героя при этом сохраняется — плавность остаётся. */
+html.season-switching,
+html.season-switching *,
+html.season-switching *::before,
+html.season-switching *::after {
+    transition-property: none !important;
+}
