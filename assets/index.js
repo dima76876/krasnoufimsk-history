@@ -1,4 +1,90 @@
 /* Extracted from index.html for separate browser caching (fixed build 2026-10-18). */
+/* Ленивая загрузка викторины (бывший assets/quiz-boot.js, влит 18.12.2026).
+   Логика викторины подключается по требованию: адрес #quiz, клик по ссылке на
+   викторину, секция у экрана, печать или свободное время после загрузки.
+   До загрузки работают заглушки renderQuiz()/renderPrintMemo(). */
+(function () {
+    var state = 'idle';           // idle | loading | ready
+    var wantPrintMemo = false;
+    var printLang = 'ru';
+
+    // Заглушки: index.js вызывает renderQuiz() и renderPrintMemo() при инициализации.
+    window.renderQuiz = window.renderQuiz || function () {};
+    window.renderPrintMemo = function (lang) {
+        // Запоминаем запрос: настоящая памятка отрисуется сразу после загрузки викторины.
+        // Саму загрузку здесь не запускаем — index.js зовёт эту функцию при инициализации.
+        wantPrintMemo = true;
+        if (lang) printLang = lang;
+    };
+
+    function onReady() {
+        state = 'ready';
+        try { if (typeof renderQuiz === 'function') renderQuiz(); } catch (e) {}
+        if (wantPrintMemo && typeof renderPrintMemo === 'function') {
+            try { renderPrintMemo(printLang); } catch (e) {}
+        }
+        try { document.dispatchEvent(new CustomEvent('kuf:quiz-ready')); } catch (e) {}
+    }
+
+    function load() {
+        if (state !== 'idle') return;
+        state = 'loading';
+        var s = document.createElement('script');
+        s.src = 'assets/index-quiz.min.js';
+        s.async = true;
+        s.onload = onReady;
+        s.onerror = function () { state = 'idle'; };
+        (document.head || document.documentElement).appendChild(s);
+    }
+    window.kufLoadQuiz = load;
+
+    // 1. Пришли сразу к викторине
+    if (location.hash === '#quiz') load();
+    window.addEventListener('hashchange', function () {
+        if (location.hash === '#quiz') load();
+    });
+
+    // 2. Клик по элементу, ведущему к викторине (навигация, кнопка старта)
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#btn-toggle-quiz, a[href="#quiz"], [data-scroll-target="quiz"], [data-mobile-target="quiz"]')) load();
+    }, true);
+
+    // 2b. Собирается печатать (Ctrl+P или кнопка печати) — викторина нужна для памятки
+    document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) load();
+    }, true);
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('.btn-print-cert, .btn-print-guide, [data-print]')) load();
+    }, true);
+    window.addEventListener('beforeprint', load);
+
+    // 3. Секция викторины подходит к экрану
+    function watchSection() {
+        var quiz = document.getElementById('quiz');
+        if (!quiz || state !== 'idle') return;
+        if (!('IntersectionObserver' in window)) return;
+        var io = new IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+                if (entries[i].isIntersecting) { io.disconnect(); load(); return; }
+            }
+        }, { rootMargin: '400px 0px' });
+        io.observe(quiz);
+    }
+
+    // 4. В свободное время после загрузки страницы
+    function schedule() {
+        watchSection();
+        if (state !== 'idle') return;
+        if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 3000 });
+        else window.setTimeout(load, 1500);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
+})();
+
 // Предотвращение нежелательного автоскролла браузерами при загрузке страницы
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
@@ -251,6 +337,11 @@
             setAria('#sights-search-clear-btn', 'Очистить поиск', 'Clear search');
             setAria('#sights-custom-trigger', 'Открыть список достопримечательностей', 'Open the list of attractions');
             setAria('.sights-map-btn-reset', 'Сбросить масштаб и показать весь город', 'Reset zoom and show the whole town');
+            setAria('.kuf-viewer-reset', 'Показать все объекты', 'Show all sites');
+            setAria('.sights-map-reset-control-btn', 'Показать все объекты', 'Show all sites');
+            if (typeof window.localizeSightsMapControls === 'function') window.localizeSightsMapControls();
+            setAria('#sights-map-zoom-open', 'Открыть карту на весь экран', 'Open map full screen');
+            setAria('.sights-map-zoom-btn', 'Открыть карту на весь экран', 'Open map full screen');
             setAria('#sights-leaflet-map', 'Интерактивная карта достопримечательностей Красноуфимска', 'Interactive map of Krasnoufimsk attractions');
             const sightNavBtns = document.querySelectorAll('.sights-nav-btn');
             if (sightNavBtns[0]) { sightNavBtns[0].setAttribute('aria-label', lang === 'en' ? 'Previous attraction' : 'Предыдущий объект'); sightNavBtns[0].setAttribute('title', lang === 'en' ? 'Previous attraction' : 'Предыдущий объект'); }
@@ -958,12 +1049,51 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
+            // Частицы создаём только после того, как холст получил настоящий размер.
+            // Раньше массив собирался до первого замера, т.е. в координатах 300×150
+            // (размер canvas по умолчанию) — и весь «снег» сбивался в левый верхний
+            // угол, пока следующий кадр не выставлял clientWidth/clientHeight.
+            let particles = [];
+
+            function makeParticles(width, height) {
+                const count = window.innerWidth < 768 ? 17 : 38;
+                return Array.from({ length: count }, (_, i) => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: 1.5 + Math.random() * 2.4,
+                    speedY: 0.25 + Math.random() * 0.45,
+                    speedX: (Math.random() - 0.5) * 0.34,
+                    opacity: 0.3 + Math.random() * 0.4,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.012,
+                    phase: Math.random() * Math.PI * 2,
+                    detail: i % 4 === 0
+                }));
+            }
+
             function resize() {
                 const hero = document.getElementById('hero');
-                canvas.width = hero ? hero.clientWidth : window.innerWidth;
-                canvas.height = hero ? hero.clientHeight : window.innerHeight;
+                const width = Math.max(1, hero ? hero.clientWidth : window.innerWidth);
+                const height = Math.max(1, hero ? hero.clientHeight : window.innerHeight);
+                const prevWidth = canvas.width;
+                const prevHeight = canvas.height;
+                canvas.width = width;
+                canvas.height = height;
+                if (!particles.length || prevWidth <= 1 || prevHeight <= 1) {
+                    // Первый замер (или холст был «нулевым») — раскладываем заново.
+                    particles = makeParticles(width, height);
+                } else if (prevWidth !== width || prevHeight !== height) {
+                    // Обычное изменение размера окна: переносим частицы пропорционально,
+                    // чтобы они не выпрыгивали за границы и не собирались в углу.
+                    particles.forEach(p => {
+                        p.x = (p.x / prevWidth) * width;
+                        p.y = (p.y / prevHeight) * height;
+                    });
+                }
             }
-            resize();
+            // Замер холста — после отрисовки первого кадра (без принудительной
+            // компоновки в момент загрузки), а частицы рождаются уже внутри resize().
+            if (window.requestAnimationFrame) requestAnimationFrame(resize); else resize();
             if (window.__particleResizeHandler) window.removeEventListener('resize', window.__particleResizeHandler);
             window.__particleResizeHandler = resize;
             window.addEventListener('resize', resize);
@@ -972,19 +1102,6 @@
             window.kufPauseHeroParticles = function (ms) {
                 particlePausedUntil = performance.now() + (typeof ms === 'number' ? ms : 400);
             };
-            const count = window.innerWidth < 768 ? 17 : 38;
-            const particles = Array.from({ length: count }, (_, i) => ({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                radius: 1.5 + Math.random() * 2.4,
-                speedY: 0.25 + Math.random() * 0.45,
-                speedX: (Math.random() - 0.5) * 0.34,
-                opacity: 0.3 + Math.random() * 0.4,
-                rotation: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() - 0.5) * 0.012,
-                phase: Math.random() * Math.PI * 2,
-                detail: i % 4 === 0
-            }));
             let lastTime = null;
 
             function draw(time) {
@@ -999,6 +1116,7 @@
                 const step = lastTime === null ? 1 : Math.min((time - lastTime) / 16.67, 3);
                 lastTime = time;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (!particles.length) { particleAnimId = requestAnimationFrame(draw); return; }
                 particles.forEach(p => {
                     ctx.save();
                     ctx.translate(p.x, p.y);
@@ -1571,6 +1689,8 @@
            ========================================================================== */
         let sightsMap = null;
         let sightsMarkersLayer = null;
+        // Как только посетитель сам двинул карту, авто-вписывание больше не повторяем.
+        let sightsUserMoved = false;
         let sightsMarkersMap = {};
         let currentMapFilter = 'all';
         let sightsBaseLayer = null;
@@ -2029,6 +2149,53 @@
             }, { once: true });
         }
 
+        /* v214: дефолтные подписи Leaflet у кнопок «+» и «−» — английские
+           («Zoom in» / «Zoom out»). Переводим их на язык сайта и при создании
+           карты, и при каждом переключении языка. */
+        function localizeSightsMapControls() {
+            const dict = (typeof i18n !== 'undefined' && i18n[currentLang]) || {};
+            const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+            const zoomIn = dict.mapZoomInTitle || (isEn ? 'Zoom in' : 'Увеличить');
+            const zoomOut = dict.mapZoomOutTitle || (isEn ? 'Zoom out' : 'Уменьшить');
+            document.querySelectorAll('#sights-leaflet-map').forEach(function (root) {
+                const zin = root.querySelector('.leaflet-control-zoom-in');
+                const zout = root.querySelector('.leaflet-control-zoom-out');
+                if (zin) { zin.title = zoomIn; zin.setAttribute('aria-label', zoomIn); }
+                if (zout) { zout.title = zoomOut; zout.setAttribute('aria-label', zoomOut); }
+            });
+        }
+        window.localizeSightsMapControls = localizeSightsMapControls;
+
+        /* Кнопка «↻» в левом верхнем углу карты — сразу под «+» и «−». */
+        function addSightsMapResetControl(map) {
+            if (!map || typeof L === 'undefined' || map.__kufResetControl) return;
+            const ResetControl = L.Control.extend({
+                options: { position: 'topleft' },
+                onAdd: function () {
+                    const dict = (typeof i18n !== 'undefined' && i18n[currentLang]) ? i18n[currentLang] : {};
+                    const label = dict.mapResetViewTitle ||
+                        ((typeof currentLang !== 'undefined' && currentLang === 'en') ? 'Show all sites' : 'Показать все объекты');
+                    const bar = L.DomUtil.create('div', 'leaflet-bar sights-map-reset-control');
+                    const link = L.DomUtil.create('a', 'sights-map-reset-control-btn', bar);
+                    link.href = '#';
+                    link.setAttribute('role', 'button');
+                    link.setAttribute('aria-label', label);
+                    link.title = label;
+                    link.innerHTML = '↻';
+                    L.DomEvent.disableClickPropagation(bar);
+                    L.DomEvent.on(link, 'click', function (ev) {
+                        L.DomEvent.preventDefault(ev);
+                        L.DomEvent.stopPropagation(ev);
+                        if (typeof window.resetSightsMapView === 'function') window.resetSightsMapView();
+                    });
+                    return bar;
+                }
+            });
+            map.addControl(new ResetControl());
+            map.__kufResetControl = true;
+            localizeSightsMapControls();
+        }
+
         function lazyInitSightsMap() {
             const card = document.getElementById('sights-map-card') || document.getElementById('sights-leaflet-map');
             if (!card || !('IntersectionObserver' in window)) { initSightsMap(); return; }
@@ -2071,10 +2238,20 @@
                     maxBounds: SIGHTS_MAP_BOUNDS,
                     maxBoundsViscosity: 0.85,
                     scrollWheelZoom: false,
+                    // Дробный зум: иначе общий охват 27 объектов прилипает к целому
+                    // уровню и по краям остаются заметные пустые поля.
+                    zoomSnap: 0,
+                    zoomDelta: 1,
                     attributionControl: true
                 });
                 sightsMap.attributionControl.setPrefix(false);
+                // Экземпляр карты доступен снаружи этого блока: он нужен окну
+                // полноэкранного просмотра (KufViewer, режим mode: 'map').
+                window.sightsMap = sightsMap;
                 // На узких экранах кнопки масштаба не должны перекрывать открытую карточку.
+                sightsMap.on('dragstart', () => { sightsUserMoved = true; });
+                mapEl.addEventListener('pointerdown', () => { sightsUserMoved = true; }, { passive: true });
+                mapEl.addEventListener('touchstart', () => { sightsUserMoved = true; }, { passive: true });
                 sightsMap.on('popupopen', () => mapEl.classList.add('sight-popup-open'));
                 sightsMap.on('popupclose', () => mapEl.classList.remove('sight-popup-open'));
 
@@ -2095,6 +2272,17 @@
 
                 sightsMarkersLayer = L.layerGroup().addTo(sightsMap);
                 renderSightsMapMarkers(currentMapFilter);
+                // Первый вид — не центр с фиксированным зумом, а охват всех меток.
+                addSightsMapResetControl(sightsMap);
+                const fitHome = function () {
+                    if (!sightsMap || sightsUserMoved) return;
+                    sightsMap.invalidateSize({ pan: false });
+                    fitSightsMapToObjects(sightsMap, false);
+                };
+                fitHome();
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitHome);
+                setTimeout(fitHome, 350);
+                setTimeout(fitHome, 1200);
                 if (!sightsBaseLayer) setSightsMapLoadState('error');
                 // После изменения размера контейнера Leaflet пересчитывает размер и видимые тайлы.
                 if ('ResizeObserver' in window) {
@@ -2226,8 +2414,42 @@
             }
         };
 
-        window.resetSightsMapView = function() {
-            return filterSightsMap('all');
+        /* Единый «домашний» вид карты: все 27 объектов — и центр города, и
+           загородные метки (виадуки в сторону Пудлингового на юге). */
+        function fitSightsMapToObjects(map, animate) {
+            if (!map || typeof L === 'undefined') return false;
+            const points = sightsData
+                .filter(s => s && s.lat && s.lon)
+                .map(s => [parseFloat(s.lat), parseFloat(s.lon)]);
+            if (!points.length) return false;
+            try { map.closePopup(); } catch (e) {}
+            // Страховка: общий охват должен считаться без привязки к целым уровням.
+            try { map.options.zoomSnap = 0; } catch (e) {}
+            map.fitBounds(L.latLngBounds(points), {
+                paddingTopLeft: [30, 30],
+                paddingBottomRight: [30, 30],
+                maxZoom: 15,
+                animate: !!animate,
+                duration: animate ? 0.45 : 0
+            });
+            return true;
+        }
+        window.fitSightsMapToObjects = fitSightsMapToObjects;
+
+        window.resetSightsMapView = function(animate) {
+            const run = function () {
+                if (!sightsMap) return;
+                currentMapFilter = 'all';
+                document.querySelectorAll('.map-filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
+                });
+                renderSightsMapMarkers('all');
+                sightsMap.invalidateSize({ pan: false });
+                sightsUserMoved = false;
+                fitSightsMapToObjects(sightsMap, animate !== false);
+            };
+            if (!sightsMap) return initSightsMap().then(run);
+            return run();
         };
 
         window.focusSightFromMap = function(id) {
@@ -2679,8 +2901,18 @@
                 setSeasonTheme(natSeason, true);
             }
 
-            // Первичный запрос актуальной погоды и прогноза Красноуфимска
-            fetchKrasnoufimskWeather();
+            // Первичный запрос актуальной погоды и прогноза Красноуфимска.
+            // v216: внешний API (met.no / open-meteo) не должен конкурировать за канал
+            // с CSS и шрифтами первого экрана — уходим в свободное время после load.
+            (function scheduleWeatherFetch() {
+                const run = function () { try { fetchKrasnoufimskWeather(); } catch (e) {} };
+                const start = function () {
+                    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 });
+                    else window.setTimeout(run, 800);
+                };
+                if (document.readyState === 'complete') start();
+                else window.addEventListener('load', start);
+            })();
 
             // Автоматическое открытие служебных модальных окон по прямой ссылке с хэшем
             const openHashModal = function() {
@@ -2829,7 +3061,12 @@
                 progress: { sights_viewed: [], timeline_viewed: [], seasons_viewed: [], map_markers_viewed: [] }
             };
             const nameInput = document.getElementById('cert-name-input');
-            if (nameInput) nameInput.value = '';
+            if (nameInput) {
+                nameInput.value = '';
+                // После сброса данных возвращаем подсветку пустой строки в дипломе.
+                if (typeof updateDiplomaPreview === 'function') updateDiplomaPreview(false);
+                else if (typeof certSyncNameField === 'function') certSyncNameField();
+            }
             if (typeof renderPassportBadges === 'function') renderPassportBadges();
             if (typeof updatePassportBadgeCount === 'function') updatePassportBadgeCount();
             initCookieBanner();
@@ -3029,7 +3266,16 @@
             } catch (e) { /* защитный код — не ломаем страницу */ }
             finally { headerFitGuardRunning = false; }
         }
-        window.addEventListener('load', function() { scheduleHeaderFitGuard(0); });
+        window.addEventListener('load', function() {
+            // Замер шапки — это чтение вёрстки. В момент загрузки он попадал в критический
+            // путь и давал «принудительную компоновку» в отчёте Lighthouse. Отдаём его
+            // в свободное время: результат тот же, но без лишнего пересчёта в критический момент.
+            if (window.requestIdleCallback) {
+                requestIdleCallback(function() { scheduleHeaderFitGuard(0); }, { timeout: 900 });
+            } else {
+                setTimeout(function() { scheduleHeaderFitGuard(0); }, 200);
+            }
+        });
         window.addEventListener('resize', function() { scheduleHeaderFitGuard(80); });
         window.addEventListener('orientationchange', function() { scheduleHeaderFitGuard(120); });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { scheduleHeaderFitGuard(0); });
@@ -3056,4 +3302,102 @@
     menu.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
     document.addEventListener('click', e => { if (!root.contains(e.target)) closeMenu(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); button.focus(); } });
+})();
+
+/* ==========================================================================
+   ПОЛНОЭКРАННЫЙ ПРОСМОТР КАРТЫ
+
+   Окно и вся механика (шаг 25 %, колесо мыши, сброс на 100 %, перетаскивание,
+   ✕ / Esc / клик по фону) берутся из общего модуля KufViewer в shared.js —
+   того же, что у диплома. Отличие режима mode: 'map' только в том, что внутрь
+   окна переезжает живая карта Leaflet, а масштаб меняется дробным зумом карты.
+   ========================================================================== */
+let sightsMapViewer = null;
+
+/* Экземпляр карты: внутри файла он объявлен в области видимости скрипта, но
+   обращаемся через безопасный аксессор — так код не зависит от места объявления. */
+function currentSightsMap() {
+    try {
+        if (typeof sightsMap !== 'undefined' && sightsMap) return sightsMap;
+    } catch (e) { /* вне области видимости — берём ссылку из window */ }
+    return window.sightsMap || null;
+}
+
+function ensureSightsMap() {
+    const map = currentSightsMap();
+    if (map) return Promise.resolve(map);
+    if (typeof initSightsMap === 'function') return Promise.resolve(initSightsMap());
+    if (typeof window.lazyInitSightsMap === 'function') {
+        try { window.lazyInitSightsMap(); } catch (e) {}
+    }
+    return Promise.resolve(currentSightsMap());
+}
+
+function getSightsMapViewer() {
+    if (!sightsMapViewer && window.KufViewer) {
+        sightsMapViewer = window.KufViewer.create({
+            modal: 'map-viewer',
+            stage: 'map-viewer-stage',
+            level: 'map-viewer-level',
+            mode: 'map',
+            min: 0.5,
+            // До 1000 %: видно мелкие улицы, переулки и подписи на карте.
+            max: 10,
+            // 25 % до 400 %, дальше шаг 50 % — иначе до предела слишком долго.
+            step: 0.25,
+            stepLarge: 0.5,
+            stepLargeFrom: 4,
+            getMap: () => currentSightsMap(),
+            // 100 % и кнопка сброса — единый охват всех объектов, как на странице.
+            fitHome: (map, animate) => {
+                if (typeof window.fitSightsMapToObjects === 'function') {
+                    window.fitSightsMapToObjects(map, animate);
+                }
+            }
+        });
+    }
+    return sightsMapViewer;
+}
+
+function openSightsMapViewer(returnFocus) {
+    const viewer = getSightsMapViewer();
+    if (!viewer) return;
+    // Карта могла ещё не подняться (ленивая инициализация) — сначала дожидаемся её.
+    ensureSightsMap().then(() => {
+        if (!currentSightsMap()) return;   // без рабочей карты окно не открываем
+        // Фокус после закрытия — на карту или на кнопку «Увеличить».
+        viewer.open(returnFocus || document.getElementById('sights-leaflet-map'));
+    }).catch(() => {});
+}
+
+(function bindSightsMapViewer() {
+    const openBtn = document.getElementById('sights-map-zoom-open');
+    if (openBtn) openBtn.addEventListener('click', () => openSightsMapViewer(openBtn));
+
+    const mapEl = document.getElementById('sights-leaflet-map');
+    if (!mapEl) return;
+
+    // Клик по самой карте тоже раскрывает её на весь экран. Чтобы это не мешало
+    // обычной работе с картой, окно не открывается при клике по маркеру,
+    // попапу или элементу управления, после перетаскивания, на тач-экранах
+    // (там касание — это панорамирование) и если в этот момент открыта карточка
+    // объекта: первый клик просто закрывает её.
+    let downX = 0, downY = 0, moved = false, popupWasOpen = false;
+
+    mapEl.addEventListener('pointerdown', (e) => {
+        downX = e.clientX; downY = e.clientY; moved = false;
+        popupWasOpen = mapEl.classList.contains('sight-popup-open');
+    }, true);
+
+    mapEl.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) moved = true;
+    }, true);
+
+    mapEl.addEventListener('click', (e) => {
+        if (!currentSightsMap() || moved || popupWasOpen) { popupWasOpen = false; return; }
+        if (e.button && e.button !== 0) return;
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+        if (e.target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-control, button, a')) return;
+        openSightsMapViewer(mapEl);
+    });
 })();

@@ -36,7 +36,8 @@ body {
 }
 
 /* Осень (по умолчанию) */
-body.season-autumn {
+body.season-autumn,
+html[data-boot-season="autumn"] body {
     --main-color: #b34a0c;
     --main-hover: #8f3a08;
     --season-bright: #ffb279;
@@ -44,7 +45,8 @@ body.season-autumn {
 }
 
 /* Зима */
-body.season-winter {
+body.season-winter,
+html[data-boot-season="winter"] body {
     --main-color: #0369a1;
     --main-hover: #075985;
     --season-bright: #86d5ff;
@@ -57,7 +59,8 @@ body.season-winter {
 }
 
 /* Весна */
-body.season-spring {
+body.season-spring,
+html[data-boot-season="spring"] body {
     --main-color: #14722f;
     --main-hover: #115e28;
     --season-bright: #86e8a6;
@@ -70,7 +73,8 @@ body.season-spring {
 }
 
 /* Лето */
-body.season-summer {
+body.season-summer,
+html[data-boot-season="summer"] body {
     --main-color: #0f766e;
     --main-hover: #115e59;
     --season-bright: #72e4d6;
@@ -167,13 +171,28 @@ button.weather-pill {
     }
 }
 
-/* На время переключения светлой/тёмной темы гасим цветовые переходы у всех
-   элементов: иначе браузер ~0.3 с пересчитывает стили и заново перерисовывает
-   всю страницу кадр за кадром — это и выглядело как «провисание» интерфейса.
-   Класс ставится на <html> в момент клика и снимается после перекраски. */
-html.theme-switching,
-html.theme-switching *,
-html.theme-switching *::before,
-html.theme-switching *::after {
-    transition-property: none !important;
+/* Плавная смена светлой/тёмной темы.
+   Пока идёт переключение, у всех элементов включён короткий переход по цвету:
+   фон, текст, рамки, тени и заливки «перетекают» за 0,32 с вместо мгновенного
+   щелчка. В списке только свойства отрисовки — transform/filter не входят,
+   поэтому раскладка не пересчитывается и «провисания» из прошлых версий нет.
+   Класс ставится на <html> в момент клика и снимается, когда переход закончился. */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition-property: background-color, color, border-color, box-shadow, outline-color, fill, stroke, stop-color !important;
+    transition-duration: 0.32s !important;
+    transition-timing-function: ease !important;
+    transition-delay: 0s !important;
+}
+
+/* Для тех, кто просил уменьшить движение, смена темы остаётся мгновенной. */
+@media (prefers-reduced-motion: reduce) {
+    html.theme-transitioning,
+    html.theme-transitioning *,
+    html.theme-transitioning *::before,
+    html.theme-transitioning *::after {
+        transition-property: none !important;
+    }
 }

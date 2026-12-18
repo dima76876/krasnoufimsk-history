@@ -940,6 +940,7 @@
                 rowMuseums: 'Музеи и выставки:',
                 rowSouvenirs: 'Сувениры и гостинцы:',
                 btnNavigator: 'Построить маршрут в Яндекс.Картах',
+                btnSchedules: 'Проверить расписание в Яндекс Расписаниях',
                 programTitle: 'Рекомендуемая программа в Красноуфимске',
                 weatherModalTitle: 'Погода в Красноуфимске',
                 weatherCoords: 'Свердловская область • 56,6° с.ш., 57,8° в.д.',
@@ -1050,6 +1051,7 @@
                 rowMuseums: 'Museums & exhibitions:',
                 rowSouvenirs: 'Souvenirs & treats:',
                 btnNavigator: 'Build route in Yandex Maps',
+                btnSchedules: 'Check the timetable in Yandex Schedules',
                 programTitle: 'Recommended itinerary in Krasnoufimsk',
                 weatherModalTitle: 'Weather in Krasnoufimsk',
                 weatherCoords: 'Sverdlovsk Oblast • 56.6° N, 57.8° E',
@@ -3766,33 +3768,91 @@
         /* =========================================================================
            9. ПРЯМОЙ МАРШРУТ В ЯНДЕКС КАРТАХ И РАСПИСАНИЯ
            ========================================================================= */
+        /* Две кнопки в блоке сметы:
+           • «Проверить расписание» (#btn-open-rasp) — есть всегда, ведёт на Яндекс Расписания;
+           • «Построить маршрут» (#btn-open-navigator) — только если в расчёте есть дорога
+             (автомобильный вариант без roadCheckStatus === 'no_road'). */
         function updateNavigatorLink(city) {
-            const btn = document.getElementById('btn-open-navigator');
-            if (!btn || !city) return;
+            const routeBtn = document.getElementById('btn-open-navigator');
+            const raspBtn = document.getElementById('btn-open-rasp');
+            if (!city) return;
+
             const transportOpt = (city.options && (city.options[selectedTransportIndex] || city.options[0])) || null;
             const type = transportOpt ? transportOpt.type : 'verify_transport';
             const isFlightLeg = typeof type === 'string' && type.startsWith('plane_');
+            // v215: в смете остаётся ровно одна кнопка под выбранный транспорт.
+            // Дорожные варианты — личный автомобиль (car) и карпулинг (carpool):
+            // им нужен только маршрут в Картах. Поезд, автобус, перелёт и прочие
+            // связки маршрут не строят — им нужна только строчка расписания.
+            const ROAD_TRANSPORT_MODES = ['car', 'carpool'];
+            const isRoadMode = ROAD_TRANSPORT_MODES.indexOf(type) !== -1;
             const isNoRoad = (city.roadCheckStatus === 'no_road');
-            const isPublic = isNoRoad || type !== 'car';
-            const label = btn.querySelector('[data-lang="btnNavigator"]');
-            if (isPublic) {
+            // Маршрут нужен и выбранному дорожному способу, и реально существующей дороге.
+            const hasRoad = isRoadMode && !isNoRoad;
+            const plannerDict = (typeof i18nPlanner !== 'undefined' && i18nPlanner[currentLang]) || null;
+
+            const fromName = (city.name && (city.name.ru || city.name.en)) ? (city.name.ru || city.name.en) : '';
+            const toName = (isFlightLeg && fromName !== 'Екатеринбург') ? 'Екатеринбург' : 'Красноуфимск';
+
+            // 1. Расписание — показываем всегда и обновляем ссылку под город и дату.
+            if (raspBtn) {
                 const raspUrl = new URL('https://rasp.yandex.ru/search/');
-                const fromName = (city.name && (city.name.ru || city.name.en)) ? (city.name.ru || city.name.en) : '';
-                const toName = (isFlightLeg && fromName !== 'Екатеринбург') ? 'Екатеринбург' : 'Красноуфимск';
                 if (fromName) raspUrl.searchParams.set('fromName', fromName);
                 raspUrl.searchParams.set('toName', toName);
                 if (tripDate) raspUrl.searchParams.set('when', tripDate);
-                btn.href = raspUrl.toString();
-                if (label) label.textContent = currentLang === 'en' ? 'Check the timetable in Yandex Schedules' : 'Проверить расписание в Яндекс Расписаниях';
-                btn.setAttribute('aria-label', isFlightLeg
-                    ? (currentLang === 'en' ? 'Check flight and ground-connection timetables; this does not build a single navigator route' : 'Проверить расписания перелёта и наземной стыковки; единый маршрут в навигаторе не строится')
+                raspBtn.href = raspUrl.toString();
+                // v215: на авто и карпулинге расписание не нужно — прячем его совсем,
+                // чтобы в смете осталась одна точная кнопка. Для рейсового транспорта
+                // (и для направлений без дороги) расписание — единственная и главная.
+                raspBtn.hidden = hasRoad;
+                raspBtn.classList.toggle('btn-budget-primary', !hasRoad);
+                raspBtn.classList.toggle('btn-budget-secondary', hasRoad);
+                const raspLabel = raspBtn.querySelector('[data-lang="btnSchedules"]');
+                // Подпись берём из словаря планировщика: раньше здесь были зашиты
+                // строки, и они расходились с i18nPlanner при смене языка.
+                if (raspLabel && plannerDict && plannerDict.btnSchedules) {
+                    raspLabel.textContent = plannerDict.btnSchedules;
+                }
+                raspBtn.setAttribute('aria-label', isFlightLeg
+                    ? (currentLang === 'en' ? 'Check flight and ground-connection timetables; this does not build a single navigator route' : 'Проверить расписания перелёта и наземной связки — это не построение единого маршрута в навигаторе')
                     : (currentLang === 'en' ? 'Check the public-transport timetable for your travel date' : 'Проверить расписание общественного транспорта на дату поездки'));
-                return;
             }
-            btn.href = `https://yandex.ru/maps/?rtext=${city.lat},${city.lon}~56.6160,57.7660&rtt=auto`;
-            if (label) label.textContent = currentLang === 'en' ? 'Build the road route in Yandex Maps' : 'Построить дорожный маршрут в Яндекс.Картах';
-            btn.setAttribute('aria-label', currentLang === 'en' ? 'Build the road route to Krasnoufimsk in Yandex Maps' : 'Построить дорожный маршрут до Красноуфимска в Яндекс.Картах');
+
+            // 2. Маршрут — только когда дорога действительно есть.
+            if (routeBtn) {
+                if (!hasRoad) {
+                    routeBtn.hidden = true;
+                    return;
+                }
+                routeBtn.hidden = false;
+                routeBtn.href = `https://yandex.ru/maps/?rtext=${city.lat},${city.lon}~56.6160,57.7660&rtt=auto`;
+                const label = routeBtn.querySelector('[data-lang="btnNavigator"]');
+                if (label && plannerDict && plannerDict.btnNavigator) {
+                    label.textContent = plannerDict.btnNavigator;
+                }
+                routeBtn.setAttribute('aria-label', currentLang === 'en'
+                    ? 'Build the route to Krasnoufimsk in Yandex Maps'
+                    : 'Построить маршрут до Красноуфимска в Яндекс Картах');
+            }
         }
+
+        /* Небольшой публичный хук для отладки и автотестов планировщика:
+           kufPlanner.getCity() / updateNavigatorLink(city) / updateCityView(id). */
+        window.kufPlanner = {
+            getCity: () => CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0],
+            getCityId: () => currentCityId,
+            updateNavigatorLink: (city) => updateNavigatorLink(city || CITIES_DATA.find(c => c.id === currentCityId)),
+            updateCityView: (id) => updateCityView(id || currentCityId),
+            // v214: выбор города целиком (как клик по чипу) — нужен автотестам
+            selectCity: (id) => selectCity(id || currentCityId),
+            // v214: выбор карточки транспорта по индексу или типу
+            selectTransport: (ref) => {
+                const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+                const idx = typeof ref === 'number' ? ref : (city.options || []).findIndex(o => o.type === ref);
+                if (idx >= 0) selectTransport(idx);
+                return idx;
+            }
+        };
 
         function buildTripShareUrl() {
             const base = (window.location.protocol === 'file:')

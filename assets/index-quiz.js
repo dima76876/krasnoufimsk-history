@@ -18,20 +18,22 @@ function renderQuiz() {
         const isEn = (currentLang === 'en');
         const title = isEn ? 'Choose Difficulty' : 'Выберите уровень сложности';
         const subtitle = isEn
-            ? 'Select your preferred pace and number of historical questions'
-            : 'Выберите подходящий темп и количество вопросов о городе';
+            ? 'Every run picks a random set of questions from a larger pool — no repeats'
+            : 'Каждое прохождение — случайный набор вопросов из большого банка, без повторов';
         const startLabel = isEn ? 'Start' : 'Начать';
 
+        // v214: в игру идёт случайная выборка из банка 20 / 30 / 40 вопросов,
+        // поэтому в бейдже показываем и размер выборки, и размер банка.
         const easyTitle = isEn ? 'Easy' : 'Лёгкий';
-        const easyBadge = isEn ? '10 questions' : '10 вопросов';
+        const easyBadge = isEn ? '10 of 20 questions' : '10 из 20 вопросов';
         const easyDesc = isEn ? 'Fast & friendly introduction' : 'Для первого знакомства';
 
         const medTitle = isEn ? 'Medium' : 'Средний';
-        const medBadge = isEn ? '15 questions' : '15 вопросов';
+        const medBadge = isEn ? '15 of 30 questions' : '15 из 30 вопросов';
         const medDesc = isEn ? 'Test your local knowledge' : 'Проверьте свою эрудицию';
 
         const hardTitle = isEn ? 'Hard' : 'Сложный';
-        const hardBadge = isEn ? '20 questions' : '20 вопросов';
+        const hardBadge = isEn ? '20 of 40 questions' : '20 из 40 вопросов';
         const hardDesc = isEn ? 'For true Krasnoufimsk experts' : 'Для знатоков истории';
 
         quizContainer.innerHTML = `
@@ -117,6 +119,18 @@ window.startQuizWithDifficulty = function (diff) {
     renderQuiz();
 };
 
+/* Публичный хук для автотестов и отладки: банк вопросов, текущая выборка,
+   распределение по уровням. Ничего не отдаёт наружу, кроме ссылок на данные. */
+window.kufQuiz = {
+    pool: () => quizDataMaster,
+    current: () => quizData,
+    stats: () => quizDataMaster.reduce((acc, q) => {
+        acc[q.difficulty] = (acc[q.difficulty] || 0) + 1;
+        return acc;
+    }, {}),
+    start: (diff) => window.startQuizWithDifficulty(diff)
+};
+
 window.restartQuiz = function () {
     quizData = [];
     currentQuizIndex = 0;
@@ -128,6 +142,58 @@ window.restartQuiz = function () {
     if (banner) banner.style.display = 'none';
     renderQuiz();
 };
+
+/* ТОЧКИ ПРОГРЕССА — ИНТЕРАКТИВНЫЕ КНОПКИ (v216)
+   Цветовая логика прежняя: зелёная — верный ответ, красная — неверный,
+   увеличенная активная — текущий вопрос, серая — без ответа.
+   Разметка собирается в одном месте, чтобы полный рендер вопроса и точечное
+   обновление после ответа не расходились. */
+function quizDotsHtml() {
+    const dict = i18n[currentLang] || i18n.ru;
+    const tipPrefix = dict.quizDotTip || 'Вопрос';
+    return quizData.map((_, i) => {
+        const ans = quizAnswers[i + 1];
+        const stateCls = ans !== undefined ? (ans ? 'answered-correct' : 'answered-wrong') : '';
+        const isActive = i === currentQuizIndex;
+        const label = `${tipPrefix} №${i + 1}`;
+        const cls = ['quiz-dot', isActive ? 'active' : '', stateCls].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}"`
+            + ` data-quiz-jump="${i}" title="${label}" aria-label="${label}"`
+            + `${isActive ? ' aria-current="true"' : ''}></button>`;
+    }).join('');
+}
+
+function quizJumpTo(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= quizData.length) return;
+    if (index === currentQuizIndex) return;
+    currentQuizIndex = index;
+    renderQuizQuestion();
+}
+
+/* Возврат к экрану выбора уровня: текущая попытка сбрасывается (restartQuiz).
+   Если человек уже ответил хотя бы на один вопрос — сначала спрашиваем,
+   чтобы случайное нажатие не стёрло прогресс. */
+function quizBackToLevels() {
+    const answeredCount = Object.keys(quizAnswers).length;
+    const dict = i18n[currentLang] || i18n.ru;
+    if (answeredCount > 0) {
+        const template = dict.quizBackConfirm
+            || 'Вы уже ответили на {n} вопрос(ов). Вернуться к выбору уровня? Текущая попытка будет сброшена.';
+        const msg = template.replace('{n}', String(answeredCount));
+        let confirmed = true;
+        try { confirmed = window.confirm(msg); } catch (e) { confirmed = true; }
+        if (!confirmed) return;
+    }
+    if (typeof window.restartQuiz === 'function') window.restartQuiz();
+    const quizSection = document.getElementById('quiz');
+    if (quizSection && quizSection.scrollIntoView) {
+        try { quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    }
+    const firstCard = document.querySelector('#quiz-container .quiz-diff-card');
+    if (firstCard && firstCard.focus) {
+        try { firstCard.focus({ preventScroll: true }); } catch (e) {}
+    }
+}
 
 function renderQuizQuestion() {
     const quizContainer = document.getElementById('quiz-container');
@@ -151,6 +217,13 @@ function renderQuizQuestion() {
                 <span>${dict.quizCounterLabel || 'Вопрос'} <strong>${qNum}</strong> ${dict.quizCounterOf || 'из'} ${total}</span>
             </div>
             <div class="quiz-percent-pill" id="quiz-percent-text">${progressPct}%</div>
+            <button type="button" class="quiz-levels-btn" id="quiz-back-to-levels"
+                    title="${dict.quizBackToLevelsHint || 'Вернуться к выбору уровня сложности'}"
+                    aria-label="${dict.quizBackToLevelsHint || 'Вернуться к выбору уровня сложности'}">
+                <span class="quiz-levels-btn-arrow" aria-hidden="true">←</span>
+                <span class="quiz-levels-btn-text">${dict.quizBackToLevels || 'К выбору уровня'}</span>
+                <span class="quiz-levels-btn-short" aria-hidden="true">${dict.quizBackToLevelsShort || 'Уровни'}</span>
+            </button>
         </div>
         <div class="quiz-progress-bar-wrap">
             <div class="quiz-progress-bar" style="width: ${progressPct}%">
@@ -190,8 +263,8 @@ function renderQuizQuestion() {
             <button type="button" class="quiz-nav-btn quiz-nav-prev" ${idx === 0 ? 'disabled' : ''}>
                 ${dict.quizPrev || '← Назад'}
             </button>
-            <span class="quiz-nav-dots">
-                ${quizData.map((_, i) => `<span class="quiz-dot ${i === idx ? 'active' : ''} ${quizAnswers[i + 1] !== undefined ? (quizAnswers[i + 1] ? 'answered-correct' : 'answered-wrong') : ''}"></span>`).join('')}
+            <span class="quiz-nav-dots" role="group" aria-label="${dict.quizDotsGroup || 'Навигация по вопросам викторины'}">
+                ${quizDotsHtml()}
             </span>
             ${isLast ? `
                 <button type="button" class="quiz-nav-btn quiz-nav-finish">
@@ -266,7 +339,7 @@ function checkAnswer(btn, optIndex, qNum) {
     // Обновляем точки прогресса
     const dotsSpan = document.querySelector('.quiz-nav-dots');
     if (dotsSpan) {
-        dotsSpan.innerHTML = quizData.map((_, i) => `<span class="quiz-dot ${i === currentQuizIndex ? 'active' : ''} ${quizAnswers[i + 1] !== undefined ? (quizAnswers[i + 1] ? 'answered-correct' : 'answered-wrong') : ''}"></span>`).join('');
+        dotsSpan.innerHTML = quizDotsHtml();
     }
 
     // Прогресс-бар и процент
@@ -341,7 +414,8 @@ function finishQuiz(preserveView = false) {
 
     const nameInp = document.getElementById('cert-name-input');
     if (nameInp) {
-        nameInp.placeholder = (currentLang === 'en') ? 'Enter your full name' : 'Введите ваше имя и фамилию';
+        // Подсказка-пример прямо в поле: понятнее, в каком виде вводить имя.
+        nameInp.placeholder = dict.certNamePlaceholder || ((currentLang === 'en') ? 'e.g. Ivan Ivanov' : 'Например: Иван Иванов');
         if (!nameInp.value && typeof passportState !== 'undefined' && passportState.name && passportState.name !== 'Исследователь' && passportState.name !== 'Explorer') {
             nameInp.value = passportState.name;
         }
@@ -352,6 +426,8 @@ function finishQuiz(preserveView = false) {
         if (pct >= 0.7) {
             certBox.style.display = 'block';
             updateDiplomaPreview(true);
+            // Крестик очистки и подсветка пустой строки должны совпадать с полем имени.
+            if (typeof certSyncNameField === 'function') certSyncNameField();
             if (!preserveView && typeof launchConfetti === 'function') {
                 launchConfetti({ count: 110 });
             }
@@ -426,6 +502,10 @@ function updateDiplomaPreview(immediate = false) {
             ? `Commemorative Diploma: ${asset.finalName}`
             : `Памятный диплом: ${asset.finalName}`;
         previewImg.hidden = false;
+        // Если открыт полноэкранный просмотр — держим его картинку в актуальном виде.
+        const zoomModal = document.getElementById('cert-zoom-modal');
+        const zoomImg = document.getElementById('cert-zoom-img');
+        if (zoomModal && zoomImg && !zoomModal.hidden) zoomImg.src = asset.dataUrl;
         const printImg = document.getElementById('diploma-print-img');
         if (printImg) {
             printImg.src = asset.dataUrl;
@@ -448,6 +528,11 @@ function updateDiplomaPreview(immediate = false) {
         certFontsListenerAttached = true;
         document.fonts.ready.then(() => updateDiplomaPreview(true)).catch(() => {});
     }
+
+    // Единая точка синхронизации состояния поля имени (подсветка пустой строки,
+    // крестик очистки). Сюда приходят и ручной ввод, и смена имени паспорта,
+    // и любые другие места, где значение поля меняется программно.
+    if (typeof certSyncNameField === 'function') certSyncNameField();
 }
 
 function renderDiplomaAsset(onReady) {
@@ -1173,6 +1258,261 @@ function printCertificate() {
     } catch (e) {
         clearDiplomaPrintMode();
     }
+}
+
+/* ==========================================================================
+   ОФОРМЛЕНИЕ БЛОКА ДИПЛОМА (18.12.2026)
+
+   Что добавлено к прежней версии:
+   • очистка поля имени (крестик) и подсказка «Например: Иван Иванов»;
+   • мягкая подсветка строки с именем на самом дипломе, пока поле пустое
+     (это не рисунок на canvas, а оверлей над превью: генерация A4 не менялась);
+   • полноэкранный просмотр с масштабом «−» / «+» и закрытием по Esc;
+   • панель действий с состояниями: «Готовим файл…», «Скачано ✓» и кнопка PDF.
+   ========================================================================== */
+/* Полноэкранный просмотр диплома построен на общем модуле KufViewer из shared.js
+   (он же обслуживает карту): шаг 25 %, колесо мыши, перетаскивание, сброс на 100 %,
+   закрытие по ✕ / Esc / клику по фону. Здесь — только экземпляр и совместимые имена. */
+let certViewer = null;
+let certZoomScale = 1;
+const CERT_ZOOM_MIN = 0.5;
+const CERT_ZOOM_MAX = 3;
+const CERT_ZOOM_STEP = 0.25;
+
+function ensureCertViewer() {
+    if (certViewer) return certViewer;
+    if (!window.KufViewer) return null;
+    certViewer = window.KufViewer.create({
+        modal: 'cert-zoom-modal',
+        stage: 'cert-zoom-viewport',
+        img: 'cert-zoom-img',
+        level: 'cert-zoom-level',
+        mode: 'image',
+        min: CERT_ZOOM_MIN,
+        max: CERT_ZOOM_MAX,
+        step: CERT_ZOOM_STEP,
+        // Перед показом окна подставляем актуальное превью диплома.
+        beforeOpen: (img) => {
+            const preview = document.getElementById('cert-preview-img');
+            if (preview && preview.src) img.src = preview.src;
+            img.alt = (preview && preview.alt) || img.alt;
+        },
+        onOpen: () => {
+            const closeBtn = document.querySelector('#cert-zoom-modal [data-viewer-close].kuf-viewer-close');
+            if (closeBtn) closeBtn.setAttribute('aria-label', certTr('certZoomClose', 'Закрыть'));
+        }
+    });
+    return certViewer;
+}
+
+function certTr(key, fallback) {
+    const pack = (typeof i18n !== 'undefined' && i18n && i18n[currentLang]) ? i18n[currentLang] : null;
+    return (pack && pack[key]) || fallback;
+}
+
+function certSetStatus(text, kind) {
+    const el = document.getElementById('cert-preview-status');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('cert-preview-status--ok', 'cert-preview-status--error');
+    if (kind === 'ok') el.classList.add('cert-preview-status--ok');
+    if (kind === 'error') el.classList.add('cert-preview-status--error');
+    clearTimeout(certSetStatus._timer);
+    certSetStatus._timer = setTimeout(() => {
+        el.textContent = certTr('certPreviewReady', 'Обновляется сразу при вводе имени');
+        el.classList.remove('cert-preview-status--ok', 'cert-preview-status--error');
+    }, 3000);
+}
+
+/* Крестик виден только когда есть что очищать. Рамка-подсветка строки получателя
+   на самом дипломе включается ТОЛЬКО пока в поле имени стоит курсор: диплом
+   должен выглядеть чистым листом, как только человек ушёл из поля.
+   Вызывается на ввод, на focus/blur и при показе результатов. */
+/* Позиция «живого» курсора на самом дипломе.
+   Лист рисуется на канве 2480 × 1754, имя печатается по центру строки как
+   `❦  Имя  ❦` шрифтом Playfair Display (кегль уменьшается для длинных имён).
+   Чтобы курсор шёл сразу за последней буквой, повторяем тот же расчёт ширины
+   и переводим его в пиксели превью. */
+const CERT_CANVAS_W = 2480;
+let certCaretCtx = null;
+
+function certCaretOffsetPx(value, frameWidth) {
+    if (!value) return 0;
+    if (!certCaretCtx) {
+        const canvas = document.createElement('canvas');
+        certCaretCtx = canvas.getContext('2d');
+    }
+    if (!certCaretCtx) return 0;
+    let nameSize = 70;
+    certCaretCtx.font = `bold italic ${nameSize}px "Playfair Display", Georgia, serif`;
+    const full = `❦  ${value}  ❦`;
+    while (certCaretCtx.measureText(full).width > 1650 && nameSize > 34) {
+        nameSize -= 2;
+        certCaretCtx.font = `bold italic ${nameSize}px "Playfair Display", Georgia, serif`;
+    }
+    const widthFull = certCaretCtx.measureText(full).width;
+    const widthWithName = certCaretCtx.measureText(`❦  ${value}`).width;
+    // Левый край строки в координатах канвы + ширина «❦  Имя» — это и есть
+    // точка сразу после последней введённой буквы.
+    const xCanvas = (CERT_CANVAS_W / 2 - widthFull / 2) + widthWithName;
+    const scale = (frameWidth || 0) / CERT_CANVAS_W;
+    return (xCanvas - CERT_CANVAS_W / 2) * scale;
+}
+
+function certSyncNameField() {
+    const input = document.getElementById('cert-name-input');
+    const clearBtn = document.getElementById('cert-name-clear');
+    const overlay = document.getElementById('cert-empty-name');
+    const hint = document.getElementById('cert-name-hint');
+    if (!input) return;
+    const empty = input.value.trim() === '';
+    // Подсветка нужна только при активном поле — она показывает, куда попадёт
+    // введённый текст. Убрали курсор из поля — подсветка гаснет полностью,
+    // даже если имя ещё не введено. Подсказка под полем при этом остаётся
+    // активной и для пустого поля, чтобы человек понимал, что делать.
+    const focused = document.activeElement === input;
+    const showOverlay = focused;
+
+    // Курсор на дипломе: не по центру блока, а сразу за последней буквой имени.
+    const caret = overlay ? overlay.querySelector('.cert-empty-name-caret') : null;
+    if (caret) {
+        const frame = document.getElementById('cert-preview-frame');
+        const typed = input.value.trim();
+        const offset = (typed && frame) ? certCaretOffsetPx(typed, frame.clientWidth) : 0;
+        caret.style.left = `calc(50% + ${Math.round(offset)}px)`;
+    }
+    if (clearBtn) {
+        clearBtn.hidden = empty;
+        // Подпись для скринридеров меняется вместе с языком страницы.
+        const clearLabel = certTr('certNameClear', 'Очистить имя');
+        clearBtn.setAttribute('aria-label', clearLabel);
+        clearBtn.setAttribute('title', clearLabel);
+    }
+    if (overlay) overlay.hidden = !showOverlay;
+    if (hint) hint.classList.toggle('is-active', empty || focused);
+}
+
+function certSetBusy(btn, busy) {
+    if (!btn) return;
+    btn.classList.toggle('is-busy', !!busy);
+    btn.disabled = !!busy;
+}
+
+/* Короткая обратная связь на кнопке скачивания: «Скачано ✓» на пару секунд. */
+function certFlashDownload(btn) {
+    const label = btn ? btn.querySelector('.cert-btn-text') : null;
+    if (!btn || !label) {
+        certSetStatus(certTr('certDownloaded', 'Скачано ✓'), 'ok');
+        return;
+    }
+    if (!btn.dataset.certOriginalLabel) btn.dataset.certOriginalLabel = label.textContent;
+    btn.classList.add('is-success');
+    label.textContent = certTr('certDownloaded', 'Скачано ✓');
+    certSetStatus(certTr('certDownloaded', 'Скачано ✓'), 'ok');
+    clearTimeout(btn._certFlashTimer);
+    btn._certFlashTimer = setTimeout(() => {
+        btn.classList.remove('is-success');
+        label.textContent = btn.dataset.certOriginalLabel;
+    }, 2600);
+}
+
+/* Совместимые обёртки: код вне этого блока (и тесты) зовёт certApplyZoom /
+   certSyncPanCursor / openCertZoom / closeCertZoom, а работу делает KufViewer. */
+function certApplyZoom(scale) {
+    const viewer = ensureCertViewer();
+    if (!viewer) return certZoomScale;
+    certZoomScale = viewer.setScale(scale);
+    return certZoomScale;
+}
+
+function certSyncPanCursor() {
+    const viewer = ensureCertViewer();
+    if (viewer) viewer.syncCursor();
+}
+
+function openCertZoom(returnFocus) {
+    const viewer = ensureCertViewer();
+    if (!viewer) return;
+    // Фокус возвращаем на тот элемент, с которого открыли просмотр
+    // (кнопка «Увеличить» или сам лист диплома).
+    viewer.open(returnFocus);
+    certZoomScale = viewer.getScale();
+}
+
+function closeCertZoom() {
+    if (certViewer) certViewer.close();
+}
+
+/* Навешиваем обработчики один раз. Кнопки «Скачать JPG» и «Распечатать / PDF»
+   в карточке уже привязаны в initQuiz-части, поэтому здесь — крестик, просмотр
+   и кнопки внутри полноэкранного окна. */
+function wireCertPreviewUi() {
+    const clearBtn = document.getElementById('cert-name-clear');
+    if (clearBtn && !clearBtn.dataset.certBound) {
+        clearBtn.dataset.certBound = '1';
+        clearBtn.addEventListener('click', () => {
+            const input = document.getElementById('cert-name-input');
+            if (!input) return;
+            input.value = '';
+            certSyncNameField();
+            updateDiplomaPreview(false);
+            input.focus();
+        });
+    }
+
+    if (!wireCertPreviewUi._caretResize && typeof window !== 'undefined') {
+        wireCertPreviewUi._caretResize = true;
+        window.addEventListener('resize', () => {
+            const field = document.getElementById('cert-name-input');
+            if (field && document.activeElement === field) certSyncNameField();
+        });
+    }
+
+    const nameInput = document.getElementById('cert-name-input');
+    if (nameInput && !nameInput.dataset.certFocusBound) {
+        nameInput.dataset.certFocusBound = '1';
+        // Фокус/расфокус меняют подсветку строки имени на самом дипломе.
+        nameInput.addEventListener('focus', certSyncNameField);
+        nameInput.addEventListener('blur', certSyncNameField);
+    }
+
+    const zoomOpen = document.getElementById('cert-zoom-open');
+    if (zoomOpen && !zoomOpen.dataset.certBound) {
+        zoomOpen.dataset.certBound = '1';
+        zoomOpen.addEventListener('click', () => openCertZoom(zoomOpen));
+    }
+
+    // Клик по самому листу открывает тот же полноэкранный просмотр.
+    const frame = document.getElementById('cert-preview-frame');
+    if (frame && !frame.dataset.certBound) {
+        frame.dataset.certBound = '1';
+        frame.addEventListener('click', () => openCertZoom(frame));
+    }
+
+    // Оболочку окна (кнопки «−» / «+», сброс, колесо, перетаскивание, Esc,
+    // клик по фону) полностью обслуживает общий модуль KufViewer из shared.js.
+    // Здесь остаются только кнопки действий, специфичные для диплома.
+    ensureCertViewer();
+    const modal = document.getElementById('cert-zoom-modal');
+    if (modal && !modal.dataset.certBound) {
+        modal.dataset.certBound = '1';
+        const modalDownload = modal.querySelector('[data-cert-zoom-download]');
+        if (modalDownload) modalDownload.addEventListener('click', () => {
+            downloadCertificate();
+            certFlashDownload(modalDownload);
+        });
+        const modalPrint = modal.querySelector('[data-cert-zoom-print]');
+        if (modalPrint) modalPrint.addEventListener('click', printCertificate);
+    }
+
+    // Обратная связь на основной кнопке скачивания (само скачивание вешает initQuiz).
+    const mainDownload = document.querySelector('#cert-box .btn-download-cert');
+    if (mainDownload && !mainDownload.dataset.certFlashBound) {
+        mainDownload.dataset.certFlashBound = '1';
+        mainDownload.addEventListener('click', () => certFlashDownload(mainDownload));
+    }
+
+    certSyncNameField();
 }
 
 /* ==========================================================================
@@ -2521,6 +2861,16 @@ function bindQuizAndPassportEvents() {
                 checkAnswer(optBtn, parseInt(optBtn.dataset.quizOpt, 10), parseInt(optBtn.dataset.quizNum, 10));
                 return;
             }
+            const backBtn = e.target.closest('#quiz-back-to-levels, .quiz-levels-btn');
+            if (backBtn) {
+                quizBackToLevels();
+                return;
+            }
+            const jumpDot = e.target.closest('.quiz-dot[data-quiz-jump]');
+            if (jumpDot) {
+                quizJumpTo(parseInt(jumpDot.dataset.quizJump, 10));
+                return;
+            }
             const prevBtn = e.target.closest('.quiz-nav-prev');
             if (prevBtn && !prevBtn.disabled) {
                 quizStep(-1);
@@ -2536,14 +2886,22 @@ function bindQuizAndPassportEvents() {
         });
     }
 
-    const certBtn = document.querySelector('.btn-download-cert');
+    // Именно кнопки карточки: в полноэкранном окне есть такие же по классу кнопки,
+    // а document.querySelector без уточнения вернул бы первую попавшуюся в документе.
+    const certBtn = document.querySelector('#cert-box .btn-download-cert');
     if (certBtn) certBtn.addEventListener('click', downloadCertificate);
-    const certPrintBtn = document.querySelector('.btn-print-cert');
+    const certPrintBtn = document.querySelector('#cert-box .btn-print-cert');
     if (certPrintBtn) certPrintBtn.addEventListener('click', printCertificate);
     const certNameInp = document.getElementById('cert-name-input');
     if (certNameInp) {
-        certNameInp.addEventListener('input', () => updateDiplomaPreview(false));
+        certNameInp.addEventListener('input', () => {
+            // Крестик и подсветка строки имени синхронизируются с содержимым поля.
+            if (typeof certSyncNameField === 'function') certSyncNameField();
+            updateDiplomaPreview(false);
+        });
     }
+    // Крестик очистки, полноэкранный просмотр, кнопка PDF и состояния кнопок.
+    if (typeof wireCertPreviewUi === 'function') wireCertPreviewUi();
     window.addEventListener('afterprint', clearDiplomaPrintMode);
     const restartBtn = document.querySelector('.btn-restart-quiz');
     if (restartBtn) restartBtn.addEventListener('click', restartQuiz);

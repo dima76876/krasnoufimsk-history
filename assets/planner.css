@@ -21,16 +21,20 @@
         }
 
         /* Базовые сезонные цвета задаются в shared.css; здесь — акценты планировщика */
-        body.season-autumn {
+        body.season-autumn,
+        html[data-boot-season="autumn"] body {
             --accent-glow: rgba(217, 101, 26, 0.25);
             --bg-page: #fbf7f2;
             --bg-card: rgba(255, 255, 255, 0.94);
             --bg-accent: #f5ebe0;
             --border-card: rgba(217, 101, 26, 0.22);
         }
-        body.season-winter { --accent-glow: rgba(2, 132, 199, 0.25); }
-        body.season-spring { --accent-glow: rgba(22, 163, 74, 0.25); }
-        body.season-summer { --accent-glow: rgba(13, 148, 136, 0.25); }
+        body.season-winter,
+        html[data-boot-season="winter"] body { --accent-glow: rgba(2, 132, 199, 0.25); }
+        body.season-spring,
+        html[data-boot-season="spring"] body { --accent-glow: rgba(22, 163, 74, 0.25); }
+        body.season-summer,
+        html[data-boot-season="summer"] body { --accent-glow: rgba(13, 148, 136, 0.25); }
 
         body.dark-mode {
             --bg-page: #121517;
@@ -2132,6 +2136,19 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
         .btn-budget-secondary:hover {
             border-color: var(--main-color);
             color: var(--main-color);
+        }
+
+        /* Кнопки блока сметы: display:inline-flex перебивает атрибут hidden,
+           поэтому скрытую кнопку гасим явно. */
+        .budget-actions a[hidden],
+        .budget-actions button[hidden] {
+            display: none !important;
+        }
+
+        /* «Проверить расписание» — во всю ширину, под кнопкой маршрута. */
+        .budget-actions .btn-budget-schedule {
+            width: 100%;
+            margin-top: 0;
         }
 
         .planner-tz-note {

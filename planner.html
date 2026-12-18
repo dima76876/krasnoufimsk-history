@@ -89,12 +89,294 @@
     <link rel="stylesheet" href="assets/fonts.css">
 
     <link rel="stylesheet" href="assets/shared.css">
-    <link rel="stylesheet" href="assets/planner.css">
-    <link rel="stylesheet" href="assets/planner-print.css" media="print">
+    <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
+         чтобы первый экран не ждал, пока скачаются JS-файлы -->
+    <link rel="stylesheet" href="assets/planner.min.css" fetchpriority="high">
+    <link rel="stylesheet" href="assets/planner-print.min.css" media="print">
+    <!-- v216: скрипты страницы объявлены в <head> с defer — они скачиваются
+         параллельно с разбором HTML и стилями, но выполняются только после
+         построения DOM (как раньше — в самом конце, только без блокировки). -->
+    <script src="assets/shared.js" defer></script>
+    <script src="assets/planner-hubs.min.js" defer></script>
+    <script src="assets/planner.min.js" defer></script>
+    <script src="assets/planner-export.min.js" defer></script>
+
+    <!-- ==========================================================================
+         ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
+         миллисекунды, не дожидаясь ни одного внешнего файла. Учитывает светлую и
+         тёмную тему, сезонную палитру, prefers-reduced-motion. Прячет её boot.js;
+         если скрипты не выполнились вовсе — сработает CSS-анимация через 6 секунд.
+         ========================================================================== -->
+    <style id="kuf-preloader-style">
+        .kuf-preloader {
+            --pl-bg-1: #fdf8f2;
+            --pl-bg-2: #f4e8dc;
+            --pl-accent: #d9651a;
+            --pl-accent-soft: rgba(217, 101, 26, 0.20);
+            --pl-ring: rgba(217, 101, 26, 0.34);
+            --pl-track: rgba(30, 41, 59, 0.10);
+            --pl-text: #1e293b;
+            --pl-muted: #64748b;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 50% 36%, var(--pl-accent-soft), rgba(255, 255, 255, 0) 60%),
+                linear-gradient(160deg, var(--pl-bg-1) 0%, var(--pl-bg-2) 100%);
+            color: var(--pl-text);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+            animation: kufPlFailsafeHide 0.5s ease 6s forwards;
+        }
+
+        .kuf-preloader.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .kuf-preloader-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 420px;
+        }
+
+        .kuf-preloader-emblem {
+            position: relative;
+            width: 116px;
+            height: 116px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .kuf-preloader-viaduct {
+            width: 86px;
+            height: auto;
+            color: var(--pl-accent);
+            animation: kufPlBreathe 3.4s ease-in-out infinite;
+        }
+
+        .kuf-preloader-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1.5px dashed var(--pl-ring);
+            animation: kufPlSpin 10s linear infinite;
+        }
+
+        .kuf-preloader-ring--2 {
+            inset: 13px;
+            border: 1.5px solid transparent;
+            border-top-color: var(--pl-accent);
+            opacity: 0.85;
+            animation: kufPlSpin 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        }
+
+        .kuf-preloader-title {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-size: clamp(1.12rem, 4.2vw, 1.5rem);
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: 0.3px;
+            color: var(--pl-text);
+        }
+
+        .kuf-preloader-title b {
+            color: var(--pl-accent);
+            font-weight: 700;
+        }
+
+        .kuf-preloader-note {
+            margin-top: 10px;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--pl-muted);
+        }
+
+        .kuf-preloader-bar {
+            position: relative;
+            overflow: hidden;
+            margin-top: 16px;
+            width: 168px;
+            height: 3px;
+            border-radius: 99px;
+            background: var(--pl-track);
+        }
+
+        .kuf-preloader-bar-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 42%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--pl-accent), rgba(255, 255, 255, 0));
+            animation: kufPlSlide 1.3s ease-in-out infinite;
+        }
+
+        /* Язык: подписи подставляются парой RU/EN, переключает их boot.js
+           через data-pl-lang на <html> — до загрузки словарей. */
+        .kuf-preloader .kuf-pl-en { display: none; }
+        html[data-pl-lang="en"] .kuf-preloader .kuf-pl-ru { display: none; }
+        html[data-pl-lang="en"] .kuf-preloader .kuf-pl-en { display: inline; }
+
+        /* Сезонные акценты — те же, что в палитре сайта */
+        html[data-boot-season="winter"] .kuf-preloader,
+        body.season-winter .kuf-preloader {
+            --pl-accent: #0369a1;
+            --pl-accent-soft: rgba(3, 105, 161, 0.18);
+            --pl-ring: rgba(3, 105, 161, 0.32);
+            --pl-bg-1: #f3f9fd;
+            --pl-bg-2: #e3eef7;
+        }
+
+        html[data-boot-season="spring"] .kuf-preloader,
+        body.season-spring .kuf-preloader {
+            --pl-accent: #15803d;
+            --pl-accent-soft: rgba(22, 163, 74, 0.16);
+            --pl-ring: rgba(22, 163, 74, 0.30);
+            --pl-bg-1: #f5fbf6;
+            --pl-bg-2: #e6f3ea;
+        }
+
+        html[data-boot-season="summer"] .kuf-preloader,
+        body.season-summer .kuf-preloader {
+            --pl-accent: #0f766e;
+            --pl-accent-soft: rgba(13, 148, 136, 0.16);
+            --pl-ring: rgba(13, 148, 136, 0.30);
+            --pl-bg-1: #f3fbfa;
+            --pl-bg-2: #e1f2f0;
+        }
+
+        /* Тёмная тема: сначала системная настройка, затем выбор пользователя */
+        @media (prefers-color-scheme: dark) {
+            .kuf-preloader {
+                --pl-bg-1: #0b1220;
+                --pl-bg-2: #101c2f;
+                --pl-track: rgba(255, 255, 255, 0.14);
+                --pl-text: #f1f5f9;
+                --pl-muted: #94a3b8;
+            }
+        }
+
+        html[data-boot-theme="dark"] .kuf-preloader,
+        body.dark-theme .kuf-preloader {
+            --pl-bg-1: #0b1220;
+            --pl-bg-2: #101c2f;
+            --pl-track: rgba(255, 255, 255, 0.14);
+            --pl-text: #f1f5f9;
+            --pl-muted: #94a3b8;
+        }
+
+        html[data-boot-theme="dark"][data-boot-season="winter"] .kuf-preloader,
+        body.dark-theme.season-winter .kuf-preloader {
+            --pl-accent: #38bdf8;
+            --pl-accent-soft: rgba(56, 189, 248, 0.16);
+            --pl-ring: rgba(56, 189, 248, 0.30);
+        }
+
+        html[data-boot-theme="dark"][data-boot-season="spring"] .kuf-preloader,
+        body.dark-theme.season-spring .kuf-preloader {
+            --pl-accent: #4ade80;
+            --pl-accent-soft: rgba(74, 222, 128, 0.14);
+            --pl-ring: rgba(74, 222, 128, 0.28);
+        }
+
+        html[data-boot-theme="dark"][data-boot-season="summer"] .kuf-preloader,
+        body.dark-theme.season-summer .kuf-preloader {
+            --pl-accent: #2dd4bf;
+            --pl-accent-soft: rgba(45, 212, 191, 0.14);
+            --pl-ring: rgba(45, 212, 191, 0.28);
+        }
+
+        html[data-boot-theme="dark"][data-boot-season="autumn"] .kuf-preloader,
+        body.dark-theme.season-autumn .kuf-preloader {
+            --pl-accent: #fb923c;
+            --pl-accent-soft: rgba(251, 146, 60, 0.16);
+            --pl-ring: rgba(251, 146, 60, 0.30);
+        }
+
+        @keyframes kufPlSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes kufPlBreathe {
+            0%, 100% { opacity: 0.92; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-2px); }
+        }
+
+        @keyframes kufPlSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(320%); }
+        }
+
+        @keyframes kufPlFailsafeHide {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .kuf-preloader-viaduct,
+            .kuf-preloader-ring,
+            .kuf-preloader-ring--2,
+            .kuf-preloader-bar-fill {
+                animation: none !important;
+            }
+
+            .kuf-preloader-bar-fill {
+                width: 100%;
+                opacity: 0.45;
+                background: var(--pl-accent);
+            }
+        }
+
+        @media print {
+            .kuf-preloader { display: none !important; }
+        }
+    </style>
 </head>
 
 <body class="season-autumn">
-    <script src="assets/season-boot.js"></script>
+
+    <!-- Заставка v216: рисуется мгновенно (инлайн-стили выше), исчезает плавно -->
+    <div class="kuf-preloader" id="kuf-preloader" role="status" aria-live="polite">
+        <div class="kuf-preloader-inner">
+            <div class="kuf-preloader-emblem">
+                    <svg class="kuf-preloader-viaduct" viewBox="0 0 140 80" fill="none" stroke="currentColor"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 36h124" stroke-width="7"></path>
+                        <path d="M16 70V56a18 17 0 0 1 36 0v14" stroke-width="4"></path>
+                        <path d="M52 70V56a18 17 0 0 1 36 0v14" stroke-width="4"></path>
+                        <path d="M88 70V56a18 17 0 0 1 36 0v14" stroke-width="4"></path>
+                        <path d="M10 74h120" stroke-width="3.5" opacity="0.55"></path>
+                    </svg>
+                <span class="kuf-preloader-ring"></span>
+                <span class="kuf-preloader-ring kuf-preloader-ring--2"></span>
+            </div>
+            <div class="kuf-preloader-title">
+                <span class="kuf-pl-ru">Красноуфимск<b>:</b> Сквозь эпохи</span>
+                <span class="kuf-pl-en">Krasnoufimsk<b>:</b> Through the Ages</span>
+            </div>
+            <div class="kuf-preloader-note">
+                <span class="kuf-pl-ru">Загрузка планировщика</span>
+                <span class="kuf-pl-en">Loading the planner</span>
+            </div>
+            <div class="kuf-preloader-bar"><span class="kuf-preloader-bar-fill"></span></div>
+        </div>
+    </div>
+    <noscript><style>.kuf-preloader{display:none !important}</style></noscript>
     <a class="skip-link" href="#city-picker-section" data-lang="skipLink">Перейти к выбору города</a>
     <noscript><div style="margin:16px;padding:16px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#111827">JavaScript отключён: калькулятор не сможет пересчитать маршрут и бюджет. Проверяйте расписание и тариф у перевозчика, а достопримечательности смотрите на главной странице.</div></noscript>
 
@@ -511,9 +793,14 @@
             <div class="planner-tz-note" id="planner-tz-note" data-lang="plannerTzNote">🕒 Местное время в Красноуфимске: Екатеринбург (МСК+2 / UTC+5)</div>
 
             <div class="budget-actions">
-                <a href="https://yandex.ru/maps/?rtext=56.8389,60.6057~56.6160,57.7660&amp;rtt=auto" target="_blank" rel="noopener noreferrer" class="btn-budget-primary" id="btn-open-navigator">
+                <a href="https://yandex.ru/maps/?rtext=56.8389,60.6057~56.6160,57.7660&amp;rtt=auto" target="_blank" rel="noopener noreferrer" class="btn-budget-primary" id="btn-open-navigator" hidden>
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                     <span data-lang="btnNavigator">Построить маршрут в Яндекс.Картах</span>
+                </a>
+                <!-- Расписание показываем всегда: оно нужно и когда дороги нет, и когда есть. -->
+                <a href="https://rasp.yandex.ru/search/?fromName=%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B1%D1%83%D1%80%D0%B3&amp;toName=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA" target="_blank" rel="noopener noreferrer" class="btn-budget-secondary btn-budget-schedule" id="btn-open-rasp">
+                    <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                    <span data-lang="btnSchedules">Проверить расписание в Яндекс Расписаниях</span>
                 </a>
                 <button type="button" class="btn-budget-secondary" id="btn-share-trip" style="width:100%; margin-top:4px;">
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
@@ -684,10 +971,6 @@
     </div>
     <!-- Печатная версия сметы и памятки поездки (Ctrl+P / кнопка печати, по стилю как памятка на главной) -->
     <section id="planner-print-sheet" class="planner-print-sheet print-only" aria-hidden="true"></section>
-    <script src="assets/shared.js"></script>
-    <script src="assets/planner-hubs.js"></script>
-    <script src="assets/planner.js"></script>
-    <script src="assets/planner-export.js"></script>
     <button type="button" id="btn-back-to-top" title="Вернуться к началу страницы" aria-label="Вернуться к началу страницы">↑</button>
 
 </body>

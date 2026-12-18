@@ -106,12 +106,11 @@ function initSharedTheme(options = {}) {
         let themeSwitchClassTimer = null;
         btn.addEventListener('click', function () {
             // Перекраска всей страницы — самая дорогая операция интерфейса.
-            // Пока она идёт: (1) гасим цветовые transition у всех элементов,
-            // чтобы браузер перерисовал страницу один раз, а не ~10 кадров подряд;
-            // (2) просим страницу приостановить анимацию холста с частицами;
-            // (3) сообщаем остальным модулям, что идёт смена темы.
+            // Пока она идёт: (1) включаем короткий цветовой переход, чтобы тема
+            // менялась плавно, а не рывком; (2) просим страницу приостановить
+            // анимацию холста с частицами; (3) сообщаем остальным модулям о смене.
             const rootEl = document.documentElement;
-            rootEl.classList.add('theme-switching');
+            rootEl.classList.add('theme-transitioning');
             const nowDark = document.body.classList.toggle(darkClass);
             const val = nowDark ? 'dark' : 'light';
             safeStorageSet('kuf_theme', val);
@@ -122,14 +121,14 @@ function initSharedTheme(options = {}) {
             try {
                 window.dispatchEvent(new CustomEvent('kuf:theme-change', { detail: { dark: !!nowDark } }));
             } catch (e) { /* древние браузеры — не критично */ }
-            // Класс снимаем после того, как браузер отрисовал новые цвета. Через
-            // таймер, а не только через requestAnimationFrame: если вкладка невидима
-            // или кадры не приходят, класс обязан быть снят, иначе переходы останутся
-            // выключенными навсегда.
+            // Класс снимаем, когда переход закончился (0,32 с + запас). Через таймер,
+            // а не только через requestAnimationFrame: если вкладка невидима или
+            // кадры не приходят, класс обязан быть снят, иначе переходы останутся
+            // включёнными навсегда и начнут мешать другим анимациям.
             clearTimeout(themeSwitchClassTimer);
             themeSwitchClassTimer = setTimeout(function () {
-                rootEl.classList.remove('theme-switching');
-            }, 300);
+                rootEl.classList.remove('theme-transitioning');
+            }, 420);
             if (typeof options.onToggle === 'function') options.onToggle(nowDark);
         });
     }
@@ -899,3 +898,405 @@ async function ensurePdfMakeLoaded() {
         );
     }
 }
+
+/* ==========================================================================
+   ОБЩИЙ ПОЛНОЭКРАННЫЙ ПРОСМОТР — KufViewer (диплом A4 и карта)
+
+   Одна оболочка и одна логика на два окна:
+     • кнопки «−» / «+» с шагом 25 % и подпись текущего масштаба;
+     • сброс на 100 % («по размеру экрана») отдельной кнопкой;
+     • зум колесом мыши внутри окна (страница под окном не прокручивается);
+     • перетаскивание мышью (drag-to-pan, курсоры grab / grabbing) и пальцем;
+     • закрытие по крестику, Esc и клику по затемнённому фону.
+
+   Два режима работы:
+     mode: 'image' — обычная картинка (лист диплома): масштаб меняет ширину
+                     изображения, края достаются прокруткой окна просмотра;
+     mode: 'map'   — живая карта Leaflet: контейнер карты на время просмотра
+                     переезжает в окно, масштаб задаётся карте (дробный зум),
+                     панорамирование делает сама карта — остаётся «родное»
+                     перетаскивание мышью и пальцем, маркеры и всплывашки.
+
+   Использование:
+     var v = KufViewer.create({ modal: 'cert-zoom-modal', stage: 'cert-zoom-viewport',
+                                img: 'cert-zoom-img', mode: 'image' });
+     v.open(); v.close(); v.setScale(1.5); v.getScale();
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var DEFAULTS = { min: 0.5, max: 3, step: 0.25 };
+
+    function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+    function resolve(el) { return typeof el === 'string' ? document.getElementById(el) : (el || null); }
+
+    function create(opts) {
+        opts = opts || {};
+        var modal = resolve(opts.modal);
+        if (!modal) return null;
+
+        var mode = opts.mode === 'map' ? 'map' : 'image';
+        var stage = resolve(opts.stage) || modal.querySelector('[data-viewer-stage]');
+        var img = mode === 'image' ? (resolve(opts.img) || (stage && stage.querySelector('img'))) : null;
+        var levelEl = resolve(opts.level) || modal.querySelector('[data-viewer-level]');
+        var min = opts.min || DEFAULTS.min;
+        var max = opts.max || DEFAULTS.max;
+        var step = opts.step || DEFAULTS.step;
+        // На больших масштабах шаг можно увеличить: 25 % до 400 %, дальше 50 %.
+        var stepLarge = opts.stepLarge || 0;
+        var stepLargeFrom = opts.stepLargeFrom || 4;
+
+        function currentStep() {
+            return (stepLarge && scale >= stepLargeFrom) ? stepLarge : step;
+        }
+
+        var scale = 1;
+        var opened = false;
+        var returnFocus = null;
+        var map = null;
+        var mapSlot = null;
+        var baseZoom = 0;
+        var baseCenter = null;
+        var restoreZoom = 0;      // камера карты на странице — вернём её при закрытии
+        var restoreCenter = null;
+        var prevZoomSnap = 1;
+        var syncing = false;      // защита от рекурсии в обработчике zoomend
+        var drag = null;
+
+        function setLevel() {
+            if (levelEl) levelEl.textContent = Math.round(scale * 100) + ' %';
+        }
+
+        /* ---------- режим «картинка» ---------- */
+        function applyImage() {
+            if (!img || !stage) return;
+            var nw = img.naturalWidth || 2480;
+            var nh = img.naturalHeight || Math.round(nw * 1754 / 2480);
+            // 100 % — «лист целиком в окне»: вписываем и по ширине, и по высоте.
+            var availW = Math.max(160, stage.clientWidth - 20);
+            var availH = Math.max(120, stage.clientHeight - 20);
+            var fit = Math.min(Math.min(availW, nw), availH * (nw / nh));
+            img.style.width = Math.round(fit * scale) + 'px';
+            img.style.maxWidth = 'none';
+            img.style.height = 'auto';
+            syncCursor();
+        }
+
+        function syncCursor() {
+            if (mode !== 'image' || !stage) return;
+            var pannable = stage.scrollWidth > stage.clientWidth + 1 ||
+                           stage.scrollHeight > stage.clientHeight + 1;
+            stage.classList.toggle('is-pannable', pannable);
+        }
+
+        /* ---------- режим «карта» ---------- */
+        function applyMap() {
+            if (!map) return;
+            // Карте не нужен целочисленный зум: дробный уровень даёт ровно +25 %
+            // линейного масштаба, а тайлы остаются «своими» — без мыла от CSS-scale.
+            var z = clamp(baseZoom + Math.log2(scale), map.getMinZoom(), map.getMaxZoom());
+            syncing = true;
+            map.setZoom(z, { animate: false });
+            syncing = false;
+            scale = Math.pow(2, z - baseZoom);  // фактический масштаб после ограничений
+        }
+
+        /* «Домашний» вид карты: 100 % = общий охват всех объектов.
+           Что именно охватить, решает страница (opts.fitHome) — она знает про
+           метки; без неё возвращаемся к камере, снятой при открытии окна. */
+        function applyHome(animate) {
+            if (mode !== 'map' || !map) return;
+            var m = map;
+            // При плавном возврате камера приедет не сразу: базовый зум и центр
+            // снимаем только после moveend, иначе 100 % считались бы от старого вида.
+            var finish = function () {
+                syncing = false;
+                if (!m) return;
+                baseZoom = m.getZoom();
+                baseCenter = m.getCenter();
+                scale = 1;
+                setLevel();
+            };
+            syncing = !!animate;   // во время анимации проценты не пересчитываем
+            if (typeof opts.fitHome === 'function') {
+                try { opts.fitHome(m, !!animate); } catch (e) { syncing = false; }
+            } else if (baseCenter) {
+                m.setView(baseCenter, baseZoom, { animate: !!animate });
+            }
+            if (animate) {
+                try { m.once('moveend', finish); } catch (e) {}
+                setTimeout(finish, 900);
+            } else {
+                finish();
+            }
+        }
+
+        /* Пользователь может приблизить карту пальцем (pinch) или клавиатурой —
+           тогда подпись процентов должна честно следовать за картой, а выход за
+           границы 50…600 % — откатываться назад. */
+        function syncScaleFromMap() {
+            if (!map || !opened || syncing) return;
+            var s = Math.pow(2, map.getZoom() - baseZoom);
+            var clamped = clamp(s, min, max);
+            if (Math.abs(clamped - s) > 0.005) {
+                syncing = true;
+                try { map.setZoom(baseZoom + Math.log2(clamped), { animate: false }); } catch (e) {}
+                syncing = false;
+                s = clamped;
+            }
+            scale = s;
+            setLevel();
+        }
+
+        function refreshMapSize(target) {
+            var m = target || map;
+            if (!m) return;
+            var bump = function () { try { m.invalidateSize({ pan: false }); } catch (e) {} };
+            bump();
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(bump);
+            setTimeout(bump, 120);
+            setTimeout(bump, 320);
+        }
+
+        function activateMap() {
+            map = typeof opts.getMap === 'function' ? opts.getMap() : null;
+            if (!map || !stage) return;
+            var el = map.getContainer();
+            // Запоминаем вид встроенной карты, чтобы вернуть его после закрытия.
+            restoreZoom = map.getZoom();
+            restoreCenter = map.getCenter();
+            baseZoom = restoreZoom;
+            baseCenter = restoreCenter;
+            prevZoomSnap = map.options.zoomSnap;
+            mapSlot = document.createComment('kuf-viewer-map-slot');
+            if (el.parentNode) el.parentNode.insertBefore(mapSlot, el);
+            stage.appendChild(el);
+            el.classList.add('kuf-viewer-map');
+            // Дробный зум нужен, чтобы шаг 25 % попадал точно.
+            try { map.options.zoomSnap = 0; } catch (e) {}
+            try { map.scrollWheelZoom.disable(); } catch (e) {}
+            try { map.doubleClickZoom.disable(); } catch (e) {}
+            refreshMapSize();
+            // Открываем окно сразу на общем охвате всех объектов.
+            applyHome(false);
+            try { map.on('zoomend', syncScaleFromMap); } catch (e) {}
+        }
+
+        function deactivateMap() {
+            if (!map) return;
+            var m = map;
+            var el = m.getContainer();
+            try { m.off('zoomend', syncScaleFromMap); } catch (e) {}
+            el.classList.remove('kuf-viewer-map');
+            try { m.options.zoomSnap = prevZoomSnap; } catch (e) {}
+            try { m.doubleClickZoom.enable(); } catch (e) {}
+
+            // Порядок важен: сперва возвращаем контейнер в его рамку на странице
+            // и только потом просим Leaflet пересчитать размеры. Раньше было
+            // наоборот — карта запоминала размеры полноэкранного окна, и после
+            // закрытия уезжала в правый нижний угол.
+            if (mapSlot && mapSlot.parentNode) mapSlot.parentNode.replaceChild(el, mapSlot);
+            mapSlot = null;
+            map = null;
+            refreshMapSize(m);
+
+            // И мягко возвращаем общий охват всех объектов (город + пригород).
+            var home = function () {
+                if (typeof opts.fitHome === 'function') {
+                    try { opts.fitHome(m, true); } catch (e) {}
+                } else if (restoreCenter) {
+                    try { m.setView(restoreCenter, restoreZoom, { animate: true }); } catch (e) {}
+                }
+                refreshMapSize(m);
+            };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(home);
+            setTimeout(home, 260);
+        }
+
+        /* ---------- масштаб ---------- */
+        function setScale(next) {
+            scale = clamp(typeof next === 'number' ? next : 1, min, max);
+            if (mode === 'map') applyMap(); else applyImage();
+            setLevel();
+            if (mode === 'image') {
+                // Ширина только что изменилась — браузер не всегда успевает
+                // пересчитать scrollWidth, поэтому курсор досинхронизируем ещё раз.
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncCursor);
+                clearTimeout(setScale._timer);
+                setScale._timer = setTimeout(syncCursor, 80);
+            }
+            return scale;
+        }
+
+        function zoomBy(delta) { return setScale(scale + delta); }
+        function stepZoom(direction) { return setScale(scale + direction * currentStep()); }
+
+        /* ---------- открытие/закрытие ---------- */
+        function open(focusBack) {
+            if (opened) return;
+            opened = true;
+            // Куда вернуть фокус после закрытия: явно переданный элемент
+            // (кнопка «Увеличить», лист диплома, карта) или то, что было в фокусе.
+            returnFocus = focusBack || document.activeElement;
+            if (mode === 'image' && img && typeof opts.beforeOpen === 'function') opts.beforeOpen(img);
+            // Окно показываем ДО переноса карты: у скрытого контейнера нулевые
+            // размеры, и fitBounds по объектам посчитался бы неверно.
+            modal.hidden = false;
+            document.body.classList.add('kuf-viewer-open');
+            if (mode === 'map') activateMap();
+            var first = function () {
+                // Пока пользователь ещё ничего не нажал, добиваем вписывание после
+                // того, как окно получило окончательные размеры.
+                if (mode === 'map' && scale === 1) applyHome(false);
+                setScale(1);
+                // Именно кнопка «✕»: у затемнённого фона тоже есть data-viewer-close,
+                // но div без tabindex фокус не принимает.
+                var closeBtn = modal.querySelector('.kuf-viewer-close') || modal.querySelector('[data-viewer-close]');
+                if (closeBtn && closeBtn.focus) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+                if (typeof opts.onOpen === 'function') opts.onOpen();
+            };
+            first();
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(first);
+            setTimeout(first, 60);
+        }
+
+        function close() {
+            if (!opened) return;
+            opened = false;
+            modal.hidden = true;
+            document.body.classList.remove('kuf-viewer-open');
+            if (mode === 'map') deactivateMap();
+            if (mode === 'image' && stage) {
+                stage.classList.remove('is-dragging');
+                stage.scrollTop = 0;
+                stage.scrollLeft = 0;
+            }
+            var back = returnFocus;
+            returnFocus = null;
+            if (back && typeof back.focus === 'function') {
+                try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} }
+            }
+            if (typeof opts.onClose === 'function') opts.onClose();
+        }
+
+        /* ---------- обработчики ---------- */
+        // Колесо мыши внутри окна: страница под ним не прокручивается.
+        function onWheel(e) {
+            if (!opened) return;
+            e.preventDefault();
+            stepZoom(e.deltaY < 0 ? 1 : -1);
+        }
+
+        function onKeydown(e) {
+            if (!opened) return;
+            if (e.key === 'Escape') { close(); return; }
+            if (e.key === '+' || e.key === '=') { e.preventDefault(); stepZoom(1); return; }
+            if (e.key === '-' || e.key === '_') { e.preventDefault(); stepZoom(-1); return; }
+            if (mode === 'image' && stage && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' ||
+                                              e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                var dx = e.key === 'ArrowLeft' ? -60 : (e.key === 'ArrowRight' ? 60 : 0);
+                var dy = e.key === 'ArrowUp' ? -60 : (e.key === 'ArrowDown' ? 60 : 0);
+                if (stage.scrollWidth > stage.clientWidth + 1 || stage.scrollHeight > stage.clientHeight + 1) {
+                    e.preventDefault();
+                    stage.scrollBy(dx, dy);
+                }
+            }
+        }
+
+        function onResize() {
+            if (!opened) return;
+            if (mode === 'map') refreshMapSize(); else setScale(scale);
+        }
+
+        // Drag-to-pan для картинки. На тач-экранах окно прокручивается нативно
+        // (touch-action: pan-x pan-y), поэтому «палец» работает без отдельного кода.
+        function canPan() {
+            return !!stage && (stage.scrollWidth > stage.clientWidth + 1 ||
+                               stage.scrollHeight > stage.clientHeight + 1);
+        }
+
+        function onPointerDown(e) {
+            if (!opened || mode !== 'image' || !stage) return;
+            if (e.pointerType !== 'mouse' || e.button !== 0 || !canPan()) return;
+            drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+            stage.classList.add('is-dragging');
+            try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+            e.preventDefault();
+        }
+
+        function onPointerMove(e) {
+            if (!drag || !stage) return;
+            stage.scrollLeft = drag.left - (e.clientX - drag.x);
+            stage.scrollTop = drag.top - (e.clientY - drag.y);
+        }
+
+        function stopDrag() {
+            if (!drag) return;
+            drag = null;
+            if (stage) stage.classList.remove('is-dragging');
+        }
+
+        // Кнопки и фон внутри окна.
+        modal.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (t.closest('[data-viewer-close]')) { close(); return; }
+            if (t.closest('[data-viewer-in]')) { stepZoom(1); return; }
+            if (t.closest('[data-viewer-out]')) { stepZoom(-1); return; }
+            if (t.closest('[data-viewer-reset]')) { reset(); return; }
+        });
+
+        function reset() {
+            if (mode === 'map') {
+                // Плавный возврат к общему охвату всех объектов со сбросом смещения.
+                applyHome(true);
+                return;
+            }
+            setScale(1);
+            if (stage) {
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(function () { stage.scrollLeft = 0; stage.scrollTop = 0; });
+                }
+                setTimeout(function () { stage.scrollLeft = 0; stage.scrollTop = 0; }, 80);
+            }
+        }
+
+        if (stage) {
+            stage.addEventListener('wheel', onWheel, { passive: false });
+            stage.addEventListener('pointerdown', onPointerDown);
+            stage.addEventListener('pointermove', onPointerMove);
+            // Конец перетаскивания — по отпусканию/снятию захвата указателя.
+            // pointerleave здесь не годится: при setPointerCapture браузер может
+            // прислать его сразу после нажатия, и перетаскивание обрывалось.
+            stage.addEventListener('pointerup', stopDrag);
+            stage.addEventListener('pointercancel', stopDrag);
+            stage.addEventListener('lostpointercapture', stopDrag);
+            window.addEventListener('pointerup', stopDrag);
+        }
+        modal.addEventListener('wheel', function (e) {
+            // Колесо над панелью инструментов тоже меняет масштаб, но не скроллит страницу.
+            if (e.target === modal) onWheel(e);
+        }, { passive: false });
+        document.addEventListener('keydown', onKeydown);
+        window.addEventListener('resize', onResize);
+
+        return {
+            modal: modal,
+            mode: mode,
+            open: open,
+            close: close,
+            reset: reset,
+            setScale: setScale,
+            getScale: function () { return scale; },
+            isOpen: function () { return opened; },
+            syncCursor: syncCursor
+        };
+    }
+
+    window.KufViewer = {
+        create: create,
+        min: DEFAULTS.min,
+        max: DEFAULTS.max,
+        step: DEFAULTS.step
+    };
+})();
