@@ -166,3 +166,14 @@ button.weather-pill {
         hyphens: manual;
     }
 }
+
+/* На время переключения светлой/тёмной темы гасим цветовые переходы у всех
+   элементов: иначе браузер ~0.3 с пересчитывает стили и заново перерисовывает
+   всю страницу кадр за кадром — это и выглядело как «провисание» интерфейса.
+   Класс ставится на <html> в момент клика и снимается после перекраски. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition-property: none !important;
+}

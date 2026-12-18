@@ -968,6 +968,10 @@
             window.__particleResizeHandler = resize;
             window.addEventListener('resize', resize);
 
+            let particlePausedUntil = 0;
+            window.kufPauseHeroParticles = function (ms) {
+                particlePausedUntil = performance.now() + (typeof ms === 'number' ? ms : 400);
+            };
             const count = window.innerWidth < 768 ? 17 : 38;
             const particles = Array.from({ length: count }, (_, i) => ({
                 x: Math.random() * canvas.width,
@@ -984,6 +988,14 @@
             let lastTime = null;
 
             function draw(time) {
+                // Пауза на время переключения темы: перерисовка холста в новых цветах
+                // складывалась с перекраской страницы в одну длинную задачу и давала
+                // лишнее «залипание». Цикл остаётся живым, кадры просто пропускаются.
+                if (typeof time === 'number' && time < particlePausedUntil) {
+                    lastTime = null;
+                    particleAnimId = requestAnimationFrame(draw);
+                    return;
+                }
                 const step = lastTime === null ? 1 : Math.min((time - lastTime) / 16.67, 3);
                 lastTime = time;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2558,6 +2570,57 @@
             }
         }
 
+        /* ==========================================================================
+           ПОРЦИОННОЕ ПОСТРОЕНИЕ КАТАЛОГА
+           Тяжёлые части страницы (лента эпох, выпадающие списки, список объектов,
+           карточка объекта, появление при прокрутке) строятся разными задачами.
+           Суммарная работа та же, но нет одного длинного такта: интерфейс
+           реагирует на клики, как только отрисован первый экран.
+           ========================================================================== */
+        let catalogRenderQueue = [];
+        let catalogRenderTimer = null;
+        function runCatalogQueueNow() {
+            // Доделать оставшееся синхронно (нужно перед печатью и при переходе по ссылке).
+            while (catalogRenderQueue.length) {
+                const step = catalogRenderQueue.shift();
+                try { step(); } catch (e) { console.error('Построение каталога:', e); }
+            }
+        }
+        function renderCatalogInStages(initialSightId) {
+            const eventIndex = (typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0);
+            catalogRenderQueue = [
+                function () { buildTimelineNav(); },
+                function () { openEvent(eventIndex, 'event' + (eventIndex + 1)); },
+                function () { renderNavSightsDropdown(); },
+                function () { renderSightsSelector('all'); },
+                function () { selectSight(initialSightId || 'kazachya-izba'); },
+                function () { initScrollReveal(); }
+            ];
+            const tick = function () {
+                catalogRenderTimer = null;
+                const step = catalogRenderQueue.shift();
+                if (step) {
+                    try { step(); } catch (e) { console.error('Построение каталога:', e); }
+                }
+                if (catalogRenderQueue.length) catalogRenderTimer = setTimeout(tick, 0);
+                else {
+                    try { window.dispatchEvent(new Event('kuf:catalog-ready')); } catch (e) {}
+                }
+            };
+            // Первую порцию — сразу после отрисовки первого экрана.
+            if (window.requestAnimationFrame) requestAnimationFrame(function () { catalogRenderTimer = setTimeout(tick, 0); });
+            else catalogRenderTimer = setTimeout(tick, 0);
+        }
+        window.kufFlushCatalogRender = function () {
+            if (catalogRenderTimer) { clearTimeout(catalogRenderTimer); catalogRenderTimer = null; }
+            runCatalogQueueNow();
+        };
+        if (typeof window !== 'undefined' && window.addEventListener) {
+            window.addEventListener('beforeprint', function () {
+                if (typeof window.kufFlushCatalogRender === 'function') window.kufFlushCatalogRender();
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             bindIndexEvents();
             resolvePwaHintPlatform();
@@ -2570,23 +2633,39 @@
                 }
             } catch (e) {}
 
-            // Инициализация каталога достопримечательностей
-            buildTimelineNav();
-            openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
-            renderNavSightsDropdown();
-            renderSightsSelector('all');
-            selectSight(requestedSightId || 'kazachya-izba');
-
-
-
+            // Язык ставим сразу: он нужен для правильного первого экрана.
             // Инициализация языка (автоматически рассчитывает возраст города)
             setLanguage(currentLang);
+
+            // Каталог (21 эпоха + 27 объектов + выпадающие списки) строим отдельными
+            // короткими задачами: раньше всё это шло одним тактом ~0,45 с и давало
+            // длинную блокирующую задачу (TBT). Прямая ссылка внутрь страницы
+            // (?sight=…, #sights, #timeline) строится синхронно, как раньше,
+            // чтобы прокрутка и выделение объекта сработали сразу.
+            const hasRequestedSight = !!(typeof requestedSightId === 'string' && requestedSightId);
+            const hashSection = window.location.hash.slice(1);
+            // ?kufsync=1 — служебный флаг: строить каталог синхронно (как до оптимизации).
+            // Нужен для честного сравнения «одним тактом» и «порциями» на одном и том же коде.
+            const forceSyncRender = /[?&]kufsync=1/.test(window.location.search);
+            const deepLinkNeedsCatalog = forceSyncRender || hasRequestedSight ||
+                hashSection === 'sights' || hashSection === 'timeline' || hashSection === 'map' || hashSection === 'sights-map-card';
+            if (deepLinkNeedsCatalog) {
+                buildTimelineNav();
+                openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
+                renderNavSightsDropdown();
+                renderSightsSelector('all');
+                selectSight(requestedSightId || 'kazachya-izba');
+                initScrollReveal();
+            } else {
+                renderCatalogInStages(requestedSightId || 'kazachya-izba');
+            }
 
             // Инициализация динамического возраста города
             updateCityAge();
 
-            // Инициализация плавного появления элементов при прокрутке
-            initScrollReveal();
+            // Плавное появление при прокрутке запускается в конце построения каталога
+            // (см. renderCatalogInStages) или сразу в синхронной ветке — иначе новые
+            // карточки остались бы без анимации появления.
 
             // Инициализация темы оформления (сезона):
             // По умолчанию стоит 'auto' (по календарю).
@@ -2889,8 +2968,16 @@
            загрузке температуры/языка. ===== */
         var headerFitGuardTimers = [];
         var headerFitGuardRunning = false;
+        var headerFitGuardThemeTimer = null;
         function scheduleHeaderFitGuard(delay) {
             var baseDelay = typeof delay === 'number' ? delay : 80;
+            // Во время смены темы страница перекрашивается целиком: измерения шапки
+            // в этот момент вызывают лишние пересчёты вёрстки. Ждём конца перекраски.
+            if (document.documentElement.classList.contains('theme-switching')) {
+                clearTimeout(headerFitGuardThemeTimer);
+                headerFitGuardThemeTimer = setTimeout(function () { scheduleHeaderFitGuard(baseDelay); }, 240);
+                return;
+            }
             headerFitGuardTimers.forEach(clearTimeout);
             headerFitGuardTimers = [];
             // Вторая проверка нужна после CSS-переходов пунктов меню (~0,3 с):

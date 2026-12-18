@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (полный офлайн-пакет, 2026-12-15) */
-const CACHE = 'kuf-history-v196-offline-20261215';
+const CACHE = 'kuf-history-v204-20261218';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const FONT_FILES = [
   'inter-cyrillic-ext-wght-normal.woff2',
@@ -23,7 +23,7 @@ const CORE = [
   '/assets/fonts.css',
   ...FONT_FILES.map(file => `/assets/fonts/${file}`),
   '/assets/shared.css', '/assets/index.css', '/assets/index-print.css', '/assets/planner.css', '/assets/planner-print.css',
-  '/assets/boot.js', '/assets/season-boot.js', '/assets/404.js', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/index-quiz.js', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js',
+  '/assets/boot.js', '/assets/season-boot.js', '/assets/404.js', '/assets/shared.js', '/assets/index-data.js', '/assets/index.js', '/assets/quiz-boot.js', '/assets/index-quiz.js', '/assets/planner-hubs.js', '/assets/planner.js', '/assets/planner-export.js',
   '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
   '/vendor/pdfmake.min.js', '/vendor/vfs_fonts.js'
@@ -42,18 +42,27 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    // Сохраняем прежнюю офлайн-карту при обновлении с прошлых версий кэша.
-    for (const oldCacheName of ['kuf-history-v177-offline-20261212', 'kuf-history-v176-offline-20261212', 'kuf-history-v175-offline-20261212', 'kuf-history-v174-offline-20261207', 'kuf-history-v171-offline-20261207', 'kuf-history-v170-offline-20261207', 'kuf-history-v169-offline-20261207', 'kuf-history-v168-offline-20261207', 'kuf-history-v167-offline-20261207', 'kuf-history-v166-offline-20261207', 'kuf-history-v165-offline-20261207', 'kuf-history-v164-offline-20261207', 'kuf-history-v163-offline-20261207', 'kuf-history-v162-offline-20261207', 'kuf-history-v160-offline-20261205', 'kuf-history-v159-offline-20261205', 'kuf-history-v158-offline-20261205', 'kuf-history-v157-offline-20261205', 'kuf-history-v156-offline-20261205', 'kuf-history-v155-offline-20261205', 'kuf-history-v154-offline-20261205', 'kuf-history-v153-offline-20261205', 'kuf-history-v152-offline-20261205', 'kuf-history-v151-offline-20261204', 'kuf-history-v150-offline-20261204', 'kuf-history-v149-offline-20261204', 'kuf-history-v148-offline-20261204', 'kuf-history-v147-offline-20261204', 'kuf-history-v146-offline-20261204', 'kuf-history-v145-offline-20261204', 'kuf-history-v144-offline-20261204', 'kuf-history-v143-offline-20261204', 'kuf-history-v142-offline-20261204', 'kuf-history-v141-offline-20261018', 'kuf-history-v140-offline-20261018', 'kuf-history-v139-offline-20261018', 'kuf-history-v138-offline-20261018', 'kuf-history-v137-offline-20261018', 'kuf-history-v136-offline-20261018', 'kuf-history-v135-offline-20261018', 'kuf-history-v134-offline-20261018', 'kuf-history-v133-offline-20261018', 'kuf-history-v132-offline-20261018', 'kuf-history-v131-offline-20261018', 'kuf-history-v130-offline-20261018', 'kuf-history-v129-offline-20261018', 'kuf-history-v128-offline-20261018', 'kuf-history-v127-offline-20261018', 'kuf-history-v126-offline-20261018', 'kuf-history-v125-offline-20261018', 'kuf-history-v124-offline-20261018', 'kuf-history-v123-offline-20261018', 'kuf-history-v122-offline-20261018', 'kuf-history-v121-offline-20261018', 'kuf-history-v120-offline-20261018', 'kuf-history-v119-offline-20261018', 'kuf-history-v118-offline-20261018', 'kuf-history-v117-offline-20261018', 'kuf-history-v116-offline-20261018', 'kuf-history-v115-offline-20261018', 'kuf-history-v114-offline-20261018', 'kuf-history-v113-offline-20261018', 'kuf-history-v112-offline-20261018', 'kuf-history-v111-offline-20261018', 'kuf-history-v110-offline-20261018', 'kuf-history-v109-offline-20261018', 'kuf-history-v108-offline-20261018', 'kuf-history-v107-offline-20261018', 'kuf-history-v106-offline-20261018', 'kuf-history-v105-offline-20261018', 'kuf-history-v104-offline-20261018', 'kuf-history-v103-offline-20261018']) {
-      if (!keys.includes(oldCacheName)) continue;
-      const oldCache = await caches.open(oldCacheName);
-      const previousMap = await oldCache.match(PMTILES_PATH, { ignoreSearch: true });
-      if (previousMap && previousMap.status === 200) {
-        const cache = await caches.open(CACHE);
-        await cache.put(PMTILES_PATH, previousMap);
-        break;
+    const others = keys.filter(key => key !== CACHE);
+    // Переносим уже скачанную офлайн-карту из предыдущей версии кэша: обновление сайта
+    // не должно заставлять заново качать 11,5 МБ PMTiles. Раньше здесь был список
+    // конкретных старых имён кэша — из-за этого карта терялась при каждой новой версии.
+    if (others.length) {
+      const cache = await caches.open(CACHE);
+      const alreadyStored = await cache.match(PMTILES_PATH, { ignoreSearch: true });
+      if (!alreadyStored) {
+        for (const oldCacheName of others) {
+          try {
+            const oldCache = await caches.open(oldCacheName);
+            const previousMap = await oldCache.match(PMTILES_PATH, { ignoreSearch: true });
+            if (previousMap && previousMap.status === 200) {
+              await cache.put(PMTILES_PATH, previousMap);
+              break;
+            }
+          } catch (err) { /* повреждённый кэш — пропускаем */ }
+        }
       }
     }
-    await Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(others.map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

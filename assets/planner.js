@@ -1332,6 +1332,13 @@
             safeStorageSet(PLANNER_DRAFT_KEY, JSON.stringify(payload));
         }
 
+        // Страховка: перед перезагрузкой/закрытием страницы (в том числе автообновлением
+        // при выходе новой версии) сохраняем черновик, чтобы выбор городов, дат и настроек не пропал.
+        window.addEventListener('pagehide', function () { try { savePlannerDraft(); } catch (e) {} });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') { try { savePlannerDraft(); } catch (e) {} }
+        });
+
         function syncControlSelectionsUI() {
             document.querySelectorAll('.setting-btn[data-type="days"]').forEach(btn => {
                 btn.classList.toggle('active', parseInt(btn.getAttribute('data-val'), 10) === tripDays);

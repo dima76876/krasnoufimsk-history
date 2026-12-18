@@ -103,13 +103,33 @@ function initSharedTheme(options = {}) {
     const btn = options.btnElId ? document.getElementById(options.btnElId) : null;
     if (btn && !btn.dataset.sharedThemeBound) {
         btn.dataset.sharedThemeBound = '1';
+        let themeSwitchClassTimer = null;
         btn.addEventListener('click', function () {
+            // Перекраска всей страницы — самая дорогая операция интерфейса.
+            // Пока она идёт: (1) гасим цветовые transition у всех элементов,
+            // чтобы браузер перерисовал страницу один раз, а не ~10 кадров подряд;
+            // (2) просим страницу приостановить анимацию холста с частицами;
+            // (3) сообщаем остальным модулям, что идёт смена темы.
+            const rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
             const nowDark = document.body.classList.toggle(darkClass);
             const val = nowDark ? 'dark' : 'light';
             safeStorageSet('kuf_theme', val);
             safeStorageSet('krasnoufimsk_theme', val);
             const iconEl = options.iconElId ? document.getElementById(options.iconElId) : null;
             if (iconEl) iconEl.textContent = nowDark ? '☀️' : '🌙';
+            if (typeof window.kufPauseHeroParticles === 'function') window.kufPauseHeroParticles(450);
+            try {
+                window.dispatchEvent(new CustomEvent('kuf:theme-change', { detail: { dark: !!nowDark } }));
+            } catch (e) { /* древние браузеры — не критично */ }
+            // Класс снимаем после того, как браузер отрисовал новые цвета. Через
+            // таймер, а не только через requestAnimationFrame: если вкладка невидима
+            // или кадры не приходят, класс обязан быть снят, иначе переходы останутся
+            // выключенными навсегда.
+            clearTimeout(themeSwitchClassTimer);
+            themeSwitchClassTimer = setTimeout(function () {
+                rootEl.classList.remove('theme-switching');
+            }, 300);
             if (typeof options.onToggle === 'function') options.onToggle(nowDark);
         });
     }

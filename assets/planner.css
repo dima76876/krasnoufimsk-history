@@ -54,7 +54,8 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-page);
             color: var(--text-main);
-            min-height: 100vh;
+            min-height: 100vh;   /* фолбэк для старых браузеров */
+            min-height: 100svh;
             line-height: 1.55;
             overflow-x: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
@@ -705,6 +706,7 @@
             z-index: 9999;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
             max-height: calc(100vh - 58px);
+            max-height: calc(100dvh - 58px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
@@ -1938,6 +1940,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             position: sticky;
             /* Если карточка выше экрана, её низ достигается прокруткой страницы. */
             top: min(76px, calc(100vh - var(--budget-card-height, 0px) - 16px));
+            top: min(76px, calc(100dvh - var(--budget-card-height, 0px) - 16px));
             max-height: none;
             overflow: visible;
         }
@@ -2479,6 +2482,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             .mobile-panel {
                 top: 53px;
                 max-height: calc(100vh - 55px);
+                max-height: calc(100dvh - 55px);
             }
 .city-picker-card, .transport-section-card, .trip-settings-card {
                 width: calc(100% - 32px);
@@ -2569,6 +2573,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
                 top: 48px;
                 padding: 12px 14px 18px 14px;
                 max-height: calc(100vh - 50px);
+                max-height: calc(100dvh - 50px);
             }
             .planner-hero {
                 padding: 0 14px;

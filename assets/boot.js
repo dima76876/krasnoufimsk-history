@@ -21,9 +21,63 @@
 
     // Регистрация PWA Service Worker
     if ('serviceWorker' in navigator) {
+        // ── Автоматическое обновление при выходе новой версии ──────────────────────
+        // Если страницей уже управляет Service Worker, значит это не первая установка:
+        // новая версия скачивается в фоне и после активации перезагружает страницу ОДИН раз,
+        // чтобы она сразу взяла свежие CSS/JS (иначе они подхватывались бы только при ручном F5).
+        // Всё состояние (планировщик: город, даты, число дней и человек, транспорт, чек-лист)
+        // лежит в localStorage и восстанавливается после перезагрузки.
+        var hadController = !!navigator.serviceWorker.controller;
+        var updateReloadDone = false;
+        var updateReloadPending = false;
+
+        function isTypingNow() {
+            var a = document.activeElement;
+            if (!a) return false;
+            if (a.isContentEditable) return true;
+            return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+        }
+
+        function reloadForUpdate() {
+            if (updateReloadDone) return;
+            if (isTypingNow()) {           // не выдёргиваем человека из заполнения формы
+                updateReloadPending = true;
+                return;
+            }
+            updateReloadDone = true;
+            window.location.reload();
+        }
+
+        // Как только ввод закончен (фокус ушёл из поля) — обновляемся.
+        document.addEventListener('focusout', function () {
+            if (!updateReloadPending) return;
+            window.setTimeout(function () {
+                if (!isTypingNow()) {
+                    updateReloadPending = false;
+                    reloadForUpdate();
+                }
+            }, 600);
+        }, true);
+
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!hadController) return;    // первая установка — перезагружать нечего
+            reloadForUpdate();
+        });
+
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('./sw.js').then(function (reg) {
-                reg.update().catch(function () {});
+                var checkForUpdate = function () {
+                    if (updateReloadDone) return;
+                    reg.update().catch(function () {});
+                };
+                checkForUpdate();
+                // Приложение может быть открыто часами: проверяем обновление при возврате в него
+                // (в т.ч. установленное на телефон) и раз в минуту, пока оно открыто.
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible') checkForUpdate();
+                });
+                window.addEventListener('focus', checkForUpdate);
+                window.setInterval(checkForUpdate, 60000);
             }).catch(function () {});
         });
     }
