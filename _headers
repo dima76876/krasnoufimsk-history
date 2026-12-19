@@ -1,3 +1,14 @@
+# Заголовки для Cloudflare Pages и Netlify (синтаксис _headers одинаковый).
+# v225: синхронизация кеша с текущими ресурсами, Cache-Control сохранён
+# («Выберите эффективный период хранения кеша» — экономия ~326–340 КиБ
+# на повторных визитах). Раньше в файле были только заголовки безопасности,
+# а кеширование отдавалось хостингу по умолчанию (10 минут).
+# CSP включает SHA-256-хеш одинакового раннего bootstrap в HTML; 'unsafe-inline' для JS не нужен.
+#
+# Правила ниже идут после /*, поэтому заголовки безопасности из /* продолжают
+# действовать для всех путей, а Cache-Control для конкретного пути перекрывает
+# значение по умолчанию. Более специфичные правила — после общих.
+
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
@@ -6,4 +17,37 @@
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+
+# --- Статика с версионированием (?v=225 в HTML): годовой immutable-кеш ---
+# CSS/JS получают ?v=... в HTML; при замене файлов с долгим кешем
+# (особенно изображений и шрифтов) обновляйте имя/URL или версию ресурса.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Явное правило для веб-шрифтов (включая вложенные файлы /assets/fonts/).
+/assets/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# --- HTML, манифест и Service Worker: всегда перепроверять с сервером ---
+# Иначе после обновления сайта посетители с долгим кешем продолжали бы
+# получать старую разметку и старый sw.js (который сам решает, что обновлять).
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate

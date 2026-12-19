@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -84,27 +84,75 @@
     }
     </script>
 
-    <!-- PWA-инициализация, фиксация планировщика, предзагрузка шрифтов и адаптация file:// без инлайн-скриптов -->
-    <script src="assets/boot.js" data-page="planner"></script>
-    <link rel="stylesheet" href="assets/fonts.css">
+    <!-- Маленький синхронный bootstrap задаёт сезон и тему заставки до первого кадра. -->
+    <script data-page="planner">
+    /* Tiny parser-blocking bootstrap: set palette and language before the first paint. */
+    (function () {
+        'use strict';
 
-    <link rel="stylesheet" href="assets/shared.css">
+        var root = document.documentElement;
+        var seasons = ['winter', 'spring', 'summer', 'autumn'];
+
+        function read(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function naturalSeason() {
+            var month = new Date().getMonth();
+            if (month === 11 || month === 0 || month === 1) return 'winter';
+            if (month >= 2 && month <= 4) return 'spring';
+            if (month >= 5 && month <= 7) return 'summer';
+            return 'autumn';
+        }
+
+        var savedSeason = read('krasnoufimsk_season') || read('kuf_season_theme');
+        var season = seasons.indexOf(savedSeason) !== -1 ? savedSeason : naturalSeason();
+        var savedTheme = read('kuf_theme') || read('krasnoufimsk_theme');
+        var bootScript = document.currentScript;
+        var page = bootScript && bootScript.getAttribute('data-page');
+        var defaultTheme = 'light';
+        if (page === '404' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') &&
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            defaultTheme = 'dark';
+        }
+        var theme = savedTheme === 'dark' ? 'dark' : (savedTheme === 'light' ? 'light' : defaultTheme);
+        var language = 'ru';
+
+        try {
+            var queryLanguage = new URLSearchParams(window.location.search).get('lang');
+            if (queryLanguage === 'ru' || queryLanguage === 'en') language = queryLanguage;
+            else if (read('krasnoufimsk_lang') === 'en') language = 'en';
+        } catch (e) {
+            if (/(?:^|[?&])lang=en(?:&|#|$)/.test(window.location.search || '')) language = 'en';
+        }
+
+        root.setAttribute('data-boot-season', season);
+        root.setAttribute('data-boot-theme', theme);
+        root.setAttribute('data-pl-lang', language);
+    })();
+</script>
+
+    <link rel="preconnect" href="https://api.met.no" crossorigin>
+    <link rel="preload" href="assets/fonts.css?v=227" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/fonts.css?v=227"></noscript>
+
+    <link rel="preload" href="assets/shared.css?v=227" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/shared.css?v=227"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/planner.min.css" fetchpriority="high">
-    <link rel="stylesheet" href="assets/planner-print.min.css" media="print">
-    <!-- v216: скрипты страницы объявлены в <head> с defer — они скачиваются
+    <link rel="stylesheet" href="assets/planner.min.css?v=227" fetchpriority="high">
+    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=227">
+    <link rel="stylesheet" href="assets/planner-print.min.css?v=227" media="print">
+    <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.js" defer></script>
-    <script src="assets/planner-hubs.min.js" defer></script>
-    <script src="assets/planner.min.js" defer></script>
-    <script src="assets/planner-export.min.js" defer></script>
+    <script src="assets/shared.min.js?v=227" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=227" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
          миллисекунды, не дожидаясь ни одного внешнего файла. Учитывает светлую и
-         тёмную тему, сезонную палитру, prefers-reduced-motion. Прячет её boot.js;
+         тёмную тему, сезонную палитру, prefers-reduced-motion. Прячет её shared.js;
          если скрипты не выполнились вовсе — сработает CSS-анимация через 6 секунд.
          ========================================================================== -->
     <style id="kuf-preloader-style">
@@ -227,7 +275,7 @@
             animation: kufPlSlide 1.3s ease-in-out infinite;
         }
 
-        /* Язык: подписи подставляются парой RU/EN, переключает их boot.js
+        /* Язык: подписи подставляются парой RU/EN, переключает их shared.js
            через data-pl-lang на <html> — до загрузки словарей. */
         .kuf-preloader .kuf-pl-en { display: none; }
         html[data-pl-lang="en"] .kuf-preloader .kuf-pl-ru { display: none; }
@@ -328,6 +376,8 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .kuf-preloader { transition: none !important; animation-duration: 0s !important; }
+            .kuf-preloader.is-hidden { display: none !important; }
             .kuf-preloader-viaduct,
             .kuf-preloader-ring,
             .kuf-preloader-ring--2,
@@ -872,8 +922,8 @@
             <a href="index.html#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
             <a href="index.html#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
             <a href="index.html#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
-            <a href="index.html?from=planner#privacy-modal" class="footer-link" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
-            <a href="index.html?from=planner#sources-modal" class="footer-link" data-lang="footerLinkSources">📚 Источники</a>
+            <a href="index.html?from=planner#privacy-modal" class="footer-link" data-open-modal="privacy" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
+            <a href="index.html?from=planner#sources-modal" class="footer-link" data-open-modal="sources" data-lang="footerLinkSources">📚 Источники</a>
         </div>
         <p data-lang="footerCopy">© 2026 «Красноуфимск: Сквозь эпохи». Выполнен в ходе индивидуального проекта.</p>
     </footer>
@@ -966,12 +1016,58 @@
         <div class="planner-notice-content"><span aria-hidden="true">🍪</span><span data-lang="cookieNotice">Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.</span></div>
         <div class="planner-notice-actions">
             <button type="button" class="planner-notice-accept" data-lang="cookieAccept">Понятно</button>
-            <a class="planner-notice-info" href="index.html?from=planner#privacy-modal" data-lang="cookieInfo">Подробнее</a>
+            <a class="planner-notice-info" href="index.html?from=planner#privacy-modal" data-open-modal="privacy" data-lang="cookieInfo">Подробнее</a>
         </div>
     </div>
     <!-- Печатная версия сметы и памятки поездки (Ctrl+P / кнопка печати, по стилю как памятка на главной) -->
     <section id="planner-print-sheet" class="planner-print-sheet print-only" aria-hidden="true"></section>
     <button type="button" id="btn-back-to-top" title="Вернуться к началу страницы" aria-label="Вернуться к началу страницы">↑</button>
+
+    <!-- Полноэкранная карта объектов из программы тура. Leaflet и карта загружаются при первом открытии. -->
+    <div class="kuf-viewer-modal kuf-viewer-modal--map planner-map-viewer" id="planner-map-viewer" role="dialog" aria-modal="true" aria-labelledby="planner-map-viewer-title" hidden>
+        <div class="kuf-viewer-backdrop" data-viewer-close tabindex="-1" aria-hidden="true"></div>
+        <section class="kuf-viewer-shell">
+            <div class="kuf-viewer-toolbar">
+                <h2 class="kuf-viewer-title" id="planner-map-viewer-title">Карта достопримечательностей</h2>
+                <div class="kuf-viewer-tools" aria-label="Управление картой">
+                    <button type="button" class="kuf-viewer-step" data-viewer-out aria-label="Уменьшить" title="Уменьшить">−</button>
+                    <span class="kuf-viewer-level" id="planner-map-viewer-level" data-viewer-level aria-live="polite">100 %</span>
+                    <button type="button" class="kuf-viewer-step" data-viewer-in aria-label="Увеличить" title="Увеличить">+</button>
+                    <button type="button" class="kuf-viewer-reset" data-viewer-reset aria-label="Показать все объекты" title="Показать все объекты">⟲</button>
+                    <button type="button" class="kuf-viewer-close" data-viewer-close aria-label="Закрыть карту" title="Закрыть карту">✕</button>
+                </div>
+            </div>
+            <div class="kuf-viewer-stage planner-map-stage" id="planner-map-stage" data-viewer-stage>
+                <div class="sights-map-filter-bar planner-map-filter-bar" id="planner-map-filter-bar" role="group" aria-label="Фильтры объектов карты">
+                    <button type="button" class="map-filter-btn active" data-cat="all" aria-pressed="true">
+                        <span class="cat-filter-ico" aria-hidden="true">🌟</span><span data-filter-label>Все (27)</span>
+                    </button>
+                    <button type="button" class="map-filter-btn" data-cat="architecture" aria-pressed="false">
+                        <span class="cat-filter-ico" aria-hidden="true">🏛️</span><span data-filter-label>Архитектура (12)</span>
+                    </button>
+                    <button type="button" class="map-filter-btn" data-cat="monuments" aria-pressed="false">
+                        <span class="cat-filter-ico" aria-hidden="true">🚩</span><span data-filter-label>Памятники (9)</span>
+                    </button>
+                    <button type="button" class="map-filter-btn" data-cat="nature" aria-pressed="false">
+                        <span class="cat-filter-ico" aria-hidden="true">🌿</span><span data-filter-label>Природа (4)</span>
+                    </button>
+                    <button type="button" class="map-filter-btn" data-cat="engineering" aria-pressed="false">
+                        <span class="cat-filter-ico" aria-hidden="true">🌉</span><span data-filter-label>Виадуки и Ж/⁠Д (2)</span>
+                    </button>
+                </div>
+                <div class="planner-map-note" id="planner-map-note" role="status" hidden></div>
+                <div class="planner-map-loading" id="planner-map-loading" role="status" aria-live="polite" hidden>
+                    <span class="planner-map-loading-spinner" aria-hidden="true"></span>
+                    <strong id="planner-map-loading-title">Готовим карту…</strong>
+                    <span class="planner-map-loading-caption" id="planner-map-loading-caption">Локальная карта и метки загружаются. Первый запуск может занять несколько секунд.</span>
+                    <button type="button" class="planner-map-retry" id="planner-map-retry" hidden>Повторить</button>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="planner-map-host" id="planner-map-host" aria-hidden="true">
+        <div id="planner-sights-map" role="application" aria-label="Полноэкранная интерактивная карта достопримечательностей Красноуфимска"></div>
+    </div>
 
 </body>
 

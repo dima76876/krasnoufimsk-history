@@ -389,7 +389,7 @@
                 quizPrintCert: 'Print Diploma',
                 quizPrintPdf: 'Print / PDF',
                 mapViewerTitle: 'Map of attractions',
-                mapViewerOpen: 'Enlarge',
+                mapViewerOpen: 'Expand',
                 certPreviewLabel: 'Diploma Preview • A4 Format (297 × 210 mm)',
                 certPreviewReady: 'Updates live as you type your name',
                 certClaimLabel: 'Personalized Expert Diploma (Print-Ready A4)',

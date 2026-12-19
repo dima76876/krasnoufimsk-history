@@ -1161,15 +1161,6 @@
             transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .hero.season-morphing::before {
-            animation: heroSeasonFade 0.65s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @keyframes heroSeasonFade {
-            0% { opacity: 0.35; filter: blur(4px); transform: scale(1.02); }
-            100% { opacity: 1; filter: blur(0); transform: scale(1); }
-        }
-
         /* Появление текста героя: только сдвиг, без ухода в полную прозрачность.
            Пока текст прозрачный, браузер не считает его отрисованным, и Largest
            Contentful Paint уезжает на всю длительность анимации — на телефоне это
@@ -3940,28 +3931,46 @@
         }
 
         .quiz-dot {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            border-radius: 50%;
+            background: transparent;
+            opacity: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .quiz-dot::before {
+            content: '';
+            display: block;
             width: 9px;
             height: 9px;
             border-radius: 50%;
             background: var(--text-light);
             opacity: 0.5;
-            display: inline-block;
-            transition: all 0.2s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
         }
 
         .quiz-dot.active {
+            background: transparent;
+            transform: none;
+            opacity: 1;
+        }
+
+        .quiz-dot.active::before {
             background: var(--main-color);
             transform: scale(1.4);
             opacity: 1;
         }
 
-        .quiz-dot.answered-correct {
-            background: #22c55e;
-        }
-
-        .quiz-dot.answered-wrong {
-            background: #ef4444;
-        }
+        .quiz-dot.answered-correct { background: transparent; }
+        .quiz-dot.answered-correct::before { background: #22c55e; }
+        .quiz-dot.answered-wrong { background: transparent; }
+        .quiz-dot.answered-wrong::before { background: #ef4444; }
 
         .option-btn.correct {
             background: #22c55e !important;
@@ -9036,19 +9045,6 @@ body.dark-theme .map-filter-btn:hover:not(.active),
    [16. ПЛАВНОСТЬ: ПЕРЕКЛЮЧЕНИЕ СЕЗОНА И ОКНО ПРОГНОЗА
    ========================================================================== */
 
-/* Фейд фона героя — только прозрачность.
-   Анимация filter: blur(4px) на полноэкранном фоне заставляла браузер
-   размывать весь экран каждый кадр: на телефоне это и выглядело как
-   «всё дёргается и провисает» на секунду. */
-.hero.season-morphing::before {
-    animation: heroSeasonFadeLight 0.45s ease-out;
-}
-
-@keyframes heroSeasonFadeLight {
-    from { opacity: 0.45; }
-    to { opacity: 1; }
-}
-
 /* Заголовок интро: резервируем две строки, чтобы блок не прыгал,
    если в каком-то сезоне или языке текста окажется меньше. */
 #intro-heading {
@@ -9068,17 +9064,6 @@ body.dark-theme .map-filter-btn:hover:not(.active),
     .weather-modal-window {
         transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease;
     }
-}
-
-/* На время смены сезона гасим цветовые переходы: без этого браузер ~0.3 с
-   пересчитывает стили всей страницы и заново размывает «стеклянные» слои,
-   что на телефоне выглядит как секундное «провисание» интерфейса.
-   Анимация фона героя при этом сохраняется — плавность остаётся. */
-html.season-switching,
-html.season-switching *,
-html.season-switching *::before,
-html.season-switching *::after {
-    transition-property: none !important;
 }
 
 /* Прокрутка внутри модальных окон не «протекает» на страницу под ними
@@ -9447,85 +9432,61 @@ body.dark-theme .quiz-levels-btn:focus-visible,
     border-color: var(--main-color);
 }
 
-/* ── Точки: кнопки с сохранением прежних цветов ответов ────────────────────── */
+/* ── Точки: невеликий индикатор, но полноценная зона нажатия 24 × 24 px ── */
 
 .quiz-dot {
     position: relative;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
     padding: 0;
     border: 0;
+    border-radius: 50%;
+    background: transparent;
     font: inherit;
     color: inherit;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-/* Расширяем зону нажатия, не раздувая сам кружок */
-.quiz-dot::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-    border-radius: 50%;
-}
-
-.quiz-dot:hover {
+.quiz-dot:hover::before {
     opacity: 1;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--main-color) 24%, transparent);
 }
 
-.quiz-dot.active:hover {
-    transform: scale(1.55);
-}
-
-.quiz-dot.answered-correct:hover {
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
-}
-
-.quiz-dot.answered-wrong:hover {
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
-}
+.quiz-dot.active:hover::before { transform: scale(1.55); }
+.quiz-dot.answered-correct:hover::before { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28); }
+.quiz-dot.answered-wrong:hover::before { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28); }
 
 .quiz-dot:focus-visible {
     outline: 2px solid var(--main-color);
     outline-offset: 4px;
 }
 
-/* Палец, а не курсор. Общий мобильный сброс (button { min-width:44px })
-   растягивает точки в квадраты 44×44 — для ряда из 10–20 точек это неприемлемо,
-   поэтому здесь снимаем минимум и даём каждой точке отдельную область нажатия
-   26×26 px через ::after. Кружки остаются теми же, цвета ответов — прежними. */
+/* Keep the complete 24 × 24 px target on touch screens; only the visible dot animates. */
 @media (pointer: coarse) {
-    .quiz-nav-dots {
-        gap: 4px;
-    }
+    .quiz-nav-dots { gap: 4px; }
 
     .quiz-dot,
     .quiz-dot.active,
     .quiz-dot.answered-correct,
     .quiz-dot.answered-wrong {
-        width: 12px;
-        height: 12px;
-        min-width: 0;
-        min-height: 0;
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        min-height: 24px;
         padding: 0;
+        transform: none;
     }
 
-    .quiz-dot.active {
-        transform: scale(1.35);
-    }
-
-    .quiz-dot::after {
-        inset: -7px;
-    }
-
-    .quiz-dot:active {
-        transform: scale(1.2);
-    }
-
-    .quiz-dot.active:active {
-        transform: scale(1.45);
-    }
+    .quiz-dot:active::before { transform: scale(1.2); }
+    .quiz-dot.active:active::before { transform: scale(1.45); }
 }
 
 /* Узкие телефоны: кнопка возврата ужимается, текст остаётся читаемым */

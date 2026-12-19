@@ -78,6 +78,7 @@
     var activeSeason = (savedSeason === 'winter' || savedSeason === 'spring' || savedSeason === 'summer' || savedSeason === 'autumn')
         ? savedSeason
         : getNaturalSeason();
+    document.documentElement.setAttribute('data-boot-season', activeSeason);
     document.body.classList.add('season-' + activeSeason);
 
     // 3. Тема (светлая / тёмная из памяти сайта)
@@ -101,8 +102,25 @@
     var themeBtn = document.getElementById('theme-btn');
     var cdLine = document.getElementById('err-countdown-line');
 
+    var themeSwitchToken = 0;
+    function beginInstantThemeSwitch() {
+        var root = document.documentElement;
+        var token = ++themeSwitchToken;
+        root.classList.add('theme-transitioning');
+        function release() {
+            if (token === themeSwitchToken) root.classList.remove('theme-transitioning');
+        }
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () { window.requestAnimationFrame(release); });
+        } else {
+            window.setTimeout(release, 0);
+        }
+        window.setTimeout(release, 500);
+    }
+
     function renderTheme() {
         document.body.classList.toggle('dark-theme', isDark);
+        document.documentElement.setAttribute('data-boot-theme', isDark ? 'dark' : 'light');
         var metaTheme = document.getElementById('theme-color-meta');
         if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : (seasonBgHex[activeSeason] || '#faf7f2'));
         if (themeBtn) {
@@ -155,6 +173,7 @@
     }
     if (themeBtn) {
         themeBtn.addEventListener('click', function () {
+            beginInstantThemeSwitch();
             isDark = !isDark;
             var val = isDark ? 'dark' : 'light';
             safeSet('kuf_theme', val);

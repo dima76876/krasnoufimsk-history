@@ -1,3 +1,244 @@
+/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v226). */
+
+(function () {
+    'use strict';
+
+    // v218: активация отложенных CSS (fonts.css, shared.css).
+    // В HTML они подключены как <link rel="preload" as="style" data-async-css>,
+    // чтобы не блокировать первую отрисовку (Lighthouse: «Запросы, блокирующие
+    // отрисовку страницы»). Preload скачивает файлы рано и с высоким приоритетом,
+    // а этот скрипт (defer, выполняется до DOMContentLoaded, пока ещё видна
+    // заставка) переводит их в обычные таблицы стилей. Инлайн-обработчик onload
+    // здесь невозможен: CSP запрещает 'unsafe-inline' для скриптов.
+    // HTML содержит <noscript>-дубли этих link'ов для случая отключённого JavaScript.
+    try {
+        var asyncCss = document.querySelectorAll('link[data-async-css]');
+        for (var i = 0; i < asyncCss.length; i++) {
+            asyncCss[i].rel = 'stylesheet';
+        }
+    } catch (e) {}
+
+    var currentScript = document.currentScript;
+    var page = currentScript && currentScript.getAttribute('data-page');
+    if (!page && /(?:^|\/)planner(?:\.html)?\/?$/i.test(window.location.pathname || '')) {
+        page = 'planner';
+    }
+
+    // В установленном приложении блок установки не нужен (в том числе iOS).
+    if (window.navigator.standalone === true) {
+        document.documentElement.classList.add('pwa-standalone');
+    }
+
+    // Фиксация посещения планировщика для достижений паспорта путешественника
+    if (page === 'planner') {
+        try {
+            localStorage.setItem('kuf_planner_opened', 'true');
+        } catch (e) {}
+    }
+
+    // Регистрация PWA Service Worker. Обновлённый worker сразу получает контроль
+    // через skipWaiting()/clients.claim(), но открытую страницу не перезагружаем:
+    // актуальный HTML будет получен по Network-First при следующей навигации.
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                var checkForUpdate = function () {
+                    reg.update().catch(function () {});
+                };
+                checkForUpdate();
+                // Проверяем обновления при возврате в приложение и раз в минуту.
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible') checkForUpdate();
+                });
+                window.addEventListener('focus', checkForUpdate);
+                window.setInterval(checkForUpdate, 60000);
+            }).catch(function () {});
+        });
+    }
+
+    // Preload шрифтов нужен только по HTTP/HTTPS: при file:// Chromium отклоняет CORS-preload,
+    // хотя сам @font-face из локального CSS загружается нормально.
+    if (window.location.protocol !== 'file:') {
+        var fonts = page === 'planner'
+            ? ['assets/fonts/inter-cyrillic-wght-normal.woff2', 'assets/fonts/playfair-display-cyrillic-wght-normal.woff2', 'assets/fonts/inter-ruble-wght-normal.woff2']
+            : ['assets/fonts/playfair-display-cyrillic-wght-normal.woff2'];
+        fonts.forEach(function (href) {
+            var kufFontPreload = document.createElement('link');
+            kufFontPreload.rel = 'preload';
+            kufFontPreload.href = href;
+            kufFontPreload.as = 'font';
+            kufFontPreload.type = 'font/woff2';
+            kufFontPreload.crossOrigin = 'anonymous';
+            document.head.appendChild(kufFontPreload);
+        });
+    }
+
+    // Cross-document View Transitions требуют same-origin. Соседние страницы при file://
+    // Chromium считает opaque origin и может прерывать переход с pageerror, поэтому
+    // только для открытия распакованного архива отключаем эту анимацию навигации.
+    if (window.location.protocol === 'file:') {
+        var disableFileTransitions = function () {
+            if (document.getElementById('kuf-file-view-transition-fix')) return;
+            var kufFileStyle = document.createElement('style');
+            kufFileStyle.id = 'kuf-file-view-transition-fix';
+            kufFileStyle.textContent = '@view-transition { navigation: none; }';
+            document.head.appendChild(kufFileStyle);
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', disableFileTransitions, { once: true });
+        } else {
+            disableFileTransitions();
+        }
+    }
+})();
+
+/* ==========================================================================
+   СЕЗОН ДЛЯ ОСНОВНОГО ИНТЕРФЕЙСА
+
+   Встроенный синхронный bootstrap задаёт data-boot-season на <html> до первого
+   кадра, чтобы заставка сразу использовала сохранённую палитру. Этот отложенный
+   файл переносит выбранный сезон на <body> и убирает временный атрибут: далее
+   переключатели работают только с классом body.season-*.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var SEASONS = ['winter', 'spring', 'summer', 'autumn'];
+    var root = document.documentElement;
+
+    function naturalSeason() {
+        var month = new Date().getMonth();
+        if (month === 11 || month === 0 || month === 1) return 'winter';
+        if (month >= 2 && month <= 4) return 'spring';
+        if (month >= 5 && month <= 7) return 'summer';
+        return 'autumn';
+    }
+
+    function savedSeason() {
+        try {
+            var saved = localStorage.getItem('krasnoufimsk_season') || localStorage.getItem('kuf_season_theme');
+            if (saved && SEASONS.indexOf(saved) !== -1) return saved;
+        } catch (e) {}
+        return null;
+    }
+
+    function applyBody(season) {
+        var body = document.body;
+        if (!body) return false;
+        for (var i = 0; i < SEASONS.length; i++) body.classList.remove('season-' + SEASONS[i]);
+        body.classList.add('season-' + season);
+        return true;
+    }
+
+    try {
+        var bootSeason = root.getAttribute('data-boot-season');
+        var season = SEASONS.indexOf(bootSeason) !== -1 ? bootSeason : (savedSeason() || naturalSeason());
+        var finish = function () {
+            if (!applyBody(season)) return false;
+            root.removeAttribute('data-boot-season');
+            return true;
+        };
+        if (finish()) return;
+        // Страховка для динамической загрузки скрипта до создания <body>.
+        root.setAttribute('data-boot-season', season);
+        if (window.MutationObserver) {
+            var observer = new MutationObserver(function () {
+                if (finish()) observer.disconnect();
+            });
+            observer.observe(root, { childList: true });
+        }
+        document.addEventListener('DOMContentLoaded', finish, { once: true });
+    } catch (e) {}
+})();
+
+/* ==========================================================================
+   РАННЯЯ ТЕМА И ЯЗЫК ДЛЯ ЗАСТАВКИ
+
+   Встроенный синхронный bootstrap уже записал выбранные значения в атрибуты <html>.
+   Здесь класс темы переносится на <body> до основных отложенных модулей.
+   У планировщика собственный класс dark-mode; у главной страницы — dark-theme.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var root = document.documentElement;
+    var theme = root.getAttribute('data-boot-theme');
+    if (theme !== 'dark' && theme !== 'light') {
+        try { theme = localStorage.getItem('kuf_theme') || localStorage.getItem('krasnoufimsk_theme'); } catch (e) {}
+        theme = theme === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-boot-theme', theme);
+    }
+    var bootScript = document.currentScript;
+    var page = bootScript && bootScript.getAttribute('data-page');
+    if (!page && /(?:^|\/)planner(?:\.html)?\/?$/i.test(window.location.pathname || '')) page = 'planner';
+    var darkClass = page === 'planner' ? 'dark-mode' : 'dark-theme';
+
+    if (theme !== 'dark') return;
+
+    function applyDark() {
+        if (!document.body) return false;
+        document.body.classList.add(darkClass);
+        return true;
+    }
+
+    if (applyDark()) return;
+    if (window.MutationObserver) {
+        var observer = new MutationObserver(function () {
+            if (applyDark()) observer.disconnect();
+        });
+        observer.observe(root, { childList: true });
+    }
+    document.addEventListener('DOMContentLoaded', applyDark, { once: true });
+})();
+
+/* ==========================================================================
+   ЗАСТАВКА (ПРЕЛОАДЕР) v216
+
+   Заставка свёрстана прямо в HTML и оформлена инлайн-стилями в <head>, поэтому
+   видна с первой миллисекунды. Здесь — только момент, когда её убрать:
+   1) обычно — по событию load (страница и картинки первого экрана готовы);
+   2) не позже 1,5 с после DOMContentLoaded — чтобы не держать заставку из-за
+      медленной картинки в глубине страницы;
+   3) не раньше 350 мс — иначе на быстром соединении она мигала бы;
+   4) страховка: setTimeout на 4,2 с плюс CSS-анимация на самом оверлее —
+      заставка исчезнет даже если этот скрипт не выполнится вовсе.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var started = Date.now();
+    var MIN_VISIBLE_MS = 350;
+    var FAILSAFE_MS = 4200;   // меньше, чем CSS-страховка (6 с) — JS успевает первым
+    var REMOVE_AFTER_MS = 700;
+    var done = false;
+
+    function hidePreloader() {
+        if (done) return;
+        done = true;
+        var wait = MIN_VISIBLE_MS - (Date.now() - started);
+        if (wait < 0) wait = 0;
+        window.setTimeout(function () {
+            var el = document.getElementById('kuf-preloader');
+            if (!el) return;
+            el.classList.add('is-hidden');
+            el.setAttribute('aria-hidden', 'true');
+            window.setTimeout(function () {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, REMOVE_AFTER_MS);
+        }, wait);
+    }
+
+    // Ручной вызов — для автотестов и нестандартных сценариев
+    window.kufHidePreloader = hidePreloader;
+
+    if (document.readyState === 'complete') hidePreloader();
+    else window.addEventListener('load', hidePreloader);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.setTimeout(hidePreloader, 1500);
+    });
+
+    window.setTimeout(hidePreloader, FAILSAFE_MS);
+})();
+
 /* ==========================================================================
    ОБЩИЕ СКРИПТЫ: ХРАНИЛИЩЕ, ТЕМА, СЕЗОНЫ, ПОГОДА И ЗАГРУЗКА PDFMAKE (shared.js)
    ========================================================================== */
@@ -87,6 +328,29 @@ function applySharedThemeChoice(isDark, options = {}) {
     if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
 }
 
+const kufInstantSwitchTokens = Object.create(null);
+window.kufBeginInstantVisualSwitch = function (className) {
+    if (className !== 'theme-transitioning' && className !== 'season-switching') return;
+    const rootEl = document.documentElement;
+    const token = (kufInstantSwitchTokens[className] || 0) + 1;
+    kufInstantSwitchTokens[className] = token;
+    rootEl.classList.add(className);
+
+    let fallbackTimer = null;
+    const release = function () {
+        if (kufInstantSwitchTokens[className] !== token) return;
+        rootEl.classList.remove(className);
+        if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+    };
+    if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(release); });
+    } else {
+        window.setTimeout(release, 0);
+    }
+    // If rendering is paused in a background tab, never leave the override stuck.
+    fallbackTimer = window.setTimeout(release, 500);
+};
+
 function initSharedTheme(options = {}) {
     const darkClass = options.darkClass || 'dark-theme';
     let defaultTheme = options.defaultTheme || 'light';
@@ -103,16 +367,10 @@ function initSharedTheme(options = {}) {
     const btn = options.btnElId ? document.getElementById(options.btnElId) : null;
     if (btn && !btn.dataset.sharedThemeBound) {
         btn.dataset.sharedThemeBound = '1';
-        let themeSwitchClassTimer = null;
         btn.addEventListener('click', function () {
-            // Перекраска всей страницы — самая дорогая операция интерфейса.
-            // v217: переход включается только для основных блоков/карточек/кнопок
-            // и только по background-color / color / border-color (см. shared.css),
-            // поэтому смена темы идёт ровно 200 мс и не вызывает фризов.
-            // Параллельно просим страницу приостановить анимацию частиц
-            // и сообщаем остальным модулям о смене темы.
-            const rootEl = document.documentElement;
-            rootEl.classList.add('theme-transitioning');
+            // Переключение темы применяется одним кадром: переходы на большой
+            // странице пересчитывали цвета и размытие на сотнях карточек.
+            window.kufBeginInstantVisualSwitch('theme-transitioning');
             const nowDark = document.body.classList.toggle(darkClass);
             const val = nowDark ? 'dark' : 'light';
             safeStorageSet('kuf_theme', val);
@@ -123,14 +381,6 @@ function initSharedTheme(options = {}) {
             try {
                 window.dispatchEvent(new CustomEvent('kuf:theme-change', { detail: { dark: !!nowDark } }));
             } catch (e) { /* древние браузеры — не критично */ }
-            // Класс снимаем, когда переход закончился (0,2 с + запас). Через таймер,
-            // а не только через requestAnimationFrame: если вкладка невидима или
-            // кадры не приходят, класс обязан быть снят, иначе переходы останутся
-            // включёнными навсегда и начнут мешать другим анимациям.
-            clearTimeout(themeSwitchClassTimer);
-            themeSwitchClassTimer = setTimeout(function () {
-                rootEl.classList.remove('theme-transitioning');
-            }, 260);
             if (typeof options.onToggle === 'function') options.onToggle(nowDark);
         });
     }
@@ -859,7 +1109,14 @@ function loadScriptWithIntegrity(src, integrity) {
 
 /* E2 · WCAG 2.5.3 «Label in Name»: доступное имя должно содержать видимый текст.
    Собираем aria-label из фактически отрисованного текста кнопки + пояснения,
-   чтобы голосовое управление («нажми 1736», «нажми Погода») работало. */
+   чтобы голосовое управление («нажми 1736», «нажми Погода») работало.
+   v218: innerText заменён на textContent и чтение/запись разведены по двум
+   фазам. innerText заставляет браузер пересчитать раскладку (forced reflow)
+   при каждом обращении внутри цикла — Lighthouse показывал 113 мс на главной
+   и 14 мс на планировщике именно здесь (shared.js:877). textContent раскладку
+   не трогает, поэтому весь проход теперь стоит доли миллисекунды. Компромисс:
+   textContent видит и скрытый текст, тогда как innerText — только видимый;
+   для кнопок шапки, которые здесь обрабатываются, это не меняет результат. */
 function syncAccessibleNames() {
     const en = (typeof currentLang !== 'undefined' && currentLang === 'en');
     const targets = [
@@ -873,13 +1130,18 @@ function syncAccessibleNames() {
         ['#sights-custom-trigger', 'открыть список достопримечательностей', 'open the attractions list'],
         ['a.logo-group', 'перейти на главную страницу', 'go to the main page']
     ];
+    // Фаза 1 — только чтение: собираем пары (элемент, видимый текст).
+    const pending = [];
     targets.forEach(function (item) {
         const base = en ? item[2] : item[1];
         document.querySelectorAll(item[0]).forEach(function (el) {
-            const visible = (el.innerText || '').replace(/\s+/g, ' ').trim();
-            if (!visible) return;
-            el.setAttribute('aria-label', visible + ' — ' + base);
+            const visible = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (visible) pending.push([el, visible + ' — ' + base]);
         });
+    });
+    // Фаза 2 — только запись: выставляем aria-label одним пакетом.
+    pending.forEach(function (pair) {
+        pair[0].setAttribute('aria-label', pair[1]);
     });
 }
 window.syncAccessibleNames = syncAccessibleNames;
@@ -962,6 +1224,7 @@ async function ensurePdfMakeLoaded() {
         var restoreZoom = 0;      // камера карты на странице — вернём её при закрытии
         var restoreCenter = null;
         var prevZoomSnap = 1;
+        var prevScrollWheelEnabled = false;
         var syncing = false;      // защита от рекурсии в обработчике zoomend
         var drag = null;
 
@@ -1035,7 +1298,7 @@ async function ensurePdfMakeLoaded() {
 
         /* Пользователь может приблизить карту пальцем (pinch) или клавиатурой —
            тогда подпись процентов должна честно следовать за картой, а выход за
-           границы 50…600 % — откатываться назад. */
+           настроенные для этого окна границы масштаба — откатываться назад. */
         function syncScaleFromMap() {
             if (!map || !opened || syncing) return;
             var s = Math.pow(2, map.getZoom() - baseZoom);
@@ -1070,6 +1333,7 @@ async function ensurePdfMakeLoaded() {
             baseZoom = restoreZoom;
             baseCenter = restoreCenter;
             prevZoomSnap = map.options.zoomSnap;
+            try { prevScrollWheelEnabled = !!(map.scrollWheelZoom && map.scrollWheelZoom.enabled()); } catch (e) { prevScrollWheelEnabled = false; }
             mapSlot = document.createComment('kuf-viewer-map-slot');
             if (el.parentNode) el.parentNode.insertBefore(mapSlot, el);
             stage.appendChild(el);
@@ -1091,6 +1355,10 @@ async function ensurePdfMakeLoaded() {
             try { m.off('zoomend', syncScaleFromMap); } catch (e) {}
             el.classList.remove('kuf-viewer-map');
             try { m.options.zoomSnap = prevZoomSnap; } catch (e) {}
+            try {
+                if (prevScrollWheelEnabled) m.scrollWheelZoom.enable();
+                else m.scrollWheelZoom.disable();
+            } catch (e) {}
             try { m.doubleClickZoom.enable(); } catch (e) {}
 
             // Порядок важен: сперва возвращаем контейнер в его рамку на странице
@@ -1300,5 +1568,381 @@ async function ensurePdfMakeLoaded() {
         min: DEFAULTS.min,
         max: DEFAULTS.max,
         step: DEFAULTS.step
+    };
+})();
+
+
+/* ==========================================================================
+   ОБЩИЕ МОДАЛЬНЫЕ ОКНА ПОЛИТИКИ И ИСТОЧНИКОВ
+   Разметка и интерактивная логика едины для главной страницы и планировщика.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    const LEGAL_I18N = {"ru":{"privacyModalTitle":"Политика конфиденциальности","privacyModalSub":"Красноуфимск: Сквозь эпохи • 2026","privacyP1":"<strong>1. О проекте.</strong> «Красноуфимск: Сквозь эпохи» — некоммерческий образовательный сайт, созданный в ходе индивидуального проекта. По вопросам работы сайта и обработки данных: <span class=\"js-contact-email\"></span>.","privacyP2":"<strong>2. Данные в браузере.</strong> Сайт не устанавливает собственные файлы cookie для отслеживания, не использует счётчики веб-аналитики и рекламные трекеры. Локальное хранилище (localStorage) сохраняет настройки языка, темы и сезона, данные паспорта исследователя и достижения, отметки чек-листа и черновик параметров планировщика (<code>kuf_<wbr>planner_<wbr>state_<wbr>v1</code>), выбор о закрытии уведомления и временный кэш (погода, результаты поиска городов и проверенных маршрутов OSRM). Для офлайн-доступа браузер может сохранять файлы сайта и карты. Удалить данные можно кнопкой «Очистить данные в браузере» ниже или в настройках браузера; настройки и достижения при этом будут сброшены.","privacyP3":"<strong>3. Имя для диплома и локальные инструменты.</strong> Имя обрабатывается в браузере для отображения и создания диплома; формирование одностраничной памятки и плана поездки (для печати и PDF с QR-кодом), подбор ближайших аэропортов и ж/д вокзалов по встроенным справочникам, сезонный пересчёт цен по дате и расчёты сметы (кроме поиска города и проверки автодороги через OSRM) выполняются локально на устройстве без отправки на сервер. Имя в паспорте исследователя может сохраняться в локальном хранилище; на общем устройстве не вводите лишних сведений.","privacyP4":"<strong>4. Внешние сервисы.</strong> Сайт размещён на GitHub Pages; GitHub сообщает, что записывает IP-адреса посетителей в целях безопасности. Встроенная карта работает по локальному файлу без запросов к внешним серверам при просмотре на сайте. Для погоды используются Open-Meteo или Met.no с координатами Красноуфимска. При поиске населённого пункта введённый запрос отправляется в Open-Meteo; не вводите туда конфиденциальные сведения. При выборе найденного пункта в планировщике его координаты могут передаваться на публичный сервер OSRM (router.project-osrm.org) для проверки наличия автомобильной дороги и расчёта расстояния. Если локальная библиотека PDF недоступна, она может загружаться через Cloudflare CDN. Сторонние сервисы могут получать IP-адрес и другие технические сведения по своим правилам. При переходе на внешние сайты — включая добровольную анкету обратной связи в Google Формах (указывать имя не требуется), Яндекс Карты, Яндекс Расписания, 2ГИС и ссылки из раздела «Источники» — действуют правила соответствующих сервисов.","privacyP5":"<strong>5. Уведомление.</strong> Кнопка «Понятно» только закрывает уведомление и сохраняет этот выбор в браузере. Она не отключает обращения к внешним сервисам.","privacyP6":"<strong>6. Обращения.</strong> Если вы напишете на указанную почту, адрес и содержание письма будут использованы для рассмотрения обращения и ответа. Данные также обрабатываются почтовым сервисом по его правилам. Пожалуйста, не присылайте паспортные данные, платёжные реквизиты и другие сведения, не необходимые для ответа.","privacyP7":"<strong>7. Изменения.</strong> Политика может обновляться при изменении функций или сервисов. Актуальная версия доступна на сайте.","privacyClearDataBtn":"🗑️ Очистить данные в браузере","backToPlannerBtn":"← В планировщик","privacyDoneBtn":"Понятно","sourcesModalTitle":"Источники","sourcesModalSub":"Красноуфимск: Сквозь эпохи • 2026","sourcesModalIntro":"Для проекта использованы открытые источники, в том числе перечисленные ниже. Даты, адреса и юридический статус объектов следует уточнять по актуальным официальным сведениям.","sourceOfficial":"Официальная историческая справка городского округа Красноуфимск","sourceMuseumHelicoprion":"Красноуфимский краеведческий музей: геликоприон","sourceMuseumViaducts":"виадуки","sourceCossackHut":"Первая казачья изба","sourceAzinHQ":"штаб 28-й дивизии В. М. Азина","sourceCathedral":"Екатеринбургская епархия: Свято-Троицкий собор","sourceWikivoyage":"Wikivoyage: Красноуфимск","sourceHeritageList":"открытый список культурного наследия","sourceCityHeraldry":"Heraldicum: герб города Красноуфимска (№ 1027)","sourceDistrictHeraldry":"Геральдика.ру: герб Красноуфимского района (№ 1029)","sourceWeatherSchool":"Краеведческий музей: метеорологическая станция при реальном училище (1877)","sourceWeatherStation":"станция Красноуфимск 28434 с 1 июня 1924 года","sourceKrasnyYar":"KSK66: ход благоустройства «Красного Яра» на 16 октября 2026 года","sourceMemory":"KSK66: военно-мемориальное наследие Красноуфимска","sourceSalavat":"Емельян.ру: памятный знак Салавату Юлаеву","sourceUraloved":"Ураловед: история и достопримечательности Красноуфимска","sourceSchoolHistory":"Библиотека: история начального образования","sourceCollegeHistory":"Музей аграрного колледжа: история училища","sourceSchoolBuilding":"Краеведческий музей: здание промышленного училища","sourceZemstvoMuseum":"здание земской больницы М. И. Мизерова","sourceMuseumMore":"Краеведческий музей (объекты и история):","sourceRedChurch":"Александро-Невская (Красная) церковь","sourceShevelin":"доходный дом К. А. Шевелина","sourceZemstvoBoard":"здание бывшей земской управы","sourceStasova":"дом Е. Д. Стасовой","sourceMuseumHistory":"история музея","sourceCathedralHistory":"Наш Урал: история Свято-Троицкого собора","sourceRailwayStation":"Фотолинии: станция Красноуфимск","sourceLocomotive30":"КСК66: 30 лет памятнику паровозу Л-1699","sourceChapel":"Администрация: часовня Иосифа Песнописца","sourceBreeding":"Краеведческий музей: история селекционной станции","sourceEmbankment2020":"Областная газета: скульптуры на набережной в июне 2020 года","sourceFireHistory":"КСК66: история пожарного депо","sourceParkHistory":"Государственный архив: парк «Целитель»","sourceHospitalMuseum":"Наш Урал: музей земской больницы","sourceShark2020":"2ГИС: скульптура «Акула Геликоприон»","sourceSharkTrial":"КСК66: пробная установка скульптуры в 2019 году","sourceViaductMore":"BSK-портал: виадуки Красноуфимска","sourceWikiCity":"Википедия: Красноуфимск","sourceWikiRock":"Соколовский (Соколиный) камень","sourceWikiM12":"автодорога М-12","sourceRosaviatsiya":"Росавиация (ФАВТ)","sourceRailAirNote":"справочные координаты вокзалов и аэропортов — открытые данные OpenStreetMap (без API РЖД)","sourceMapCredits":"локальный PMTiles-пакет Protomaps на данных OpenStreetMap","sourceTech":"Библиотеки карты и PDF, шрифты и погодные сервисы:","sourceAi":"Фотографические изображения, используемые в оформлении, сгенерированы с помощью ИИ и не являются документальными фотографиями.","sourcesDoneBtn":"Понятно"},"en":{"privacyModalTitle":"Privacy Policy","privacyModalSub":"Krasnoufimsk: Through the Ages • 2026","privacyP1":"<strong>1. About the project.</strong> “Krasnoufimsk: Through the Ages” is a non-commercial educational website created as part of an individual project. Questions about the website and data processing: <span class=\"js-contact-email\"></span>.","privacyP2":"<strong>2. Data stored in your browser.</strong> This website does not set its own tracking cookies and does not use web analytics counters or advertising trackers. Browser storage (localStorage) saves language, theme and season preferences, explorer passport data and achievements, checklist items, planner draft (<code>kuf_<wbr>planner_<wbr>state_<wbr>v1</code>), notice dismissal, and temporary cache (weather, city search and OSRM road check results). Your browser may cache site and map files for offline use. You can clear stored data via the “Clear browser data” button below or in browser settings; preferences and achievements will be reset.","privacyP3":"<strong>3. Diploma name and local tools.</strong> Your name is processed in your browser to display and generate a diploma; single-page guides and trip plans (for printing and PDF with QR code), nearest airport and railway station lookups using built-in reference tables, date-based seasonal fare adjustments and budget estimates (except city search and OSRM road connectivity checks) run locally on your device without being sent to a project server. The explorer passport name may be saved locally; avoid entering unnecessary details on a shared device.","privacyP4":"<strong>4. External services.</strong> The site is hosted on GitHub Pages; GitHub states that it logs visitor IP addresses for security. The built-in map loads from a local file without sending map requests to external servers while browsing the site. Weather uses Open-Meteo or Met.no with Krasnoufimsk coordinates. City searches are sent to Open-Meteo; do not enter confidential information. When selecting a searched town in the trip planner, its coordinates may be sent to the public OSRM server (router.project-osrm.org) to check road connectivity and route distance. If the local PDF library is unavailable, it may load from Cloudflare CDN. External services may receive your IP address and other technical details under their own terms. When following external links — including the optional Google Forms feedback survey (no name required), Yandex Maps, Yandex Schedules, 2GIS and links in the “Sources” section — the respective services’ policies apply.","privacyP5":"<strong>5. Notice.</strong> The “Got it” button only dismisses the notice and saves that choice in your browser. It does not disable requests to external services.","privacyP6":"<strong>6. Contact.</strong> If you email the address above, your email address and message will be used to review and answer your inquiry. The email provider also processes them under its own rules. Please do not send passport details, payment information or other information not needed for a response.","privacyP7":"<strong>7. Changes.</strong> This policy may be updated when features or services change. The current version is available on the website.","privacyClearDataBtn":"🗑️ Clear browser data","backToPlannerBtn":"← Back to Planner","privacyDoneBtn":"Got it","sourcesModalTitle":"Sources","sourcesModalSub":"Krasnoufimsk: Through the Ages • 2026","sourcesModalIntro":"The project uses open sources, including those listed below. Dates, addresses and legal heritage statuses should be confirmed against current official records.","sourceOfficial":"Official historical note of the Krasnoufimsk urban district","sourceMuseumHelicoprion":"Krasnoufimsk Local History Museum: Helicoprion","sourceMuseumViaducts":"viaducts","sourceCossackHut":"First Cossack Hut","sourceAzinHQ":"Azin’s 28th Division Headquarters","sourceCathedral":"Yekaterinburg Diocese: Holy Trinity Cathedral","sourceWikivoyage":"Wikivoyage: Krasnoufimsk","sourceHeritageList":"open cultural heritage list","sourceCityHeraldry":"Heraldicum: Krasnoufimsk City Coat of Arms (No. 1027)","sourceDistrictHeraldry":"Geraldika.ru: Krasnoufimsk District Coat of Arms (No. 1029)","sourceWeatherSchool":"Local History Museum: meteorological station at the Real School (1877)","sourceWeatherStation":"Krasnoufimsk station 28434, operating since 1 June 1924","sourceKrasnyYar":"KSK66: Krasny Yar improvement progress as of 16 October 2026","sourceMemory":"KSK66: Krasnoufimsk war memorial heritage","sourceSalavat":"Emelyan.ru: Salavat Yulayev memorial","sourceUraloved":"Uraloved: Krasnoufimsk history and sights","sourceSchoolHistory":"Library: history of elementary education","sourceCollegeHistory":"Agrarian College Museum: school history","sourceSchoolBuilding":"Local History Museum: industrial school building","sourceZemstvoMuseum":"M. I. Mizerov Zemstvo Hospital Building","sourceMuseumMore":"Local History Museum (landmarks and history):","sourceRedChurch":"Alexander Nevsky (Red) Church","sourceShevelin":"K. A. Shevelin Revenue House","sourceZemstvoBoard":"Former Zemstvo Board Building","sourceStasova":"E. D. Stasova House","sourceMuseumHistory":"museum history","sourceCathedralHistory":"Nash Ural: history of the Holy Trinity Cathedral","sourceRailwayStation":"Photolines: Krasnoufimsk station","sourceLocomotive30":"KSK66: 30th anniversary of the L-1699 steam locomotive monument","sourceChapel":"Municipality: Chapel of St Joseph the Hymnographer","sourceBreeding":"Local History Museum: breeding station history","sourceEmbankment2020":"Oblastnaya Gazeta: embankment sculptures in June 2020","sourceFireHistory":"KSK66: history of the fire station","sourceParkHistory":"State Archive: Tselitel Park","sourceHospitalMuseum":"Nash Ural: Zemstvo Hospital Museum","sourceShark2020":"2GIS: Helicoprion Shark sculpture","sourceSharkTrial":"KSK66: trial installation in 2019","sourceViaductMore":"BSK Portal: Krasnoufimsk viaducts","sourceWikiCity":"Wikipedia: Krasnoufimsk","sourceWikiRock":"Sokolovsky Rock","sourceWikiM12":"M-12 highway","sourceRosaviatsiya":"Rosaviatsiya (Federal Air Transport Agency)","sourceRailAirNote":"rail station & airport coordinates — open OpenStreetMap reference data (no RZD API)","sourceMapCredits":"local Protomaps PMTiles package built from OpenStreetMap data","sourceTech":"Map and PDF libraries, fonts and weather services:","sourceAi":"The photo-style images used in the design were generated with AI and are not documentary photographs.","sourcesDoneBtn":"Got it"}};
+    const LEGAL_MODAL_HTML = "    <!-- ==========================================================================\n       МОДАЛЬНОЕ ОКНО «ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ И 152-ФЗ / GDPR»\n       ========================================================================== -->\n    <div class=\"passport-modal-backdrop\" id=\"privacy-modal\" aria-hidden=\"true\">\n        <div class=\"passport-modal-window\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"privacy-modal-title\" style=\"max-width: 620px;\">\n            <div class=\"passport-modal-header\">\n                <div class=\"passport-title-wrap\">\n                    <span class=\"passport-emblem\">🔒</span>\n                    <div>\n                        <h3 id=\"privacy-modal-title\" data-legal-i18n=\"privacyModalTitle\">Политика конфиденциальности</h3>\n                        <span class=\"passport-subtitle\" data-legal-i18n=\"privacyModalSub\">Красноуфимск: Сквозь эпохи • 2026</span>\n                    </div>\n                </div>\n                <button type=\"button\" class=\"passport-close-btn\" aria-label=\"Закрыть\">✕</button>\n            </div>\n            <div class=\"passport-modal-body\" style=\"font-size:0.88rem; line-height:1.6; color:var(--text-main);\">\n                <p data-legal-i18n=\"privacyP1\"><strong>1. О проекте.</strong> «Красноуфимск: Сквозь эпохи» — некоммерческий образовательный сайт, созданный в ходе индивидуального проекта. По вопросам работы сайта и обработки данных: <span class=\"js-contact-email\">krasnoufimsk.history.contact [at] mail.ru</span>.</p>\n                <p data-legal-i18n=\"privacyP2\"><strong>2. Данные в браузере.</strong> Сайт не устанавливает собственные файлы cookie для отслеживания, не использует счётчики веб-аналитики и рекламные трекеры. Локальное хранилище (localStorage) сохраняет настройки языка, темы и сезона, данные паспорта исследователя и достижения, отметки чек-листа и черновик параметров планировщика (<code>kuf_planner_state_v1</code>), выбор о закрытии уведомления и временный кэш (погода, результаты поиска городов и проверенных маршрутов OSRM). Для офлайн-доступа браузер может сохранять файлы сайта и карты. Удалить данные можно кнопкой «Очистить данные в браузере» ниже или в настройках браузера; настройки и достижения при этом будут сброшены.</p>\n                <p data-legal-i18n=\"privacyP3\"><strong>3. Имя для диплома и локальные инструменты.</strong> Имя обрабатывается в браузере для отображения и создания диплома; формирование одностраничной памятки и плана поездки (для печати и PDF с QR-кодом), подбор ближайших аэропортов и ж/д вокзалов по встроенным справочникам, сезонный пересчёт цен по дате и расчёты сметы (кроме поиска города и проверки автодороги через OSRM) выполняются локально на устройстве без отправки на сервер. Имя в паспорте исследователя может сохраняться в локальном хранилище; на общем устройстве не вводите лишних сведений.</p>\n                <p data-legal-i18n=\"privacyP4\"><strong>4. Внешние сервисы.</strong> Сайт размещён на GitHub Pages; GitHub сообщает, что записывает IP-адреса посетителей в целях безопасности. Встроенная карта работает по локальному файлу без запросов к внешним серверам при просмотре на сайте. Для погоды используются Open-Meteo или Met.no с координатами Красноуфимска. При поиске населённого пункта введённый запрос отправляется в Open-Meteo; не вводите туда конфиденциальные сведения. При выборе найденного пункта в планировщике его координаты могут передаваться на публичный сервер OSRM (router.project-osrm.org) для проверки наличия автомобильной дороги и расчёта расстояния. Если локальная библиотека PDF недоступна, она может загружаться через Cloudflare CDN. Сторонние сервисы могут получать IP-адрес и другие технические сведения по своим правилам. При переходе на внешние сайты — включая добровольную анкету обратной связи в Google Формах (указывать имя не требуется), Яндекс Карты, Яндекс Расписания, 2ГИС и ссылки из раздела «Источники» — действуют правила соответствующих сервисов.</p>\n                <p data-legal-i18n=\"privacyP5\"><strong>5. Уведомление.</strong> Кнопка «Понятно» только закрывает уведомление и сохраняет этот выбор в браузере. Она не отключает обращения к внешним сервисам.</p>\n                <p data-legal-i18n=\"privacyP6\"><strong>6. Обращения.</strong> Если вы напишете на указанную почту, адрес и содержание письма будут использованы для рассмотрения обращения и ответа. Данные также обрабатываются почтовым сервисом по его правилам. Пожалуйста, не присылайте паспортные данные, платёжные реквизиты и другие сведения, не необходимые для ответа.</p>\n                <p data-legal-i18n=\"privacyP7\"><strong>7. Изменения.</strong> Политика может обновляться при изменении функций или сервисов. Актуальная версия доступна на сайте.</p>\n            </div>\n            <div class=\"passport-modal-footer\">\n                <button type=\"button\" class=\"passport-reset-btn\" id=\"btn-clear-site-data\" data-legal-i18n=\"privacyClearDataBtn\">🗑️ Очистить данные в браузере</button>\n                <div style=\"display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;\">\n                    <a href=\"planner.html\" class=\"passport-done-btn legal-return-planner\" style=\"display:none; text-decoration:none;\" data-legal-i18n=\"backToPlannerBtn\">← В планировщик</a>\n                    <button type=\"button\" class=\"passport-done-btn\" data-legal-i18n=\"privacyDoneBtn\">Понятно</button>\n                </div>\n            </div>\n        </div>\n    </div>\n\n\n    <!-- ==========================================================================\n       МОДАЛЬНОЕ ОКНО «ИСТОЧНИКИ И КРЕДИТЫ»\n       ========================================================================== -->\n    <div class=\"passport-modal-backdrop\" id=\"sources-modal\" aria-hidden=\"true\">\n        <div class=\"passport-modal-window\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sources-modal-title\" style=\"max-width: 680px;\">\n            <div class=\"passport-modal-header\">\n                <div class=\"passport-title-wrap\">\n                    <span class=\"passport-emblem\">📚</span>\n                    <div>\n                        <h3 id=\"sources-modal-title\" data-legal-i18n=\"sourcesModalTitle\">Источники</h3>\n                        <span class=\"passport-subtitle\" data-legal-i18n=\"sourcesModalSub\">Красноуфимск: Сквозь эпохи • 2026</span>\n                    </div>\n                </div>\n                <button type=\"button\" class=\"passport-close-btn\" aria-label=\"Закрыть\">✕</button>\n            </div>\n            <div class=\"passport-modal-body\" style=\"font-size:0.88rem; line-height:1.6; color:var(--text-main);\">\n                <p data-legal-i18n=\"sourcesModalIntro\">Для проекта использованы открытые источники, в том числе перечисленные ниже. Даты, адреса и юридический статус объектов следует уточнять по актуальным официальным сведениям.</p>\n                <ul class=\"sources-modal-list\">\n                    <li><a href=\"https://go-kruf.midural.ru/article/show/id/81\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceOfficial\">Официальная историческая справка городского округа Красноуфимск</a></li>\n                    <li><a href=\"https://kruf-museum.ru/gelikoprion/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceMuseumHelicoprion\">Красноуфимский краеведческий музей: геликоприон</a> • <a href=\"https://kruf-museum.ru/krasnoufimskie-viaduki/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceMuseumViaducts\">виадуки</a> • <a href=\"https://kruf-museum.ru/pervaya-kazachya-izba-xviii-vek/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceCossackHut\">Первая казачья изба</a> • <a href=\"https://kruf-museum.ru/zdanie-v-kotorom-v-1919-g-razmeshhalsya-shtab-28-divizii-pod-komandovaniem-v-m-azina/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceAzinHQ\">штаб 28-й дивизии В. М. Азина</a></li>\n                    <li><a href=\"https://ekaterinburg-eparhia.ru/building/chrames/96/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceCathedral\">Екатеринбургская епархия: Свято-Троицкий собор</a></li>\n                    <li><a href=\"https://ru.wikivoyage.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWikivoyage\">Wikivoyage: Красноуфимск</a> • <a href=\"https://ru.wikivoyage.org/wiki/%D0%9A%D1%83%D0%BB%D1%8C%D1%82%D1%83%D1%80%D0%BD%D0%BE%D0%B5_%D0%BD%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%B8%D0%B5_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8/%D0%A1%D0%B2%D0%B5%D1%80%D0%B4%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceHeritageList\">открытый список культурного наследия</a> • <a href=\"https://www.heraldicum.ru/russia/subjects/towns/krasnufa.htm\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceCityHeraldry\">Heraldicum: герб города Красноуфимска (№ 1027)</a> • <a href=\"https://geraldika.ru/s/3128\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceDistrictHeraldry\">Геральдика.ру: герб Красноуфимского района (№ 1029)</a></li>\n                    <li><a href=\"https://ksk66.ru/2025/06/26/%D0%BA-150-%D0%BB%D0%B5%D1%82%D0%B8%D1%8E-%D1%81%D0%BE-%D0%B4%D0%BD%D1%8F-%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81-3/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWeatherSchool\">Краеведческий музей: метеорологическая станция при реальном училище (1877)</a> • <a href=\"https://www.pogodaiklimat.ru/station/28434.htm\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWeatherStation\">станция Красноуфимск 28434 с 1 июня 1924 года</a></li>\n                    <li><a href=\"https://ksk66.ru/2026/10/16/%D0%BD%D0%B0-%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%BE%D0%B9-%D1%80%D0%B5%D0%BA%D0%B8-%D1%83%D1%84%D1%8B-%D0%B2-%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceKrasnyYar\">KSK66: ход благоустройства «Красного Яра» на 16 октября 2026 года</a></li>\n                    <li><a href=\"https://ksk66.ru/2024/05/08/%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%BE-%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5-%D0%BD%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%B8%D0%B5-%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%BE/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceMemory\">KSK66: военно-мемориальное наследие Красноуфимска</a></li>\n                    <li><a href=\"https://emelyan.ru/pamjat/pamjatniki-salavatu-julaevu\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceSalavat\">Емельян.ру: памятный знак Салавату Юлаеву</a></li>\n                    <li><a href=\"https://uraloved.ru/krasnoufimsk\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceUraloved\">Ураловед: история и достопримечательности Красноуфимска</a></li>\n                    <li><a href=\"https://bibl-krasnoufimsk.ru/index.php/kraevedy/materialy-m-sokolovoj/istoriya-obrazovaniya/265-istoki-nachalnogo-obrazovaniya-krasnoufimskogo-uezda-xix-vek.html\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceSchoolHistory\">Библиотека: история начального образования</a></li>\n                    <li><a href=\"https://agrokolledg.uralschool.ru/?section_id=4669\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceCollegeHistory\">Музей аграрного колледжа: история училища</a></li>\n                    <li><a href=\"https://kruf-museum.ru/zdanie-byvshego-krasnoufimskogo-promyshlennogo-uchilishha/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceSchoolBuilding\">Краеведческий музей: здание промышленного училища</a> • <a href=\"https://kruf-museum.ru/zdanie-byvshej-zemskoj-uezdnoj-bolnicy-gde-v-1886-1909-gg-rabotal-vrach-m-i-mizerov/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceZemstvoMuseum\">здание земской больницы М. И. Мизерова</a></li>\n                    <li><span data-legal-i18n=\"sourceMuseumMore\">Краеведческий музей (объекты и история):</span> <a href=\"https://kruf-museum.ru/aleksandro-nevskaya-krasnaya-cerkov/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceRedChurch\">Александро-Невская (Красная) церковь</a> • <a href=\"https://kruf-museum.ru/doxodnyj-dom-k-a-shevelina/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceShevelin\">доходный дом К. А. Шевелина</a> • <a href=\"https://kruf-museum.ru/zdanie-byvshej-zemskoj-upravy/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceZemstvoBoard\">здание бывшей земской управы</a> • <a href=\"https://kruf-museum.ru/dom-v-kotorom-v-1941-1945-gody-zhila-n-d-stasova-vidnyj-deyatel-bolshevistskoj-partii-s-1898-goda-soratnica-v-i-lenina/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceStasova\">дом Е. Д. Стасовой</a> • <a href=\"https://kruf-museum.ru/kratkaya-istoriya-krasnoufimskogo-kraevedcheskogo-muzeya/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceMuseumHistory\">история музея</a></li>\n                    <li><a href=\"https://nashural.ru/dostoprimechatelnosti-urala/sverdlovskaya-oblast/troitskij-sobor-v-krasnoufimske/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceCathedralHistory\">Наш Урал: история Свято-Троицкого собора</a></li>\n                    <li><a href=\"https://railwayz.info/photolines/station/10963\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceRailwayStation\">Фотолинии: станция Красноуфимск</a> • <a href=\"https://ksk66.ru/2025/05/05/%d0%bf%d0%b0%d0%bc%d1%8f%d1%82%d0%bd%d0%b8%d0%ba%d1%83-%d0%bf%d0%b0%d1%80%d0%be%d0%b2%d0%be%d0%b7%d1%83-%d0%b2-%d0%ba%d1%80%d0%b0%d1%81%d0%bd%d0%be%d1%83%d1%84%d0%b8%d0%bc%d1%81%d0%ba%d0%b5-30-%d0%bb/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceLocomotive30\">КСК66: 30 лет памятнику паровозу Л-1699</a></li>\n                    <li><a href=\"https://go-kruf.midural.ru/special/article/show/id/10236\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceChapel\">Администрация: часовня Иосифа Песнописца</a></li>\n                    <li><a href=\"https://ksk66.ru/2023/06/20/%D0%B8%D0%B7-%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B8-%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%BE%D0%B9-%D1%81%D0%B5%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%BE%D0%BD/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceBreeding\">Краеведческий музей: история селекционной станции</a></li>\n                    <li><a href=\"https://old.oblgazeta.ru/society/communal-services/110934/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceEmbankment2020\">Областная газета: скульптуры на набережной в июне 2020 года</a></li>\n                    <li><a href=\"https://ksk66.ru/2022/11/10/интернет-конкурс-дом-с-историей-общ/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceFireHistory\">КСК66: история пожарного депо</a></li>\n                    <li><a href=\"https://ksk66.ru/2026/04/01/оазис-здоровья-и-истории-прогулка-по-п/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceParkHistory\">Государственный архив: парк «Целитель»</a></li>\n                    <li><a href=\"https://nashural.ru/dostoprimechatelnosti-urala/sverdlovskaya-oblast/krasnoufimskaya-zemskaya-bolnitsa/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceHospitalMuseum\">Наш Урал: музей земской больницы</a></li>\n                    <li><a href=\"https://2gis.ru/krasnoufimsk/geo/70030076416340639\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceShark2020\">2ГИС: скульптура «Акула Геликоприон»</a></li>\n                    <li><a href=\"https://web.archive.org/web/20250710004746/https://ksk66.ru/2019/08/23/%D1%83%D0%BD%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%B0%D1%80%D1%82-%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D1%8B-%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F-%D0%B2-%D0%BA%D1%80%D0%B0/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceSharkTrial\">КСК66: пробная установка скульптуры в 2019 году</a></li>\n                    <li><a href=\"https://bskportal.ru/travel/longrid/viaduki-v-krasnoufimske-sverdlovskaja-oblast\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceViaductMore\">BSK-портал: виадуки Красноуфимска</a></li>\n                    <li><a href=\"https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWikiCity\">Википедия: Красноуфимск</a> • <a href=\"https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWikiRock\">Соколовский (Соколиный) камень</a> • <a href=\"https://ru.wikipedia.org/wiki/%D0%9C12_(%D0%B0%D0%B2%D1%82%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B0)\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceWikiM12\">автодорога М-12</a> • <a href=\"https://favt.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-legal-i18n=\"sourceRosaviatsiya\">Росавиация (ФАВТ)</a> • <span data-legal-i18n=\"sourceRailAirNote\">справочные координаты вокзалов и аэропортов — открытые данные OpenStreetMap (без API РЖД)</span></li>\n                    <li><a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">© OpenStreetMap contributors</a> • <a href=\"https://leafletjs.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Leaflet</a> (<a href=\"https://github.com/Leaflet/Leaflet\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Leaflet — GitHub\">GitHub</a>) • <span data-legal-i18n=\"sourceMapCredits\">локальный PMTiles-пакет Protomaps на данных OpenStreetMap</span></li>\n                    <li><span data-legal-i18n=\"sourceTech\">Библиотеки карты и PDF, шрифты и погодные сервисы:</span> <a href=\"https://protomaps.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Protomaps</a> (<a href=\"https://github.com/protomaps/protomaps-leaflet\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Protomaps Leaflet — GitHub\">GitHub</a>) • <a href=\"https://pdfmake.github.io/docs/\" target=\"_blank\" rel=\"noopener noreferrer\">pdfmake</a> • <a href=\"https://rsms.me/inter/\" target=\"_blank\" rel=\"noopener noreferrer\">Inter</a> • <a href=\"https://github.com/clauseggers/Playfair-Display\" target=\"_blank\" rel=\"noopener noreferrer\">Playfair Display</a> • <a href=\"https://open-meteo.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Open-Meteo</a> • <a href=\"https://www.met.no/\" target=\"_blank\" rel=\"noopener noreferrer\">Met.no</a></li>\n                </ul>\n                <p data-legal-i18n=\"sourceAi\">Фотографические изображения, используемые в оформлении, сгенерированы с помощью ИИ и не являются документальными фотографиями.</p>\n            </div>\n            <div class=\"passport-modal-footer\">\n                <a href=\"planner.html\" class=\"passport-done-btn legal-return-planner\" style=\"display:none; text-decoration:none;\" data-legal-i18n=\"backToPlannerBtn\">← В планировщик</a>\n                <button type=\"button\" class=\"passport-done-btn sources-done-btn\" data-legal-i18n=\"sourcesDoneBtn\" style=\"margin-left:auto;\">Понятно</button>\n            </div>\n        </div>\n    </div>\n\n";
+    const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let root = null;
+    let activeId = null;
+    let returnFocus = null;
+    let scrollLock = null;
+
+    function currentLanguage() {
+        return document.documentElement.lang === 'en' ? 'en' : 'ru';
+    }
+
+    function hydrateContactEmails(container) {
+        const addr = ['krasnoufimsk', 'history', 'contact'].join('.') + String.fromCharCode(64) + ['mail', 'ru'].join('.');
+        const scope = container || document;
+        scope.querySelectorAll('.js-contact-email').forEach(function (slot) {
+            const link = document.createElement('a');
+            link.href = 'mailto:' + addr;
+            link.textContent = addr;
+            slot.replaceChildren(link);
+        });
+    }
+
+    function updateReturnLinks() {
+        const isPlannerPage = /(^|\/)planner\.html$/i.test(window.location.pathname);
+        let fromPlanner = false;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            fromPlanner = !isPlannerPage && (params.get('from') === 'planner' ||
+                (document.referrer && /planner\.html(?:[?#]|$)/i.test(document.referrer)));
+        } catch (e) {}
+        document.querySelectorAll('.legal-return-planner').forEach(function (link) {
+            link.style.display = fromPlanner ? 'inline-flex' : 'none';
+            if (fromPlanner) link.setAttribute('href', 'planner.html');
+        });
+    }
+
+    function setLegalLanguage(lang) {
+        const activeLang = lang === 'en' ? 'en' : 'ru';
+        const dictionary = LEGAL_I18N[activeLang] || LEGAL_I18N.ru;
+        document.querySelectorAll('[data-legal-i18n]').forEach(function (element) {
+            const value = dictionary[element.getAttribute('data-legal-i18n')];
+            if (typeof value === 'string') element.innerHTML = value;
+        });
+        document.querySelectorAll('.passport-close-btn').forEach(function (button) {
+            const label = activeLang === 'en' ? 'Close' : 'Закрыть';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        });
+        document.querySelectorAll('.sources-done-btn').forEach(function (button) {
+            button.setAttribute('aria-label', activeLang === 'en' ? 'Close Sources' : 'Закрыть источники');
+        });
+        document.querySelectorAll('#btn-clear-site-data').forEach(function (button) {
+            button.setAttribute('aria-label', activeLang === 'en' ? 'Clear locally saved site data' : 'Очистить сохранённые данные сайта');
+        });
+        updateReturnLinks();
+        hydrateContactEmails(document);
+    }
+
+    function ensureLegalModals() {
+        const existing = document.getElementById('privacy-modal');
+        if (existing) {
+            root = existing.closest('#kuf-legal-modals-root') || document.body;
+            setLegalLanguage(currentLanguage());
+            return root;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.id = 'kuf-legal-modals-root';
+        wrapper.innerHTML = LEGAL_MODAL_HTML;
+        document.body.appendChild(wrapper);
+        root = wrapper;
+        setLegalLanguage(currentLanguage());
+        return root;
+    }
+
+    function lockPageScroll() {
+        if (scrollLock) return;
+        const body = document.body;
+        scrollLock = {
+            y: window.scrollY || window.pageYOffset || 0,
+            position: body.style.position,
+            top: body.style.top,
+            width: body.style.width,
+            overflow: body.style.overflow
+        };
+        document.documentElement.classList.add('legal-dialog-open');
+        body.style.position = 'fixed';
+        body.style.top = '-' + scrollLock.y + 'px';
+        body.style.width = '100%';
+        body.style.overflow = 'hidden';
+    }
+
+    function unlockPageScroll() {
+        if (!scrollLock || document.querySelector('#privacy-modal.active, #sources-modal.active')) return;
+        const saved = scrollLock;
+        scrollLock = null;
+        document.documentElement.classList.remove('legal-dialog-open');
+        Object.assign(document.body.style, {
+            position: saved.position,
+            top: saved.top,
+            width: saved.width,
+            overflow: saved.overflow
+        });
+        try { window.scrollTo({ top: saved.y, left: 0, behavior: 'instant' }); }
+        catch (e) { window.scrollTo(0, saved.y); }
+    }
+
+    function openLegalDialog(id) {
+        ensureLegalModals();
+        const modal = document.getElementById(id);
+        if (!modal || modal.classList.contains('active')) return;
+        if (activeId && activeId !== id) closeLegalDialog(activeId, false);
+        setLegalLanguage(currentLanguage());
+        returnFocus = document.activeElement;
+        activeId = id;
+        lockPageScroll();
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        const dialog = modal.querySelector('[role="dialog"]') || modal;
+        if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+        const first = dialog.querySelector(FOCUSABLE);
+        window.setTimeout(function () {
+            const target = first || dialog;
+            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        }, 50);
+    }
+
+    function closeLegalDialog(id, restoreFocus) {
+        const modal = document.getElementById(id);
+        if (!modal || !modal.classList.contains('active')) return;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        if (activeId === id) activeId = null;
+        unlockPageScroll();
+        const back = returnFocus;
+        returnFocus = null;
+        if (restoreFocus !== false && back && document.contains(back) && typeof back.focus === 'function') {
+            try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} }
+        }
+        try {
+            const hash = window.location.hash;
+            if (hash === '#privacy-modal' || hash === '#privacy' || hash === '#sources-modal' || hash === '#sources') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        } catch (e) {}
+    }
+
+    function openPrivacy() { openLegalDialog('privacy-modal'); }
+    function openSources() { openLegalDialog('sources-modal'); }
+    function closePrivacy() { closeLegalDialog('privacy-modal'); }
+    function closeSources() { closeLegalDialog('sources-modal'); }
+
+    function clearSiteData() {
+        if (typeof window.clearAllSiteData === 'function') {
+            window.clearAllSiteData();
+            return;
+        }
+        const en = currentLanguage() === 'en';
+        const message = en
+            ? 'Clear all locally saved site data? The planner will reload after the data is removed.'
+            : 'Удалить все локально сохранённые данные сайта? После удаления планировщик перезагрузится.';
+        if (!window.confirm(message)) return;
+        const removed = typeof clearSiteLocalData === 'function' ? clearSiteLocalData() : 0;
+        window.alert(en ? 'Local data cleared (' + removed + ').' : 'Локальные данные очищены (' + removed + ').');
+        window.location.reload();
+    }
+
+    function openFromHash() {
+        const hash = window.location.hash;
+        if (hash === '#privacy' || hash === '#privacy-modal') openPrivacy();
+        else if (hash === '#sources' || hash === '#sources-modal') openSources();
+    }
+
+    document.addEventListener('click', function (event) {
+        const opener = event.target.closest && event.target.closest('[data-open-modal]');
+        if (opener) {
+            const kind = opener.getAttribute('data-open-modal');
+            if (kind === 'privacy' || kind === 'sources') {
+                event.preventDefault();
+                if (kind === 'privacy') openPrivacy();
+                else openSources();
+                return;
+            }
+        }
+        if (event.target.closest && event.target.closest('.cookie-btn-info, .planner-notice-info')) {
+            event.preventDefault();
+            openPrivacy();
+            return;
+        }
+        if (event.target.closest && event.target.closest('#btn-clear-site-data')) {
+            clearSiteData();
+            return;
+        }
+        const modal = event.target.closest && event.target.closest('.passport-modal-backdrop.active');
+        if (!modal) return;
+        if (event.target === modal || event.target.closest('.passport-close-btn') ||
+            event.target.closest('.sources-done-btn') ||
+            event.target.closest('.passport-done-btn:not(.legal-return-planner)')) {
+            if (modal.id === 'privacy-modal') closePrivacy();
+            else if (modal.id === 'sources-modal') closeSources();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (!activeId) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            if (activeId === 'privacy-modal') closePrivacy();
+            else closeSources();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        const modal = document.getElementById(activeId);
+        const dialog = modal && (modal.querySelector('[role="dialog"]') || modal);
+        if (!dialog) return;
+        const items = Array.from(dialog.querySelectorAll(FOCUSABLE)).filter(function (item) {
+            return item.offsetParent !== null || item === document.activeElement;
+        });
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    window.addEventListener('hashchange', openFromHash);
+    window.addEventListener('kuf:language-change', function (event) {
+        const lang = event && event.detail && event.detail.lang;
+        setLegalLanguage(lang || currentLanguage());
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash, { once: true });
+    else window.setTimeout(openFromHash, 0);
+
+    window.openPrivacyModal = openPrivacy;
+    window.closePrivacyModal = closePrivacy;
+    window.openSourcesModal = openSources;
+    window.closeSourcesModal = closeSources;
+    window.KufLegalDialogs = {
+        openPrivacy: openPrivacy,
+        openSources: openSources,
+        closePrivacy: closePrivacy,
+        closeSources: closeSources,
+        setLanguage: setLegalLanguage,
+        isOpen: function () { return !!activeId; },
+        hydrateContactEmails: hydrateContactEmails
+    };
+})();
+
+/* Shared Protomaps palette and vector-layer factory for both attraction maps. */
+(function () {
+    'use strict';
+
+        const SIGHTS_MAP_FLAVOR_LIGHT = {
+            background: '#eae7db', earth: '#f4f1ea',
+            park_a: '#cfdec0', park_b: '#b9d2a6', hospital: '#efe3e1', industrial: '#e7e3ea',
+            school: '#efe9d4', wood_a: '#c6d8b6', wood_b: '#aec99c', pedestrian: '#efeade',
+            scrub_a: '#cfdcbc', scrub_b: '#b7cfa4', glacier: '#ffffff', sand: '#eee4c8',
+            beach: '#f0e8cc', aerodrome: '#e5e5e9', runway: '#d8d8de', water: '#aad3df',
+            zoo: '#cfe0d2', military: '#e3ded2',
+            tunnel_other_casing: '#ded9cb', tunnel_minor_casing: '#ded9cb', tunnel_link_casing: '#ded9cb',
+            tunnel_major_casing: '#ded9cb', tunnel_highway_casing: '#ded9cb',
+            tunnel_other: '#eae6da', tunnel_minor: '#eae6da', tunnel_link: '#eae6da',
+            tunnel_major: '#eae6da', tunnel_highway: '#eae6da', pier: '#e4dfd2',
+            buildings: '#ded4c7',
+            minor_service_casing: '#d8d2c2', minor_casing: '#d8d2c2', link_casing: '#e8a95c',
+            major_casing_late: '#e8a95c', highway_casing_late: '#dd7f76',
+            other: '#f7f4ec', minor_service: '#f7f4ec', minor_a: '#f0ede6', minor_b: '#ffffff',
+            link: '#fad9a0', major_casing_early: '#e8a95c', major: '#f9bd6d',
+            highway_casing_early: '#dd7f76', highway: '#f0928a',
+            railway: '#a09a8e', boundaries: '#b7a3b4',
+            bridges_other_casing: '#d8d2c2', bridges_minor_casing: '#d8d2c2', bridges_link_casing: '#e8a95c',
+            bridges_major_casing: '#e8a95c', bridges_highway_casing: '#dd7f76',
+            bridges_other: '#f7f4ec', bridges_minor: '#ffffff', bridges_link: '#fad9a0',
+            bridges_major: '#f9bd6d', bridges_highway: '#f0928a',
+            roads_label_minor: '#7a7062', roads_label_minor_halo: '#ffffff',
+            roads_label_major: '#6e6455', roads_label_major_halo: '#ffffff',
+            ocean_label: '#4a86b8', subplace_label: '#7d7568', subplace_label_halo: '#f4f1ea',
+            city_label: '#4c4438', city_label_halo: '#f4f1ea',
+            state_label: '#a39a8c', state_label_halo: '#f4f1ea', country_label: '#989082',
+            address_label: '#7a7062', address_label_halo: '#ffffff',
+            pois: { blue: '#1A8CBD', green: '#20834D', lapis: '#315BCF', pink: '#EF56BA', red: '#F2567A', slategray: '#6A5B8F', tangerine: '#CB6704', turquoise: '#00C3D4' },
+            landcover: { grassland: 'rgba(208, 222, 188, 1)', barren: 'rgba(239, 232, 206, 1)', urban_area: 'rgba(235, 230, 220, 1)', farmland: 'rgba(219, 230, 196, 1)', glacier: 'rgba(255, 255, 255, 1)', scrub: 'rgba(205, 220, 182, 1)', forest: 'rgba(183, 204, 164, 1)' }
+        };
+        const SIGHTS_MAP_FLAVOR_DARK = {
+            background: '#222930', earth: '#2a3138',
+            park_a: '#304636', park_b: '#395c42', hospital: '#38323a', industrial: '#31383f',
+            school: '#38352a', wood_a: '#324c37', wood_b: '#3b5f42', pedestrian: '#384048',
+            scrub_a: '#304935', scrub_b: '#35543c', glacier: '#5b676f', sand: '#494436',
+            beach: '#4e4634', aerodrome: '#323a41', runway: '#49525a', water: '#2f6285',
+            zoo: '#2c4a3c', military: '#393e45',
+            tunnel_other_casing: '#1b2026', tunnel_minor_casing: '#1b2026', tunnel_link_casing: '#1b2026',
+            tunnel_major_casing: '#1b2026', tunnel_highway_casing: '#1b2026',
+            tunnel_other: '#333a41', tunnel_minor: '#333a41', tunnel_link: '#333a41',
+            tunnel_major: '#333a41', tunnel_highway: '#333a41', pier: '#454f58',
+            buildings: '#454f59',
+            minor_service_casing: '#22282f', minor_casing: '#22282f', link_casing: '#6f5c40',
+            major_casing_late: '#6f5c40', highway_casing_late: '#8a5545',
+            other: '#59636d', minor_service: '#59636d', minor_a: '#626c76', minor_b: '#6c7680',
+            link: '#96805c', major_casing_early: '#6f5c40', major: '#b39468',
+            highway_casing_early: '#8a5545', highway: '#d68d74',
+            railway: '#929ca6', boundaries: '#7c8798',
+            bridges_other_casing: '#22282f', bridges_minor_casing: '#22282f', bridges_link_casing: '#6f5c40',
+            bridges_major_casing: '#6f5c40', bridges_highway_casing: '#8a5545',
+            bridges_other: '#59636d', bridges_minor: '#626c76', bridges_link: '#96805c',
+            bridges_major: '#b39468', bridges_highway: '#d68d74',
+            roads_label_minor: '#a9b2bb', roads_label_minor_halo: '#222930',
+            roads_label_major: '#c6ced6', roads_label_major_halo: '#222930',
+            ocean_label: '#8db9dc', subplace_label: '#b9c2cb', subplace_label_halo: '#222930',
+            city_label: '#eef2f6', city_label_halo: '#222930',
+            state_label: '#8d97a1', state_label_halo: '#222930', country_label: '#9aa4ae',
+            address_label: '#a9b2bb', address_label_halo: '#222930',
+            pois: { blue: '#4299BB', green: '#30C573', lapis: '#2B5CEA', pink: '#EF56BA', red: '#F2567A', slategray: '#93939F', tangerine: '#F19B6E', turquoise: '#00C3D4' },
+            landcover: { grassland: 'rgba(64, 94, 68, 1)', barren: 'rgba(88, 82, 62, 1)', urban_area: 'rgba(52, 59, 65, 1)', farmland: 'rgba(60, 90, 66, 1)', glacier: 'rgba(96, 108, 116, 1)', scrub: 'rgba(62, 92, 70, 1)', forest: 'rgba(58, 88, 64, 1)' }
+        };
+
+    function createBaseLayer(protomaps, options) {
+        if (!protomaps || typeof protomaps.leafletLayer !== 'function') return null;
+        options = options || {};
+        const isDark = options.dark === true;
+        const lang = options.lang === 'en' ? 'en' : 'ru';
+        const flavor = isDark ? SIGHTS_MAP_FLAVOR_DARK : SIGHTS_MAP_FLAVOR_LIGHT;
+        const baseOptions = {
+            url: options.url,
+            lang: lang,
+            attribution: options.attribution || '© OpenStreetMap contributors',
+            bounds: options.bounds,
+            maxDataZoom: options.maxDataZoom || 15
+        };
+
+        if (typeof protomaps.paintRules === 'function' && typeof protomaps.labelRules === 'function') {
+            return protomaps.leafletLayer({
+                ...baseOptions,
+                paintRules: protomaps.paintRules(flavor),
+                // Номера домов есть в локальном наборе OSM на z15; показываем их
+                // только при сильном увеличении, чтобы не перегружать карту.
+                labelRules: [
+                    ...protomaps.labelRules(flavor, lang),
+                    {
+                        dataLayer: 'buildings',
+                        minzoom: 17,
+                        filter: (zoom, feature) => feature.props.kind === 'address' && !!feature.props.addr_housenumber,
+                        symbolizer: new protomaps.CenteredTextSymbolizer({
+                            labelProps: ['addr_housenumber'],
+                            font: '600 12px sans-serif',
+                            fill: flavor.address_label,
+                            stroke: flavor.address_label_halo,
+                            width: 1.5
+                        })
+                    }
+                ],
+                backgroundColor: flavor.background
+            });
+        }
+        return protomaps.leafletLayer({ ...baseOptions, flavor: isDark ? 'dark' : 'light' });
+    }
+
+    window.KufSightsMapTheme = {
+        createBaseLayer: createBaseLayer,
+        light: SIGHTS_MAP_FLAVOR_LIGHT,
+        dark: SIGHTS_MAP_FLAVOR_DARK
     };
 })();

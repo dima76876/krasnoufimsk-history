@@ -2176,35 +2176,35 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
         }
 
         .btn-budget-reset {
-            background: rgba(148, 163, 184, 0.12);
-            border: 2px solid rgba(100, 116, 139, 0.65);
+            background: var(--bg-accent);
+            border: 1px solid var(--border-card);
             color: var(--text-main);
-            padding: 9px 12px;
+            padding: 11px 18px;
             border-radius: var(--radius-sm);
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 0.9rem;
+            font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-            transition: border-color 0.2s, color 0.2s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
+            min-height: 42px;
+            text-align: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
         .btn-budget-reset:hover {
-            border-color: #dc2626;
-            color: #dc2626;
-            background: rgba(239, 68, 68, 0.08);
+            border-color: color-mix(in srgb, var(--main-color) 48%, var(--border-card));
+            color: var(--main-color);
+            background: color-mix(in srgb, var(--main-color) 7%, var(--bg-accent));
         }
 
-        body.dark-theme .btn-budget-reset {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(148, 163, 184, 0.68);
-            color: #e2e8f0;
-        }
-
-        body.dark-theme .btn-budget-reset:hover {
-            border-color: #f87171;
-            color: #fca5a5;
-            background: rgba(239, 68, 68, 0.16);
+        body.dark-mode .btn-budget-reset:hover {
+            --budget-reset-hover-accent: var(--dark-accent-text, var(--season-bright, #ffb279));
+            border-color: color-mix(in srgb, var(--budget-reset-hover-accent) 55%, var(--border-card));
+            color: var(--budget-reset-hover-accent);
+            background: color-mix(in srgb, var(--budget-reset-hover-accent) 9%, var(--bg-accent));
         }
 
         .planner-print-sheet.print-only {
@@ -2626,7 +2626,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             .budget-total-amount {
                 font-size: 1.95rem;
             }
-            .btn-budget-primary, .btn-budget-secondary {
+            .btn-budget-primary, .btn-budget-secondary, .btn-budget-reset {
                 width: 100%;
                 padding: 12px 14px;
             }
@@ -3257,4 +3257,330 @@ body .reveal-on-scroll { will-change:auto; }
 .weather-modal-body {
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: auto;
+}
+
+/* Общие юридические окна, создаваемые shared.js на обеих страницах. */
+html.legal-dialog-open { overflow: hidden; overscroll-behavior: none; }
+.passport-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .3s cubic-bezier(.16, 1, .3, 1), visibility .3s ease;
+}
+.passport-modal-backdrop.active { opacity: 1; visibility: visible; pointer-events: auto; }
+.passport-modal-window {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow: hidden;
+    border: 1px solid var(--border-card);
+    border-radius: 22px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, .45);
+    transform: scale(.92) translateY(12px);
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+.passport-modal-backdrop.active .passport-modal-window { transform: scale(1) translateY(0); }
+.passport-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-card);
+    background: linear-gradient(to bottom, rgba(245, 158, 11, .05), transparent);
+}
+.passport-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.passport-emblem { flex: 0 0 auto; font-size: 28px; line-height: 1; }
+.passport-modal-header h3 { margin: 0; color: var(--text-main); font-size: 1.2rem; line-height: 1.25; }
+.passport-subtitle { display: block; color: var(--text-muted); font-size: .8rem; }
+.passport-close-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-card);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--bg-accent) 72%, transparent);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+}
+.passport-close-btn:hover { border-color: #ef4444; color: #ef4444; }
+.passport-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 22px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.passport-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border-card);
+    background: var(--bg-card);
+}
+.passport-modal-window { --passport-ink: var(--main-color); }
+body.dark-mode .passport-modal-window { --passport-ink: var(--dark-accent-text, var(--season-bright, #ffb279)); }
+.passport-reset-btn {
+    border: 1px solid var(--passport-ink);
+    border-radius: 10px;
+    padding: 8px 14px;
+    background: color-mix(in srgb, var(--main-color) 9%, transparent);
+    color: var(--passport-ink);
+    font-size: .8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+.passport-reset-btn:hover {
+    color: var(--passport-ink);
+    border-color: var(--passport-ink);
+    background: color-mix(in srgb, var(--main-color) 17%, transparent);
+}
+.passport-done-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border: 0;
+    border-radius: 12px;
+    padding: 9px 20px;
+    background: var(--main-color);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.passport-done-btn:hover { filter: brightness(1.05); }
+.passport-modal-window :focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
+#privacy-modal .passport-modal-body,
+#sources-modal .passport-modal-body { overflow-wrap: anywhere; }
+#privacy-modal .passport-modal-body,
+#sources-modal .passport-modal-body { min-height: 0; overscroll-behavior: contain; }
+#privacy-modal .passport-modal-body code { overflow-wrap: break-word; }
+#privacy-modal .passport-modal-body a,
+#sources-modal .passport-modal-body a { color: #1d4ed8; text-underline-offset: 2px; }
+body.dark-mode #privacy-modal .passport-modal-body a,
+body.dark-mode #sources-modal .passport-modal-body a { color: #7dd3fc; }
+body.dark-mode .passport-modal-header,
+body.dark-mode .passport-modal-footer { background-color: var(--bg-card); }
+@media (max-width: 600px) {
+    .passport-modal-backdrop { padding: 10px; }
+    .passport-modal-window { max-height: 92vh; max-height: 92dvh; border-radius: 18px; }
+    .passport-modal-header { padding: 14px 16px; }
+    .passport-modal-header h3 { font-size: 1.08rem; }
+    .passport-modal-body { padding: 14px 16px; }
+    .passport-modal-footer { flex-direction: column; align-items: stretch; padding: 12px 16px; }
+    #privacy-modal .passport-modal-footer { padding: 16px 24px; }
+    #privacy-modal .passport-modal-footer > div { width: 100%; margin-left: 0 !important; flex-direction: column; }
+    #privacy-modal .passport-modal-footer .passport-reset-btn,
+    #privacy-modal .passport-modal-footer .passport-done-btn,
+    #sources-modal .passport-modal-footer .passport-done-btn { width: 100%; min-height: 44px; text-align: center; }
+    #privacy-modal .passport-modal-footer .passport-reset-btn { padding: 9px 12px; }
+}
+
+/* Полноэкранный просмотр карты на странице планировщика (общий KufViewer). */
+.kuf-viewer-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 16px;
+}
+.kuf-viewer-modal[hidden] { display: none !important; }
+.kuf-viewer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.kuf-viewer-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 96vw;
+    max-width: 1680px;
+    min-width: 0;
+    height: 92vh;
+    height: 92dvh;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 14px;
+    border: 1px solid var(--border-card);
+    border-radius: 20px;
+    background: var(--bg-card);
+    box-shadow: 0 40px 90px -40px rgba(15, 23, 42, .7);
+}
+.kuf-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kuf-viewer-title { min-width: 0; margin: 0; color: var(--text-main); font-size: 14px; font-weight: 800; }
+.kuf-viewer-tools { display: flex; align-items: center; gap: 6px; }
+.kuf-viewer-step,
+.kuf-viewer-reset,
+.kuf-viewer-close {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1.5px solid var(--border-card);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.kuf-viewer-step:hover,
+.kuf-viewer-reset:hover,
+.kuf-viewer-close:hover,
+.kuf-viewer-step:focus-visible,
+.kuf-viewer-reset:focus-visible,
+.kuf-viewer-close:focus-visible { border-color: var(--main-color); color: var(--main-color); outline: none; }
+.kuf-viewer-reset { width: auto; min-width: 42px; padding: 0 10px; font-size: 13px; }
+.kuf-viewer-level { min-width: 54px; color: var(--text-muted); text-align: center; font-size: 12.5px; font-weight: 700; }
+.kuf-viewer-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #eef2f7, #e2e8f0);
+}
+.kuf-viewer-modal--map .kuf-viewer-stage { display: block; padding: 0; }
+.kuf-viewer-modal--map .kuf-viewer-stage > .leaflet-container {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 12px;
+    cursor: grab;
+}
+.kuf-viewer-modal--map .kuf-viewer-stage > .leaflet-container:active { cursor: grabbing; }
+.kuf-viewer-modal--map .leaflet-control-zoom,
+.kuf-viewer-modal--map .sights-map-reset-control { display: none; }
+body.kuf-viewer-open { overflow: hidden; }
+body.dark-mode .kuf-viewer-backdrop { background: rgba(15, 23, 42, .56); }
+body.dark-mode .kuf-viewer-modal--map .kuf-viewer-stage { background: #1e293b; }
+body.dark-mode .kuf-viewer-step,
+body.dark-mode .kuf-viewer-reset,
+body.dark-mode .kuf-viewer-close { background: #1e293b; color: var(--text-main); }
+
+/* Ленивая загрузка карты: оффскрин-контейнер сохраняет размеры Leaflet. */
+.planner-map-host { position: fixed; inset: 0; z-index: -1; overflow: hidden; visibility: hidden; pointer-events: none; }
+#planner-sights-map { position: absolute; inset: 0; width: 100%; height: 100%; background: #eef2f7; }
+#planner-sights-map.planner-map-base-unavailable { background: linear-gradient(135deg, #dbeafe, #e2e8f0); }
+body.dark-mode #planner-sights-map { background: #090d16; }
+body.dark-mode #planner-sights-map.planner-map-base-unavailable { background: linear-gradient(135deg, #111827, #1e293b); }
+.planner-map-note {
+    position: absolute;
+    z-index: 700;
+    top: 12px;
+    left: 12px;
+    max-width: min(440px, calc(100% - 24px));
+    border: 1px solid var(--border-card);
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: var(--shadow-card);
+    font-size: 12px;
+}
+.planner-map-note[hidden],
+.planner-map-loading[hidden],
+#planner-map-retry[hidden] { display: none !important; }
+.planner-map-loading {
+    position: absolute;
+    z-index: 800;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+    color: var(--text-main);
+    text-align: center;
+}
+.planner-map-loading strong { font-size: 1.05rem; }
+.planner-map-loading-caption { max-width: 460px; color: var(--text-muted); font-size: .9rem; }
+.planner-map-loading-spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid color-mix(in srgb, var(--main-color) 22%, transparent);
+    border-top-color: var(--main-color);
+    border-radius: 50%;
+    animation: plannerMapSpin .8s linear infinite;
+}
+.planner-map-loading-error .planner-map-loading-spinner { display: none; }
+.planner-map-retry {
+    min-height: 42px;
+    border: 0;
+    border-radius: 12px;
+    padding: 9px 18px;
+    background: var(--main-color);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+@keyframes plannerMapSpin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+    .kuf-viewer-modal { padding: 8px; }
+    .kuf-viewer-shell {
+        width: 100%;
+        max-width: 100%;
+        height: calc(100dvh - 16px);
+        max-height: calc(100dvh - 16px);
+        padding: 10px;
+        border-radius: 16px;
+    }
+    .kuf-viewer-toolbar { flex-wrap: nowrap; gap: 6px; }
+    .kuf-viewer-title { flex: 1 1 auto; font-size: 12.5px; line-height: 1.25; }
+    .kuf-viewer-tools { gap: 4px; }
+    .kuf-viewer-step, .kuf-viewer-close { width: 36px; height: 36px; }
+    .kuf-viewer-reset { min-width: 36px; padding: 0 8px; }
+}
+@media (max-width: 380px) {
+    .kuf-viewer-title { font-size: 11.5px; }
+    .kuf-viewer-level { min-width: 44px; font-size: 11px; }
+    .kuf-viewer-step, .kuf-viewer-close { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .planner-map-loading-spinner { animation-duration: 2s; }
+    .passport-modal-backdrop, .passport-modal-window { transition-duration: 1ms; }
 }

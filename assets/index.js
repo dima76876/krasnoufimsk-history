@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js';
+        s.src = 'assets/index-quiz.min.js?v=227';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -234,20 +234,6 @@
                    ФУНКЦИЯ [1]: ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА (RU / EN)
                    Обновляет весь интерфейс, карточки и викторину.
                    ========================================================================== */
-        function getContactEmailAddress() {
-            return ['krasnoufimsk', 'history', 'contact'].join('.') + String.fromCharCode(64) + ['mail', 'ru'].join('.');
-        }
-
-        function hydrateContactEmails(root = document) {
-            const addr = getContactEmailAddress();
-            root.querySelectorAll('.js-contact-email').forEach(slot => {
-                const link = document.createElement('a');
-                link.href = 'mailto:' + addr;
-                link.textContent = addr;
-                slot.replaceChildren(link);
-            });
-        }
-
         function setLanguage(lang, options = {}) {
             currentLang = lang;
             const surveyLink = document.querySelector('.footer-survey-link');
@@ -257,6 +243,7 @@
                     : 'https://docs.google.com/forms/d/e/1FAIpQLSfaRgweg7RePqVn1mUBe4G3vXqyi11Z3IK7AicK20P-5yYHxw/viewform';
             }
             document.documentElement.lang = lang;
+            window.dispatchEvent(new CustomEvent('kuf:language-change', { detail: { lang } }));
             document.title = (lang === 'en')
                 ? 'Krasnoufimsk: Through the Ages — Interactive Guide'
                 : 'Красноуфимск: Сквозь эпохи — Интерактивный путеводитель';
@@ -283,6 +270,10 @@
             const dict = i18n[lang] || i18n.ru;
             const notice = document.getElementById('cookie-banner');
             if (notice) notice.setAttribute('aria-label', lang === 'en' ? 'Data and external services notice' : 'Уведомление о данных и внешних сервисах');
+            const catalogFilterGroup = document.getElementById('sights-cat-filter-tabs');
+            if (catalogFilterGroup) catalogFilterGroup.setAttribute('aria-label', lang === 'en' ? 'Attraction category filters' : 'Фильтры категорий каталога');
+            const mapFilterGroup = document.getElementById('sights-map-filter-bar');
+            if (mapFilterGroup) mapFilterGroup.setAttribute('aria-label', lang === 'en' ? 'Map category filters' : 'Фильтры категорий карты');
 
             // Обновляем доступность кнопки языка
             const langSwitchBtn = document.getElementById('lang-switch-btn');
@@ -302,7 +293,6 @@
                     }
                 }
             });
-            hydrateContactEmails();
             renderPrintMemo(lang);
 
             // Сохраняем и переводим актуальную подсказку установки, а не возвращаем её к инструкции для iPhone.
@@ -340,8 +330,8 @@
             setAria('.kuf-viewer-reset', 'Показать все объекты', 'Show all sites');
             setAria('.sights-map-reset-control-btn', 'Показать все объекты', 'Show all sites');
             if (typeof window.localizeSightsMapControls === 'function') window.localizeSightsMapControls();
-            setAria('#sights-map-zoom-open', 'Открыть карту на весь экран', 'Open map full screen');
-            setAria('.sights-map-zoom-btn', 'Открыть карту на весь экран', 'Open map full screen');
+            setAria('#sights-map-zoom-open', 'Увеличить — открыть карту на весь экран', 'Expand — open map in full screen');
+            setAria('.sights-map-zoom-btn', 'Увеличить — открыть карту на весь экран', 'Expand — open map in full screen');
             setAria('#sights-leaflet-map', 'Интерактивная карта достопримечательностей Красноуфимска', 'Interactive map of Krasnoufimsk attractions');
             const sightNavBtns = document.querySelectorAll('.sights-nav-btn');
             if (sightNavBtns[0]) { sightNavBtns[0].setAttribute('aria-label', lang === 'en' ? 'Previous attraction' : 'Предыдущий объект'); sightNavBtns[0].setAttribute('title', lang === 'en' ? 'Previous attraction' : 'Предыдущий объект'); }
@@ -548,7 +538,8 @@
             }, true);
         }
 
-        function syncTimelineRail(instant = false) {
+        let timelineRailTransitionRaf = null;
+        function syncTimelineRail(instant = false, activeOverride = null) {
             const scrollEl = document.getElementById('timeline-scroll-container');
             const rail = document.getElementById('timeline-rail');
             const fill = document.getElementById('timeline-rail-fill');
@@ -557,19 +548,28 @@
             if (!btns.length) return;
             const first = btns[0];
             const last = btns[btns.length - 1];
-            const active = scrollEl.querySelector('.time-btn.active') || first;
+            const active = activeOverride || scrollEl.querySelector('.time-btn.active') || first;
+
+            // Сначала одним блоком читаем всю геометрию, затем пишем стили.
             const startX = first.offsetLeft + (first.offsetWidth / 2);
             const endX = last.offsetLeft + (last.offsetWidth / 2);
             const activeX = active.offsetLeft + (active.offsetWidth / 2);
             const totalW = Math.max(0, endX - startX);
             const fillW = Math.max(0, Math.min(totalW, activeX - startX));
+
+            // Отмена transition без void offsetWidth: повторное включение на
+            // следующем кадре даёт тот же мгновенный сброс, не заставляя браузер
+            // синхронно пересчитывать раскладку посреди функции.
             if (instant) fill.style.transition = 'none';
             rail.style.left = `${startX}px`;
             rail.style.width = `${totalW}px`;
             fill.style.width = `${fillW}px`;
             if (instant) {
-                void fill.offsetWidth;
-                fill.style.transition = '';
+                if (timelineRailTransitionRaf !== null) cancelAnimationFrame(timelineRailTransitionRaf);
+                timelineRailTransitionRaf = requestAnimationFrame(() => {
+                    timelineRailTransitionRaf = null;
+                    fill.style.transition = '';
+                });
             }
         }
 
@@ -624,7 +624,18 @@
                         updateTimelineArrows();
                     }
                 }, { passive: false });
-                container.addEventListener('scroll', updateTimelineArrows, { passive: true });
+                // v218: updateTimelineArrows читает scrollWidth/clientWidth,
+                // поэтому на каждый scroll-тик без троттлинга — принудительный
+                // пересчёт раскладки во время прокрутки. Ограничиваемся одним
+                // вызовом за кадр через requestAnimationFrame.
+                let arrowsRafId = null;
+                container.addEventListener('scroll', () => {
+                    if (arrowsRafId) return;
+                    arrowsRafId = requestAnimationFrame(() => {
+                        arrowsRafId = null;
+                        updateTimelineArrows();
+                    });
+                }, { passive: true });
                 window.addEventListener('resize', () => syncTimelineRail(true), { passive: true });
                 if (document.fonts && document.fonts.ready) {
                     document.fonts.ready.then(() => syncTimelineRail(true));
@@ -678,29 +689,33 @@
 
         function openEvent(index, eventId, autoScroll = false) {
             currentEventIndex = index;
+
+            // Снимаем размеры до любых DOM-записей этой функции. Активный класс
+            // меняет только transform/цвета, поэтому замер сохраняет нужный центр.
+            const timeBtns = document.querySelectorAll('.time-btn');
+            const activeBtn = timeBtns[index] || null;
+            const scrollContainer = document.querySelector('.timeline-scroll-container');
+            let targetLeft = null;
+            if (activeBtn && scrollContainer) {
+                targetLeft = activeBtn.offsetLeft - (scrollContainer.clientWidth / 2) + (activeBtn.clientWidth / 2);
+            }
+            // Передаём целевую кнопку явно: rail измеряется до смены классов,
+            // после чего все остальные операции этой функции — только записи.
+            syncTimelineRail(false, activeBtn);
+
             const progress = document.getElementById('timeline-progress');
             if (progress) progress.textContent = currentLang === 'en'
                 ? `Epoch ${index + 1} of ${eventsData.length}`
                 : `Эпоха ${index + 1} из ${eventsData.length}`;
 
-            const timeBtns = document.querySelectorAll('.time-btn');
             timeBtns.forEach((btn, i) => {
                 btn.setAttribute('aria-pressed', i === index ? 'true' : 'false');
                 btn.classList.toggle('is-passed', i < index);
-                if (i === index) {
-                    btn.classList.add('active');
-                    const scrollContainer = document.querySelector('.timeline-scroll-container');
-                    if (scrollContainer) {
-                        const targetLeft = btn.offsetLeft - (scrollContainer.clientWidth / 2) + (btn.clientWidth / 2);
-                        scrollContainer.scrollTo({ left: targetLeft, behavior: getScrollBehavior() });
-                    }
-                } else {
-                    btn.classList.remove('active');
-                }
+                btn.classList.toggle('active', i === index);
             });
-            syncTimelineRail();
-
-            updateTimelineArrows();
+            if (targetLeft !== null && scrollContainer) {
+                scrollContainer.scrollTo({ left: targetLeft, behavior: getScrollBehavior() });
+            }
 
             const cards = document.querySelectorAll('.event-card');
             cards.forEach(card => card.classList.remove('active'));
@@ -708,14 +723,10 @@
             const target = document.getElementById(eventId);
             if (target) target.classList.add('active');
 
-            // Мягко поднимаем к началу текста карточки эпохи
-            const container = document.getElementById('events-container');
-            if (container) {
-                const rect = container.getBoundingClientRect();
-                const threshold = window.innerWidth <= 960 ? 124 : 138;
-                if (autoScroll) {
-                    setTimeout(scrollToActiveCard, 40);
-                }
+            // Мягко поднимаем к началу текста карточки эпохи после того,
+            // как браузер применит классы и обновит геометрию.
+            if (autoScroll) {
+                setTimeout(scrollToActiveCard, 40);
             }
 
             // Достижение «Хранитель эпох» (исследование эпох ленты времени)
@@ -847,8 +858,7 @@
            Якоря модальных окон (#privacy-modal, #sources-modal) не трогаем:
            у них своя логика закрытия.
            ---------------------------------------------------------------------- */
-        const SECTION_HASH_IDS = ['hero', 'intro', 'timeline', 'sights', 'sights-map-card', 'map', 'routes', 'guide', 'quiz'];
-        const MODAL_HASH_IDS = ['privacy-modal', 'privacy', 'sources-modal', 'sources', 'passport-modal'];
+        const SECTION_HASH_IDS = ['hero', 'intro', 'timeline', 'sights', 'sight-showcase', 'sights-map-card', 'map', 'routes', 'guide', 'quiz'];
 
         function kufClearAddressAnchor() {
             try {
@@ -913,7 +923,7 @@
         document.addEventListener('keydown', function(e) {
             if (e.key !== 'Tab') return;
             const backdrop = document.querySelector('.passport-modal-backdrop.active');
-            if (!backdrop) return;
+            if (!backdrop || backdrop.id === 'privacy-modal' || backdrop.id === 'sources-modal') return;
             const items = Array.from(backdrop.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null || el === document.activeElement);
             if (!items.length) return;
             const first = items[0], last = items[items.length - 1];
@@ -990,36 +1000,13 @@
             else if (printMediaQuery.addListener) printMediaQuery.addListener(onPrintMediaChange);
         }
 
-        let heroSeasonAnimTimer = null;
-        let seasonSwitchTimer = null;
         function setSeasonTheme(season, isAuto = false) {
-            // Если тема уже стоит (при заходе на сайт её выставил assets/season-boot.js
-            // ещё до разбора страницы) — второй проход не нужен: ни анимация героя,
-            // ни подмена класса, ни гашение переходов. Раньше этот «второй проход»
-            // как раз и давал рывок при загрузке.
+            // Встроенный bootstrap в <head> выбирает палитру до первого кадра; второй
+            // проход ничего не меняет. При ручном выборе переключаем сезон одним кадром.
             const seasonAlreadyApplied = document.body.classList.contains('season-' + season);
 
-            if (!seasonAlreadyApplied) {
-                // На время подмены сезона гасим цветовые transition у всех элементов:
-                // иначе браузер ~0.3 с пересчитывает стили и заново размывает все
-                // «стеклянные» слои — это и было то самое секундное «провисание».
-                // Плавность даёт анимация фона героя (она остаётся).
-                const rootEl = document.documentElement;
-                rootEl.classList.add('season-switching');
-                clearTimeout(seasonSwitchTimer);
-                seasonSwitchTimer = setTimeout(() => rootEl.classList.remove('season-switching'), 150);
-            }
-
-            const hero = document.getElementById('hero');
-            if (hero && !seasonAlreadyApplied) {
-                // Перезапуск анимации без forced reflow (void offsetWidth):
-                // синхронный пересчёт раскладки на клике тоже давал «дёрганье».
-                hero.classList.remove('season-morphing');
-                requestAnimationFrame(() => {
-                    hero.classList.add('season-morphing');
-                    clearTimeout(heroSeasonAnimTimer);
-                    heroSeasonAnimTimer = setTimeout(() => hero.classList.remove('season-morphing'), 500);
-                });
+            if (!seasonAlreadyApplied && typeof window.kufBeginInstantVisualSwitch === 'function') {
+                window.kufBeginInstantVisualSwitch('season-switching');
             }
 
             if (!seasonAlreadyApplied) {
@@ -1352,15 +1339,10 @@
                 rootMargin: isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px'
             });
 
-            allElements.forEach(el => {
-                // Если элемент попадает в область видимости или близко к ней — проявляем заранее без пауз
-                const rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-                    el.classList.add('is-visible');
-                } else {
-                    observer.observe(el);
-                }
-            });
+            // IntersectionObserver сразу сообщит о блоках во viewport и будет
+            // следить за остальными; ручной замер rect в цикле после записи
+            // классов создавал forced reflow на каждом элементе.
+            allElements.forEach(el => observer.observe(el));
         }
 
         /* ==========================================================================
@@ -1456,7 +1438,9 @@
         function filterSightsCategory(cat) {
             currentSightCategory = cat;
             document.querySelectorAll('.sights-cat-tab').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-cat') === cat);
+                const active = b.getAttribute('data-cat') === cat;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-pressed', String(active));
             });
             updateSightsDropdownMenu();
             const filtered = (cat === 'all') ? sightsData : sightsData.filter(s => s.cat === cat);
@@ -1744,73 +1728,7 @@
         const SIGHTS_TILE_BOUNDS = [[56.3, 57.1], [56.9, 58.4]];
         const SIGHTS_PMTILES_URL = new URL('assets/maps/krasnoufimsk.pmtiles', document.baseURI).href;
 
-        /* Собственные палитры карты на базе Protomaps light/dark: светлее и теплее
-           стандартных (по просьбе владельца; стандартный dark почти чёрный #1f1f1f,
-           а light — серо-мятный с белыми дорогами). Главные дороги подкрашены,
-           как на классической схеме OSM. */
-        const SIGHTS_MAP_FLAVOR_LIGHT = {
-            background: '#eae7db', earth: '#f4f1ea',
-            park_a: '#cfdec0', park_b: '#b9d2a6', hospital: '#efe3e1', industrial: '#e7e3ea',
-            school: '#efe9d4', wood_a: '#c6d8b6', wood_b: '#aec99c', pedestrian: '#efeade',
-            scrub_a: '#cfdcbc', scrub_b: '#b7cfa4', glacier: '#ffffff', sand: '#eee4c8',
-            beach: '#f0e8cc', aerodrome: '#e5e5e9', runway: '#d8d8de', water: '#aad3df',
-            zoo: '#cfe0d2', military: '#e3ded2',
-            tunnel_other_casing: '#ded9cb', tunnel_minor_casing: '#ded9cb', tunnel_link_casing: '#ded9cb',
-            tunnel_major_casing: '#ded9cb', tunnel_highway_casing: '#ded9cb',
-            tunnel_other: '#eae6da', tunnel_minor: '#eae6da', tunnel_link: '#eae6da',
-            tunnel_major: '#eae6da', tunnel_highway: '#eae6da', pier: '#e4dfd2',
-            buildings: '#ded4c7',
-            minor_service_casing: '#d8d2c2', minor_casing: '#d8d2c2', link_casing: '#e8a95c',
-            major_casing_late: '#e8a95c', highway_casing_late: '#dd7f76',
-            other: '#f7f4ec', minor_service: '#f7f4ec', minor_a: '#f0ede6', minor_b: '#ffffff',
-            link: '#fad9a0', major_casing_early: '#e8a95c', major: '#f9bd6d',
-            highway_casing_early: '#dd7f76', highway: '#f0928a',
-            railway: '#a09a8e', boundaries: '#b7a3b4',
-            bridges_other_casing: '#d8d2c2', bridges_minor_casing: '#d8d2c2', bridges_link_casing: '#e8a95c',
-            bridges_major_casing: '#e8a95c', bridges_highway_casing: '#dd7f76',
-            bridges_other: '#f7f4ec', bridges_minor: '#ffffff', bridges_link: '#fad9a0',
-            bridges_major: '#f9bd6d', bridges_highway: '#f0928a',
-            roads_label_minor: '#7a7062', roads_label_minor_halo: '#ffffff',
-            roads_label_major: '#6e6455', roads_label_major_halo: '#ffffff',
-            ocean_label: '#4a86b8', subplace_label: '#7d7568', subplace_label_halo: '#f4f1ea',
-            city_label: '#4c4438', city_label_halo: '#f4f1ea',
-            state_label: '#a39a8c', state_label_halo: '#f4f1ea', country_label: '#989082',
-            address_label: '#7a7062', address_label_halo: '#ffffff',
-            pois: { blue: '#1A8CBD', green: '#20834D', lapis: '#315BCF', pink: '#EF56BA', red: '#F2567A', slategray: '#6A5B8F', tangerine: '#CB6704', turquoise: '#00C3D4' },
-            landcover: { grassland: 'rgba(208, 222, 188, 1)', barren: 'rgba(239, 232, 206, 1)', urban_area: 'rgba(235, 230, 220, 1)', farmland: 'rgba(219, 230, 196, 1)', glacier: 'rgba(255, 255, 255, 1)', scrub: 'rgba(205, 220, 182, 1)', forest: 'rgba(183, 204, 164, 1)' }
-        };
-        const SIGHTS_MAP_FLAVOR_DARK = {
-            background: '#222930', earth: '#2a3138',
-            park_a: '#304636', park_b: '#395c42', hospital: '#38323a', industrial: '#31383f',
-            school: '#38352a', wood_a: '#324c37', wood_b: '#3b5f42', pedestrian: '#384048',
-            scrub_a: '#304935', scrub_b: '#35543c', glacier: '#5b676f', sand: '#494436',
-            beach: '#4e4634', aerodrome: '#323a41', runway: '#49525a', water: '#2f6285',
-            zoo: '#2c4a3c', military: '#393e45',
-            tunnel_other_casing: '#1b2026', tunnel_minor_casing: '#1b2026', tunnel_link_casing: '#1b2026',
-            tunnel_major_casing: '#1b2026', tunnel_highway_casing: '#1b2026',
-            tunnel_other: '#333a41', tunnel_minor: '#333a41', tunnel_link: '#333a41',
-            tunnel_major: '#333a41', tunnel_highway: '#333a41', pier: '#454f58',
-            buildings: '#454f59',
-            minor_service_casing: '#22282f', minor_casing: '#22282f', link_casing: '#6f5c40',
-            major_casing_late: '#6f5c40', highway_casing_late: '#8a5545',
-            other: '#59636d', minor_service: '#59636d', minor_a: '#626c76', minor_b: '#6c7680',
-            link: '#96805c', major_casing_early: '#6f5c40', major: '#b39468',
-            highway_casing_early: '#8a5545', highway: '#d68d74',
-            railway: '#929ca6', boundaries: '#7c8798',
-            bridges_other_casing: '#22282f', bridges_minor_casing: '#22282f', bridges_link_casing: '#6f5c40',
-            bridges_major_casing: '#6f5c40', bridges_highway_casing: '#8a5545',
-            bridges_other: '#59636d', bridges_minor: '#626c76', bridges_link: '#96805c',
-            bridges_major: '#b39468', bridges_highway: '#d68d74',
-            roads_label_minor: '#a9b2bb', roads_label_minor_halo: '#222930',
-            roads_label_major: '#c6ced6', roads_label_major_halo: '#222930',
-            ocean_label: '#8db9dc', subplace_label: '#b9c2cb', subplace_label_halo: '#222930',
-            city_label: '#eef2f6', city_label_halo: '#222930',
-            state_label: '#8d97a1', state_label_halo: '#222930', country_label: '#9aa4ae',
-            address_label: '#a9b2bb', address_label_halo: '#222930',
-            pois: { blue: '#4299BB', green: '#30C573', lapis: '#2B5CEA', pink: '#EF56BA', red: '#F2567A', slategray: '#93939F', tangerine: '#F19B6E', turquoise: '#00C3D4' },
-            landcover: { grassland: 'rgba(64, 94, 68, 1)', barren: 'rgba(88, 82, 62, 1)', urban_area: 'rgba(52, 59, 65, 1)', farmland: 'rgba(60, 90, 66, 1)', glacier: 'rgba(96, 108, 116, 1)', scrub: 'rgba(62, 92, 70, 1)', forest: 'rgba(58, 88, 64, 1)' }
-        };
-
+        /* Обе карты используют общую палитру и фабрику в shared.js. */
         function decodeSightsPmtilesBase64() {
             const encoded = window.KRASNOUFIMSK_PMTILES_BASE64;
             if (typeof encoded !== 'string' || !encoded) return null;
@@ -1843,39 +1761,18 @@
             if (!window.protomapsL || typeof window.protomapsL.leafletLayer !== 'function') return null;
             const isDark = document.body.classList.contains('dark-theme');
             const lang = currentLang === 'en' ? 'en' : 'ru';
-            const baseOptions = {
+            const options = {
                 url: getSightsPmtilesSource(),
                 lang,
                 attribution: '© OpenStreetMap contributors',
                 bounds: SIGHTS_TILE_BOUNDS,
-                maxDataZoom: 15
+                maxDataZoom: 15,
+                dark: isDark
             };
-            if (typeof window.protomapsL.paintRules === 'function' && typeof window.protomapsL.labelRules === 'function') {
-                const flavor = isDark ? SIGHTS_MAP_FLAVOR_DARK : SIGHTS_MAP_FLAVOR_LIGHT;
-                return window.protomapsL.leafletLayer({
-                    ...baseOptions,
-                    paintRules: window.protomapsL.paintRules(flavor),
-                    // Номера домов уже содержатся в локальных данных OSM на z15.
-                    // Показываем их только при сильном приближении, чтобы не загромождать карту.
-                    labelRules: [
-                        ...window.protomapsL.labelRules(flavor, lang),
-                        {
-                            dataLayer: 'buildings',
-                            minzoom: 17,
-                            filter: (zoom, feature) => feature.props.kind === 'address' && !!feature.props.addr_housenumber,
-                            symbolizer: new window.protomapsL.CenteredTextSymbolizer({
-                                labelProps: ['addr_housenumber'],
-                                font: '600 12px sans-serif',
-                                fill: flavor.address_label,
-                                stroke: flavor.address_label_halo,
-                                width: 1.5
-                            })
-                        }
-                    ],
-                    backgroundColor: flavor.background
-                });
+            if (window.KufSightsMapTheme && typeof window.KufSightsMapTheme.createBaseLayer === 'function') {
+                return window.KufSightsMapTheme.createBaseLayer(window.protomapsL, options);
             }
-            return window.protomapsL.leafletLayer({ ...baseOptions, flavor: isDark ? 'dark' : 'light' });
+            return window.protomapsL.leafletLayer({ ...options, flavor: isDark ? 'dark' : 'light' });
         }
 
         function refreshSightsBaseLayer() {
@@ -2277,7 +2174,7 @@
                     center: [56.6160, 57.7660],
                     zoom: 13,
                     minZoom: 11,
-                    maxZoom: 18,
+                    maxZoom: 20,
                     maxBounds: SIGHTS_MAP_BOUNDS,
                     maxBoundsViscosity: 0.85,
                     scrollWheelZoom: false,
@@ -2291,6 +2188,8 @@
                 // Экземпляр карты доступен снаружи этого блока: он нужен окну
                 // полноэкранного просмотра (KufViewer, режим mode: 'map').
                 window.sightsMap = sightsMap;
+                sightsMap.on('zoomend', syncSightsMapMarkerSizes);
+                mapEl.addEventListener('click', handleSightsMapMarkerClick, true);
                 // На узких экранах кнопки масштаба не должны перекрывать открытую карточку.
                 sightsMap.on('dragstart', () => { sightsUserMoved = true; });
                 mapEl.addEventListener('pointerdown', () => { sightsUserMoved = true; }, { passive: true });
@@ -2390,6 +2289,79 @@
             };
         };
 
+        const SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 28;
+        const SIGHTS_MAP_DETAIL_MARKER_SIZE = 36;
+
+        function getSightsMapMarkerSize() {
+            return sightsMap && sightsMap.getZoom() >= 14
+                ? SIGHTS_MAP_DETAIL_MARKER_SIZE
+                : SIGHTS_MAP_OVERVIEW_MARKER_SIZE;
+        }
+
+        function createSightsMapMarkerIcon(sight, size) {
+            const title = sight.title[currentLang] || '';
+            const sizeClass = size === SIGHTS_MAP_OVERVIEW_MARKER_SIZE ? ' custom-map-pin--overview' : '';
+            const iconHtml = '<div class="custom-map-pin' + sizeClass + '" title="' + title + '">' +
+                (sight.icon || '📍') + '</div>';
+            return L.divIcon({
+                html: iconHtml,
+                className: 'custom-map-pin-wrap',
+                iconSize: [size, size],
+                iconAnchor: [size / 2, size / 2],
+                popupAnchor: [0, -(size / 2)]
+            });
+        }
+
+        function syncSightsMapMarkerSizes() {
+            if (!sightsMap) return;
+            const size = getSightsMapMarkerSize();
+            Object.values(sightsMarkersMap).forEach(function(marker) {
+                if (!marker || marker._kufMarkerSize === size) return;
+                marker.setIcon(createSightsMapMarkerIcon(marker._kufSightData, size));
+                marker._kufMarkerSize = size;
+            });
+        }
+
+        /* Leaflet normally routes an overlapping click to the topmost DOM icon.
+           Resolve pointer clicks against each marker's map coordinate instead, so
+           a click at a marker center selects that exact object, not its neighbor. */
+        function handleSightsMapMarkerClick(event) {
+            if (!sightsMap || !event || event.detail === 0) return;
+            const iconElement = event.target && event.target.closest
+                ? event.target.closest('.leaflet-marker-icon')
+                : null;
+            if (!iconElement) return;
+
+            const markers = Object.values(sightsMarkersMap);
+            const hitMarker = markers.find(function(marker) {
+                return marker.getElement() === iconElement;
+            });
+            if (!hitMarker) return;
+
+            let clickPoint;
+            try { clickPoint = sightsMap.mouseEventToContainerPoint(event); } catch (e) { return; }
+            let nearestMarker = null;
+            let nearestDistance = Infinity;
+            markers.forEach(function(marker) {
+                const markerPoint = sightsMap.latLngToContainerPoint(marker.getLatLng());
+                const dx = markerPoint.x - clickPoint.x;
+                const dy = markerPoint.y - clickPoint.y;
+                const distance = dx * dx + dy * dy;
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearestMarker = marker;
+                }
+            });
+            if (!nearestMarker || nearestMarker === hitMarker) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+            const sight = nearestMarker._kufSightData;
+            if (sight && typeof trackMapExplore === 'function') trackMapExplore(sight.id);
+            nearestMarker.openPopup();
+        }
+
         function renderSightsMapMarkers(category) {
             if (!sightsMap || !sightsMarkersLayer) return;
             category = category || currentMapFilter || 'all';
@@ -2413,16 +2385,17 @@
                 const lat = parseFloat(s.lat);
                 const lon = parseFloat(s.lon);
 
-                const iconHtml = '<div class="custom-map-pin" title="' + (s.title[currentLang] || '') + '">' + (s.icon || '📍') + '</div>';
-                const customIcon = L.divIcon({
-                    html: iconHtml,
-                    className: 'custom-map-pin-wrap',
-                    iconSize: [36, 36],
-                    iconAnchor: [18, 18],
-                    popupAnchor: [0, -18]
+                const markerSize = getSightsMapMarkerSize();
+                const customIcon = createSightsMapMarkerIcon(s, markerSize);
+                const marker = L.marker([lat, lon], {
+                    icon: customIcon,
+                    keyboard: true,
+                    title: (s.title[currentLang] || ''),
+                    alt: (s.title[currentLang] || ''),
+                    riseOnHover: true
                 });
-
-                const marker = L.marker([lat, lon], { icon: customIcon, keyboard: true, title: (s.title[currentLang] || ''), alt: (s.title[currentLang] || '') });
+                marker._kufSightData = s;
+                marker._kufMarkerSize = markerSize;
 
                 const catLabel = s.style ? s.style[currentLang] : (s.cat || '');
                 const popupHtml = '<div class="map-popup-card">' +
@@ -2452,7 +2425,9 @@
             currentMapFilter = category;
             sightsFocusSightId = null;   // v217: фильтр по категориям — это снова общий вид
             document.querySelectorAll('.map-filter-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-cat') === category);
+                const active = btn.getAttribute('data-cat') === category;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
             });
             if (!sightsMap) await initSightsMap();
             // Последний выбранный фильтр имеет приоритет, даже при медленной загрузке.
@@ -2498,7 +2473,9 @@
                 // Объект скрыт активным фильтром категории — показываем все метки.
                 currentMapFilter = 'all';
                 document.querySelectorAll('.map-filter-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
+                    const active = btn.getAttribute('data-cat') === 'all';
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-pressed', String(active));
                 });
                 renderSightsMapMarkers('all');
                 marker = sightsMarkersMap[id];
@@ -2531,7 +2508,9 @@
                 if (!sightsMap) return;
                 currentMapFilter = 'all';
                 document.querySelectorAll('.map-filter-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
+                    const active = btn.getAttribute('data-cat') === 'all';
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-pressed', String(active));
                 });
                 renderSightsMapMarkers('all');
                 sightsMap.invalidateSize({ pan: false });
@@ -2543,14 +2522,26 @@
             return run();
         };
 
+        function getCatalogStickyOffset() {
+            const header = document.querySelector('.header-wrapper');
+            const headerBottom = header ? header.getBoundingClientRect().bottom : 48;
+            return Math.max(58, Math.min(120, Math.ceil(headerBottom + 10)));
+        }
+
+        function scrollToCatalogSection(behavior) {
+            const section = document.getElementById('sights');
+            if (!section) return false;
+            const top = Math.max(0, section.getBoundingClientRect().top + window.scrollY - getCatalogStickyOffset());
+            window.scrollTo({ top, behavior: behavior || getScrollBehavior() });
+            return true;
+        }
+
         window.focusSightFromMap = function(id) {
             if (typeof selectSight === 'function') {
                 selectSight(id, false);
             }
-            const showcase = document.getElementById('sight-showcase');
-            if (showcase) {
-                showcase.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
-            }
+            // Keep the section heading, selector and selected card together below the sticky header.
+            scrollToCatalogSection(getScrollBehavior());
         };
 
         function syncSightsMapWithSight(id) {
@@ -2573,10 +2564,12 @@
             const shortText = sight.id === 'watchtower'
                 ? (currentLang === 'ru' ? 'Часовня — ОКН регионального значения' : 'Chapel — regional heritage site')
                 : (currentLang === 'ru' ? 'ОКН регионального значения' : 'Regional cultural heritage site');
-            const aria = currentLang === 'ru'
+            const visibleText = `⚖️ ${shortText}`;
+            const actionText = currentLang === 'ru'
                 ? `Показать реестровый номер объекта: ${sight.registryId}`
                 : `Show the registry number: ${sight.registryId}`;
-            return `<button type="button" class="sight-meta-pill registry-pill" data-registry-id="${sight.registryId}" data-short-text="${shortText}" aria-expanded="false" aria-label="${aria}" title="${aria}">⚖️ ${shortText}</button>`;
+            const aria = `${visibleText} — ${actionText}`;
+            return `<button type="button" class="sight-meta-pill registry-pill" data-registry-id="${sight.registryId}" data-short-text="${shortText}" aria-expanded="false" aria-label="${aria}" title="${aria}">${visibleText}</button>`;
         }
 
         window.toggleRegistryNumber = function(button) {
@@ -2584,13 +2577,17 @@
             button.setAttribute('aria-expanded', String(expanded));
             const shortText = button.dataset.shortText || '';
             const registryId = button.dataset.registryId || '';
-            button.textContent = expanded ? `⚖️ ${shortText} • № ${registryId}` : `⚖️ ${shortText}`;
-            button.setAttribute('aria-label', expanded
+            const visibleText = expanded ? `⚖️ ${shortText} • № ${registryId}` : `⚖️ ${shortText}`;
+            const actionText = expanded
                 ? (currentLang === 'ru' ? `Скрыть реестровый номер объекта: ${registryId}` : `Hide the registry number: ${registryId}`)
-                : (currentLang === 'ru' ? `Показать реестровый номер объекта: ${registryId}` : `Show the registry number: ${registryId}`));
+                : (currentLang === 'ru' ? `Показать реестровый номер объекта: ${registryId}` : `Show the registry number: ${registryId}`);
+            const aria = `${visibleText} — ${actionText}`;
+            button.textContent = visibleText;
+            button.setAttribute('aria-label', aria);
+            button.setAttribute('title', aria);
         };
 
-        function selectSight(id, shouldScroll = false) {
+        function selectSight(id, shouldScroll = false, options = {}) {
             let sight;
             let sightIndex;
             if (typeof id === 'number') {
@@ -2671,8 +2668,9 @@
                 showcase.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
             }
 
-            // Синхронизация с интерактивной картой
-            if (typeof syncSightsMapWithSight === 'function') {
+            // Синхронизация с интерактивной картой. Deep link из попапа
+            // планировщика на витрину выбирает карточку, но не перемещает камеру.
+            if (options.syncMap !== false && typeof syncSightsMapWithSight === 'function') {
                 syncSightsMapWithSight(sight.id);
             }
 
@@ -2707,12 +2705,6 @@
                     e.preventDefault();
                     scrollToSection(targetLink.dataset.scrollTarget);
                     return;
-                }
-                const legalLink = e.target.closest('a[data-open-modal]');
-                if (legalLink) {
-                    e.preventDefault();
-                    if (legalLink.dataset.openModal === 'privacy') openPrivacyModal();
-                    else if (legalLink.dataset.openModal === 'sources') openSourcesModal();
                 }
             });
 
@@ -2880,24 +2872,11 @@
             }
             on('btn-install-pwa', 'click', handlePwaInstallClick);
 
-            // Модальные окна политики/источников и баннер согласия
-            const privacyModal = on('privacy-modal', 'click', (e) => {
-                if (e.target === privacyModal || e.target.closest('.passport-close-btn') || e.target.closest('.passport-done-btn:not(.legal-return-planner)')) {
-                    closePrivacyModal();
-                }
-            });
-            on('btn-clear-site-data', 'click', clearAllSiteData);
-
-            const sourcesModal = on('sources-modal', 'click', (e) => {
-                if (e.target === sourcesModal || e.target.closest('.passport-close-btn') || e.target.closest('.sources-done-btn')) {
-                    closeSourcesModal();
-                }
-            });
+            // Баннер согласия на использование cookie
             const cookieBanner = document.getElementById('cookie-banner');
             if (cookieBanner) {
                 cookieBanner.addEventListener('click', (e) => {
                     if (e.target.closest('.cookie-btn-accept')) acceptCookies();
-                    else if (e.target.closest('.cookie-btn-info')) openPrivacyModal();
                 });
             }
         }
@@ -2979,12 +2958,13 @@
             // (?sight=…, #sights, #timeline) строится синхронно, как раньше,
             // чтобы прокрутка и выделение объекта сработали сразу.
             const hasRequestedSight = !!(typeof requestedSightId === 'string' && requestedSightId);
-            // v217: ?sight=… пришёл из планировщика — карта должна открыться на объекте,
-            // а не на общем охвате всех 27 меток. Сам параметр больше не нужен:
-            // объект запомнен в sightsFocusSightId, адрес можно чистить сразу —
-            // тогда и F5 откроет страницу сверху, без «прыжка» к карте.
+            const requestsMapFocus = initialHashSection === 'sights-map-card' ||
+                initialHashSection === 'map' || initialHashSection === 'sights' || !initialHashSection;
+            // Ссылки из попапа каталога можно направлять прямо на витрину объекта
+            // (#sight-showcase), не перескакивая на карту. Старые ссылки с #sights,
+            // #map или #sights-map-card сохраняют прежний переход к метке.
             if (hasRequestedSight) {
-                sightsFocusSightId = requestedSightId;
+                if (requestsMapFocus) sightsFocusSightId = requestedSightId;
                 kufClearAddressAnchor();
             }
             const hashSection = window.location.hash.slice(1);
@@ -2992,13 +2972,14 @@
             // Нужен для честного сравнения «одним тактом» и «порциями» на одном и том же коде.
             const forceSyncRender = /[?&]kufsync=1/.test(window.location.search);
             const deepLinkNeedsCatalog = forceSyncRender || hasRequestedSight ||
-                hashSection === 'sights' || hashSection === 'timeline' || hashSection === 'map' || hashSection === 'sights-map-card';
+                hashSection === 'sights' || hashSection === 'sight-showcase' || hashSection === 'timeline' || hashSection === 'map' || hashSection === 'sights-map-card';
+            const catalogCardDeepLink = hasRequestedSight && initialHashSection === 'sight-showcase';
             if (deepLinkNeedsCatalog) {
                 buildTimelineNav();
                 openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
                 renderNavSightsDropdown();
                 renderSightsSelector('all');
-                selectSight(requestedSightId || 'kazachya-izba');
+                selectSight(requestedSightId || 'kazachya-izba', false, { syncMap: !catalogCardDeepLink });
                 initScrollReveal();
             } else {
                 renderCatalogInStages(requestedSightId || 'kazachya-izba');
@@ -3036,32 +3017,28 @@
                 else window.addEventListener('load', start);
             })();
 
-            // Автоматическое открытие служебных модальных окон по прямой ссылке с хэшем
-            const openHashModal = function() {
-                if (window.location.hash === '#privacy-modal' || window.location.hash === '#privacy') {
-                    if (typeof openPrivacyModal === 'function') openPrivacyModal();
-                }
-                if (window.location.hash === '#sources-modal' || window.location.hash === '#sources') {
-                    if (typeof openSourcesModal === 'function') openSourcesModal();
-                }
-            };
-            setTimeout(openHashModal, 150);
             // Ссылки из планировщика и со страницы 404 ведут к соответствующему разделу, а не к началу страницы.
             const hashTargetMap = {
                 timeline: 'timeline-top-marker',
                 map: 'sights-map-card'
             };
-            const validSectionHashes = new Set(['intro', 'timeline', 'sights', 'sights-map-card', 'map', 'routes', 'guide', 'quiz']);
+            const validSectionHashes = new Set(['intro', 'timeline', 'sights', 'sight-showcase', 'sights-map-card', 'map', 'routes', 'guide', 'quiz']);
             // v217: адрес чистится в самом начале обработчика (см. ?sight=), поэтому
             // стартовый якорь (initialHashSection) запомнен выше и используется дальше.
             const scrollToInitialHashSection = (explicitHash) => {
                 const targetHash = typeof explicitHash === 'string' ? explicitHash : window.location.hash.slice(1);
                 if (!validSectionHashes.has(targetHash)) return;
                 const resolvedId = hashTargetMap[targetHash] || targetHash;
-                const target = document.getElementById(resolvedId);
+                const catalogDeepLink = resolvedId === 'sight-showcase' && !!requestedSightId;
+                const target = document.getElementById(catalogDeepLink ? 'sights' : resolvedId);
                 if (!target) return;
-                const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 85);
-                window.scrollTo({ top, behavior: 'instant' });
+                if (catalogDeepLink) {
+                    // Start at the section, not at the card: heading, selector and card remain visible.
+                    scrollToCatalogSection('instant');
+                } else {
+                    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 85);
+                    window.scrollTo({ top, behavior: 'instant' });
+                }
                 if (requestedSightId && (resolvedId === 'sights-map-card' || resolvedId === 'sights')) {
                     if (typeof scrollToSiteMapAndFocus === 'function') {
                         scrollToSiteMapAndFocus(requestedSightId);
@@ -3078,7 +3055,6 @@
             }
             window.addEventListener('hashchange', () => {
                 const changedHash = window.location.hash.slice(1);
-                openHashModal();
                 scrollToInitialHashSection(changedHash);
                 // v217: ссылка-якорь отработала — в адресе её больше не держим
                 kufClearAddressAnchor();
@@ -3103,81 +3079,8 @@
             if (e.key === 'Escape') {
                 if (typeof closePassportModal === 'function') closePassportModal();
                 if (typeof closeWeatherModal === 'function') closeWeatherModal();
-                if (typeof closePrivacyModal === 'function') closePrivacyModal();
-                if (typeof closeSourcesModal === 'function') closeSourcesModal();
             }
         });
-
-        /* =========================================================================
-           152-ФЗ / GDPR: ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ И COOKIE CONSENT
-           ========================================================================= */
-        // These long dialogs own the scroll: preserve the page position, including on iOS.
-        let legalScrollLock = null;
-        function lockLegalPageScroll() {
-            if (legalScrollLock) return;
-            const body = document.body;
-            legalScrollLock = {
-                y: window.scrollY,
-                position: body.style.position, top: body.style.top,
-                width: body.style.width, overflow: body.style.overflow
-            };
-            document.documentElement.classList.add('legal-dialog-open');
-            body.style.position = 'fixed';
-            body.style.top = `-${legalScrollLock.y}px`;
-            body.style.width = '100%';
-            body.style.overflow = 'hidden';
-        }
-        function unlockLegalPageScroll() {
-            if (!legalScrollLock || document.querySelector('#privacy-modal.active, #sources-modal.active')) return;
-            const saved = legalScrollLock;
-            legalScrollLock = null;
-            document.documentElement.classList.remove('legal-dialog-open');
-            Object.assign(document.body.style, {
-                position: saved.position, top: saved.top,
-                width: saved.width, overflow: saved.overflow
-            });
-            window.scrollTo({ top: saved.y, left: 0, behavior: 'instant' });
-        }
-        function openLegalDialog(id) {
-            const m = document.getElementById(id);
-            if (!m || m.classList.contains('active')) return;
-            lockLegalPageScroll();
-            m.classList.add('active');
-            m.setAttribute('aria-hidden', 'false');
-            focusDialog(m);
-        }
-        function closeLegalDialog(id) {
-            const m = document.getElementById(id);
-            if (!m || !m.classList.contains('active')) return;
-            m.classList.remove('active');
-            m.setAttribute('aria-hidden', 'true');
-            unlockLegalPageScroll();
-            restoreDialogFocus();
-            // Убираем #privacy-modal / #sources-modal из адреса: иначе после
-            // закрытия и обновления страницы окно открывалось бы снова.
-            try {
-                const h = window.location.hash;
-                if (h === '#privacy-modal' || h === '#privacy' || h === '#sources-modal' || h === '#sources') {
-                    history.replaceState(null, '', window.location.pathname + window.location.search);
-                }
-            } catch (e) {}
-        }
-        function updateLegalReturnLinks() {
-            let fromPlanner = false;
-            try {
-                const sp = new URLSearchParams(window.location.search);
-                fromPlanner = sp.get('from') === 'planner' || (document.referrer && document.referrer.indexOf('planner.html') !== -1);
-            } catch (e) {}
-            document.querySelectorAll('.legal-return-planner').forEach(el => {
-                el.style.display = fromPlanner ? 'inline-flex' : 'none';
-                // Раздел открыт с планировщика — возвращаем туда же (включая язык и тему).
-                if (fromPlanner) el.setAttribute('href', 'planner.html');
-            });
-        }
-        window.openPrivacyModal = function() { hydrateContactEmails(); updateLegalReturnLinks(); openLegalDialog('privacy-modal'); };
-        window.closePrivacyModal = function() { closeLegalDialog('privacy-modal'); };
-        window.openSourcesModal = function() { updateLegalReturnLinks(); openLegalDialog('sources-modal'); };
-        window.closeSourcesModal = function() { closeLegalDialog('sources-modal'); };
 
         window.clearAllSiteData = function() {
             const en = (typeof currentLang !== 'undefined' && currentLang === 'en');
@@ -3225,24 +3128,12 @@
             }
         }
 
-        function checkPrivacyHash() {
-            const h = window.location.hash;
-            if (h === '#privacy' || h === '#privacy-modal') {
-                openPrivacyModal();
-            } else if (h === '#sources-modal') {
-                openSourcesModal();
-            }
-        }
-        window.addEventListener('hashchange', checkPrivacyHash);
-
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 initCookieBanner();
-                checkPrivacyHash();
             });
         } else {
             initCookieBanner();
-            checkPrivacyHash();
         }
 
         /* =========================================================================
@@ -3335,6 +3226,7 @@
            загрузке температуры/языка. ===== */
         var headerFitGuardTimers = [];
         var headerFitGuardRunning = false;
+        var headerFitGuardPending = false;
         var headerFitGuardThemeTimer = null;
         function scheduleHeaderFitGuard(delay) {
             var baseDelay = typeof delay === 'number' ? delay : 80;
@@ -3354,47 +3246,84 @@
             });
         }
         function headerFitGuard() {
-            if (headerFitGuardRunning) return;
+            if (headerFitGuardRunning) {
+                headerFitGuardPending = true;
+                return;
+            }
             headerFitGuardRunning = true;
-            try {
-                var body = document.body;
-                var hdr = document.querySelector('header');
-                var links = hdr ? hdr.querySelector('.nav-links') : null;
-                var left = hdr ? hdr.querySelector('.header-left') : null;
-                var right = hdr ? hdr.querySelector('.header-right') : null;
-                body.classList.remove('nav-compact-force', 'nav-burger-force');
-                if (!hdr || window.innerWidth <= 1100) return;
-                function visible(el) {
-                    return !!(el && el.getClientRects && el.getClientRects().length &&
-                        window.getComputedStyle(el).display !== 'none');
+            var body = document.body;
+            var hdr = document.querySelector('header');
+            var links = hdr ? hdr.querySelector('.nav-links') : null;
+            var left = hdr ? hdr.querySelector('.header-left') : null;
+            var right = hdr ? hdr.querySelector('.header-right') : null;
+
+            function finish() {
+                headerFitGuardRunning = false;
+                if (headerFitGuardPending) {
+                    headerFitGuardPending = false;
+                    scheduleHeaderFitGuard(0);
                 }
-                function overflows() {
-                    if (hdr.scrollWidth > hdr.clientWidth + 1) return true;
-                    var hr = hdr.getBoundingClientRect();
-                    var cs = window.getComputedStyle(hdr);
-                    var padL = parseFloat(cs.paddingLeft) || 0;
-                    var padR = parseFloat(cs.paddingRight) || 0;
-                    if (visible(left) && visible(right)) {
-                        var leftRect = left.getBoundingClientRect();
-                        var rightRect = right.getBoundingClientRect();
-                        if (rightRect.left - leftRect.right < 16) return true;
-                        if (leftRect.left < hr.left + padL - 1 ||
-                            rightRect.right > hr.right - padR + 1) return true;
-                    }
-                    if (visible(links)) {
-                        if (links.scrollWidth > links.clientWidth + 1) return true;
-                        var lr = links.getBoundingClientRect();
-                        if (lr.left < hr.left + padL - 1 ||
-                            lr.right > hr.right - padR + 1) return true;
-                    }
-                    return false;
+            }
+            // Даём браузеру применить изменения между сбросом классов и замером;
+            // это убирает read-after-write (forced reflow) из фит-гарда шапки.
+            function afterLayout(callback) {
+                if (window.requestAnimationFrame) {
+                    requestAnimationFrame(function () { requestAnimationFrame(callback); });
+                } else {
+                    setTimeout(function () { setTimeout(callback, 16); }, 16);
                 }
-                if (overflows()) {
+            }
+            function visible(el) {
+                return !!(el && el.getClientRects && el.getClientRects().length &&
+                    window.getComputedStyle(el).display !== 'none');
+            }
+            function overflows() {
+                if (hdr.scrollWidth > hdr.clientWidth + 1) return true;
+                var hr = hdr.getBoundingClientRect();
+                var cs = window.getComputedStyle(hdr);
+                var padL = parseFloat(cs.paddingLeft) || 0;
+                var padR = parseFloat(cs.paddingRight) || 0;
+                if (visible(left) && visible(right)) {
+                    var leftRect = left.getBoundingClientRect();
+                    var rightRect = right.getBoundingClientRect();
+                    if (rightRect.left - leftRect.right < 16) return true;
+                    if (leftRect.left < hr.left + padL - 1 ||
+                        rightRect.right > hr.right - padR + 1) return true;
+                }
+                if (visible(links)) {
+                    if (links.scrollWidth > links.clientWidth + 1) return true;
+                    var lr = links.getBoundingClientRect();
+                    if (lr.left < hr.left + padL - 1 ||
+                        lr.right > hr.right - padR + 1) return true;
+                }
+                return false;
+            }
+
+            // Сброс — только запись. Проверку делаем после двух кадров, чтобы
+            // getBoundingClientRect()/scrollWidth не заставляли браузер синхронно
+            // пересчитывать стили в том же кадре.
+            body.classList.remove('nav-compact-force', 'nav-burger-force');
+            if (!hdr || window.innerWidth <= 1100) {
+                finish();
+                return;
+            }
+            afterLayout(function () {
+                try {
+                    if (!overflows()) {
+                        finish();
+                        return;
+                    }
                     body.classList.add('nav-compact-force');
-                    if (overflows()) body.classList.add('nav-burger-force');
+                    afterLayout(function () {
+                        try {
+                            if (overflows()) body.classList.add('nav-burger-force');
+                        } catch (e) { /* защитный код — не ломаем страницу */ }
+                        finish();
+                    });
+                } catch (e) {
+                    finish();
                 }
-            } catch (e) { /* защитный код — не ломаем страницу */ }
-            finally { headerFitGuardRunning = false; }
+            });
         }
         window.addEventListener('load', function() {
             // Замер шапки — это чтение вёрстки. В момент загрузки он попадал в критический
@@ -3471,8 +3400,8 @@ function getSightsMapViewer() {
             level: 'map-viewer-level',
             mode: 'map',
             min: 0.5,
-            // До 1000 %: видно мелкие улицы, переулки и подписи на карте.
-            max: 10,
+            // До 1500 %: больше деталей улиц в полноэкранном режиме.
+            max: 15,
             // 25 % до 400 %, дальше шаг 50 % — иначе до предела слишком долго.
             step: 0.25,
             stepLarge: 0.5,

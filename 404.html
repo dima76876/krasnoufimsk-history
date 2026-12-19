@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
     <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
@@ -54,6 +54,53 @@
     <link rel="icon" type="image/png" sizes="192x192" href="images/favicon.png?v=7" data-root-href="images/favicon.png?v=7">
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=7" data-root-href="images/apple-touch-icon.png?v=7">
     <meta name="theme-color" id="theme-color-meta" content="#faf7f2">
+    <!-- Ранняя палитра 404 до первого кадра (включая системную тёмную тему на мобильных). -->
+    <script data-page="404">
+    /* Tiny parser-blocking bootstrap: set palette and language before the first paint. */
+    (function () {
+        'use strict';
+
+        var root = document.documentElement;
+        var seasons = ['winter', 'spring', 'summer', 'autumn'];
+
+        function read(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function naturalSeason() {
+            var month = new Date().getMonth();
+            if (month === 11 || month === 0 || month === 1) return 'winter';
+            if (month >= 2 && month <= 4) return 'spring';
+            if (month >= 5 && month <= 7) return 'summer';
+            return 'autumn';
+        }
+
+        var savedSeason = read('krasnoufimsk_season') || read('kuf_season_theme');
+        var season = seasons.indexOf(savedSeason) !== -1 ? savedSeason : naturalSeason();
+        var savedTheme = read('kuf_theme') || read('krasnoufimsk_theme');
+        var bootScript = document.currentScript;
+        var page = bootScript && bootScript.getAttribute('data-page');
+        var defaultTheme = 'light';
+        if (page === '404' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') &&
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            defaultTheme = 'dark';
+        }
+        var theme = savedTheme === 'dark' ? 'dark' : (savedTheme === 'light' ? 'light' : defaultTheme);
+        var language = 'ru';
+
+        try {
+            var queryLanguage = new URLSearchParams(window.location.search).get('lang');
+            if (queryLanguage === 'ru' || queryLanguage === 'en') language = queryLanguage;
+            else if (read('krasnoufimsk_lang') === 'en') language = 'en';
+        } catch (e) {
+            if (/(?:^|[?&])lang=en(?:&|#|$)/.test(window.location.search || '')) language = 'en';
+        }
+
+        root.setAttribute('data-boot-season', season);
+        root.setAttribute('data-boot-theme', theme);
+        root.setAttribute('data-pl-lang', language);
+    })();
+</script>
     <style>
         /* ==========================================================================
            ПАЛИТРА 404 — идентична index.html и planner.html
@@ -85,7 +132,8 @@
         }
 
         /* Зима */
-        body.season-winter {
+        body.season-winter,
+        html[data-boot-season="winter"] body {
             --main-color: #0369a1;
             --main-hover: #075985;
             --season-bright: #86d5ff;
@@ -97,7 +145,8 @@
         }
 
         /* Весна */
-        body.season-spring {
+        body.season-spring,
+        html[data-boot-season="spring"] body {
             --main-color: #14722f;
             --main-hover: #115e28;
             --season-bright: #86e8a6;
@@ -109,7 +158,8 @@
         }
 
         /* Лето */
-        body.season-summer {
+        body.season-summer,
+        html[data-boot-season="summer"] body {
             --main-color: #0f766e;
             --main-hover: #115e59;
             --season-bright: #72e4d6;
@@ -121,7 +171,8 @@
         }
 
         /* Осень (явный класс) */
-        body.season-autumn {
+        body.season-autumn,
+        html[data-boot-season="autumn"] body {
             --main-color: #b34a0c;
             --main-hover: #8f3a08;
             --season-bright: #ffb279;
@@ -133,7 +184,8 @@
         }
 
         /* Тёмная тема — значения как в assets/index.css (body.dark-theme) */
-        body.dark-theme {
+        body.dark-theme,
+        html[data-boot-theme="dark"] body {
             --bg-body: #0f172a;
             --bg-card: rgba(30, 41, 59, 0.72);
             --text-main: #f8fafc;
@@ -166,7 +218,13 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             text-align: center;
-            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.theme-transitioning,
+        html.theme-transitioning *,
+        html.theme-transitioning *::before,
+        html.theme-transitioning *::after {
+            transition: none !important;
         }
 
         body::before {
@@ -297,7 +355,8 @@
             font-size: 0.96rem;
         }
 
-        body.dark-theme .secondary-link {
+        body.dark-theme .secondary-link,
+        html[data-boot-theme="dark"] body .secondary-link {
             color: var(--season-bright);
         }
 
@@ -463,8 +522,7 @@
         </div>
         <p class="countdown-line" id="err-countdown-line">Автоматический возврат на главную через <span id="countdown">15</span> с…</p>
     </main>
-    <script src="/assets/404.js" defer></script>
-    <script src="assets/404.js" defer></script>
+    <script src="/assets/404.js?v=227" defer></script>
 </body>
 
 </html>

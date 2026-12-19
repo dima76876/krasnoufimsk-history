@@ -3,6 +3,19 @@
   Inter and Playfair Display are distributed under the SIL Open Font License 1.1.
   The files intentionally use the public family names already referenced by the
   site stylesheets, so no component needs a separate “Variable” family name.
+
+  v218 (оптимизация Lighthouse): блоки latin-ext удалены. На главной странице
+  они не скачивались вовсе, а на планировщике Lighthouse показывал
+  inter-latin-ext (84 КиБ) + playfair-display-latin-ext (21 КиБ) только из-за
+  знака рубля ₽ (U+20BD), который входит в unicode-range latin-ext
+  (U+20AD-20C0), но отсутствует в cyrillic/latin-подмножествах Inter.
+  Вместо полного latin-ext (84 КиБ) знак ₽ теперь отдаётся крошечным
+  сабсетом inter-ruble-wght-normal.woff2 (1,2 КиБ, только U+20BD,
+  переменная ось wght 100–900 сохранена). Playfair Display знака ₽
+  не содержит вовсе, поэтому его latin-ext просто удалён без потери глифов.
+  Если на сайте появятся другие символы latin-ext (например, румынские
+  ă/ș/ț в названиях городов), они отрисуются запасным системным шрифтом —
+  это осознанный компромисс ради −105 КиБ на первом экране планировщика.
 */
 
 /* Inter — Cyrillic Extended */
@@ -41,22 +54,14 @@
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* Inter — Latin Extended */
+/* Inter — Ruble sign only (сабсет из latin-ext, см. шапку файла) */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url('fonts/inter-latin-ext-wght-italic.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url('fonts/inter-ruble-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+20BD;
 }
 
 /* Inter — Latin */
@@ -93,24 +98,6 @@
   font-weight: 400 900;
   src: url('fonts/playfair-display-cyrillic-wght-italic.woff2') format('woff2-variations');
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-/* Playfair Display — Latin Extended */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url('fonts/playfair-display-latin-ext-wght-normal.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400 900;
-  src: url('fonts/playfair-display-latin-ext-wght-italic.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Playfair Display — Latin */

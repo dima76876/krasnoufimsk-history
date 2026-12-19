@@ -1,4 +1,539 @@
-/* Extracted from planner.html for separate browser caching (fixed build 2026-10-18). */
+/* =========================================================================
+   СПРАВОЧНИКИ АЭРОПОРТОВ И Ж/Д СТАНЦИЙ (РАЗДЕЛ БАНДЛА ПЛАНИРОВЩИКА)
+   Открытые ориентиры координат; не подключает API РЖД или авиакомпаний.
+   ========================================================================= */
+
+// Расчёт расстояния по прямой (формула гаверсинуса)
+function calculateHaversineKm(lat1, lon1, lat2 = 56.6160, lon2 = 57.7660) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.max(1, Math.round(R * c));
+}
+
+// Аэропорты — справка о наличии и близости авиаузлов (не гарантия прямого рейса).
+const AIRPORTS = {
+    ekb: ['Кольцово (SVX)', 'Koltsovo (SVX)', 56.7431, 60.8027],
+    moscow: ['Шереметьево, Домодедово, Внуково (SVO/DME/VKO)', 'Sheremetyevo, Domodedovo, Vnukovo (SVO/DME/VKO)', 55.9726, 37.4146],
+    spb: ['Пулково (LED)', 'Pulkovo (LED)', 59.8003, 30.2625],
+    perm: ['Большое Савино (PEE)', 'Bolshoye Savino (PEE)', 57.9145, 56.0212],
+    ufa: ['Уфа (UFA)', 'Ufa (UFA)', 54.5575, 55.8744],
+    kazan: ['Казань (KZN)', 'Kazan (KZN)', 55.6062, 49.2787],
+    chelyabinsk: ['Челябинск, Баландино (CEK)', 'Chelyabinsk, Balandino (CEK)', 55.3058, 61.5033],
+    samara: ['Курумоч (KUF)', 'Kurumoch (KUF)', 53.5050, 50.1643],
+    novosibirsk: ['Толмачёво (OVB)', 'Tolmachevo (OVB)', 55.0126, 82.6507],
+    nizhny: ['Стригино (GOJ)', 'Strigino (GOJ)', 56.2301, 43.7840],
+    omsk: ['Омск-Центральный (OMS)', 'Omsk Tsentralny (OMS)', 54.9670, 73.3105],
+    krasnoyarsk: ['Красноярск, Емельяново (KJA)', 'Krasnoyarsk, Yemelyanovo (KJA)', 56.1729, 92.4933],
+    rostov: ['Платов (ROV)', 'Platov (ROV)', 47.4939, 39.9247],
+    krasnodar: ['Пашковский (KRR)', 'Pashkovsky (KRR)', 45.0347, 39.1705],
+    voronezh: ['Воронеж (VOZ)', 'Voronezh (VOZ)', 51.8142, 39.2296],
+    volgograd: ['Гумрак (VOG)', 'Gumrak (VOG)', 48.7825, 44.3455]
+};
+
+// Офлайн-база коммерческих пассажирских аэропортов (РФ, СНГ и мировые авиаузлы) для быстрой и точной проверки близости к любому городу.
+// Формат: [IATA, название RU, название EN, lat, lon]
+const AIRPORT_HUBS = [
+    ['SVX', 'Екатеринбург (Кольцово)', 'Yekaterinburg (Koltsovo)', 56.7431, 60.8027],
+    ['PEE', 'Пермь (Большое Савино)', 'Perm (Bolshoye Savino)', 57.9145, 56.0212],
+    ['CEK', 'Челябинск (Баландино)', 'Chelyabinsk (Balandino)', 55.3058, 61.5033],
+    ['TJM', 'Тюмень (Рощино)', 'Tyumen (Roshchino)', 57.1896, 65.3243],
+    ['UFA', 'Уфа', 'Ufa', 54.5575, 55.8744],
+    ['KZN', 'Казань', 'Kazan', 55.6062, 49.2787],
+    ['NBC', 'Нижнекамск / Наб. Челны (Бегишево)', 'Begishevo (Nizhnekamsk)', 55.5647, 52.0925],
+    ['IJK', 'Ижевск', 'Izhevsk', 56.8281, 53.4575],
+    ['KVX', 'Киров (Победилово)', 'Kirov (Pobedilovo)', 58.5033, 49.3483],
+    ['KRO', 'Курган', 'Kurgan', 55.4753, 65.4156],
+    ['RMZ', 'Тобольск (Ремезов)', 'Tobolsk (Remezov)', 58.0510, 68.3270],
+    ['MQF', 'Магнитогорск', 'Magnitogorsk', 53.3931, 58.7556],
+    ['REN', 'Оренбург', 'Orenburg', 51.7958, 55.4567],
+    ['OSW', 'Орск', 'Orsk', 51.0725, 58.5956],
+    ['KUF', 'Самара (Курумоч)', 'Samara (Kurumoch)', 53.5050, 50.1643],
+    ['ULV', 'Ульяновск (Баратаевка)', 'Ulyanovsk (Baratayevka)', 54.2683, 48.2267],
+    ['GSV', 'Саратов (Гагарин)', 'Saratov (Gagarin)', 51.7128, 46.1711],
+    ['PEZ', 'Пенза', 'Penza', 53.1106, 45.0211],
+    ['SKX', 'Саранск', 'Saransk', 54.1253, 45.2122],
+    ['CSY', 'Чебоксары', 'Cheboksary', 56.0903, 47.3472],
+    ['JOK', 'Йошкар-Ола', 'Yoshkar-Ola', 56.7006, 47.9047],
+    ['GOJ', 'Нижний Новгород (Стригино)', 'Nizhny Novgorod (Strigino)', 56.2301, 43.7840],
+    ['SVO', 'Москва (Шереметьево)', 'Moscow (Sheremetyevo)', 55.9726, 37.4146],
+    ['DME', 'Москва (Домодедово)', 'Moscow (Domodedovo)', 55.4088, 37.9063],
+    ['VKO', 'Москва (Внуково)', 'Moscow (Vnukovo)', 55.5915, 37.2615],
+    ['ZIA', 'Жуковский (Москва)', 'Zhukovsky (Moscow)', 55.5533, 38.1500],
+    ['LED', 'Санкт-Петербург (Пулково)', 'Saint Petersburg (Pulkovo)', 59.8003, 30.2625],
+    ['KGD', 'Калининград (Храброво)', 'Kaliningrad (Khrabrovo)', 54.8900, 20.5926],
+    ['PKV', 'Псков', 'Pskov', 57.7839, 28.3956],
+    ['PES', 'Петрозаводск (Бесовец)', 'Petrozavodsk', 61.8852, 34.1547],
+    ['CEE', 'Череповец', 'Cherepovets', 59.2736, 38.0158],
+    ['IAR', 'Ярославль (Туношна)', 'Yaroslavl', 57.5606, 40.1575],
+    ['KLF', 'Калуга (Грабцево)', 'Kaluga', 54.5467, 36.3689],
+    ['MMK', 'Мурманск', 'Murmansk', 68.7817, 32.7508],
+    ['KVK', 'Апатиты / Кировск (Хибины)', 'Apatity / Kirovsk', 67.4633, 33.5889],
+    ['ARH', 'Архангельск (Талаги)', 'Arkhangelsk', 64.6003, 40.7167],
+    ['NNM', 'Нарьян-Мар', 'Naryan-Mar', 67.6400, 53.1219],
+    ['SCW', 'Сыктывкар', 'Syktyvkar', 61.6470, 50.8451],
+    ['UCT', 'Ухта', 'Ukhta', 63.5669, 53.8047],
+    ['USK', 'Усинск', 'Usinsk', 66.0006, 57.3650],
+    ['PEX', 'Печора', 'Pechora', 65.1211, 57.1308],
+    ['VKT', 'Воркута', 'Vorkuta', 67.4886, 63.9931],
+    ['SLY', 'Салехард', 'Salekhard', 66.5908, 66.6111],
+    ['HMA', 'Ханты-Мансийск', 'Khanty-Mansiysk', 61.0285, 69.0861],
+    ['SGC', 'Сургут', 'Surgut', 61.3437, 73.4018],
+    ['NJC', 'Нижневартовск', 'Nizhnevartovsk', 60.9493, 76.4836],
+    ['NOJ', 'Ноябрьск', 'Noyabrsk', 63.1833, 75.2700],
+    ['NUX', 'Новый Уренгой', 'Novy Urengoy', 66.0694, 76.5203],
+    ['NYM', 'Надым', 'Nadym', 65.4808, 72.6989],
+    ['OVS', 'Советский / Югорск', 'Sovetsky', 61.3267, 63.6019],
+    ['URJ', 'Урай', 'Uray', 60.1033, 64.8267],
+    ['EYK', 'Белоярский', 'Beloyarsky', 63.6869, 66.6986],
+    ['VOZ', 'Воронеж', 'Voronezh', 51.8142, 39.2296],
+    ['TBW', 'Тамбов', 'Tambov', 52.8061, 41.4828],
+    ['VOG', 'Волгоград (Гумрак)', 'Volgograd', 48.7825, 44.3455],
+    ['ASF', 'Астрахань', 'Astrakhan', 46.2833, 48.0063],
+    ['ROV', 'Ростов-на-Дону (Платов)', 'Rostov-on-Don (Platov)', 47.4939, 39.9247],
+    ['KRR', 'Краснодар (Пашковский)', 'Krasnodar (Pashkovsky)', 45.0347, 39.1705],
+    ['AER', 'Сочи (Адлер)', 'Sochi (Adler)', 43.4499, 39.9566],
+    ['GDZ', 'Геленджик', 'Gelendzhik', 44.5821, 38.0125],
+    ['AAQ', 'Анапа', 'Anapa', 45.0021, 37.3473],
+    ['STW', 'Ставрополь', 'Stavropol', 45.1092, 42.1128],
+    ['MRV', 'Минеральные Воды', 'Mineralnye Vody', 44.2251, 43.0819],
+    ['ESL', 'Элиста', 'Elista', 46.3739, 44.3308],
+    ['MCX', 'Махачкала (Уйташ)', 'Makhachkala', 42.8168, 47.6523],
+    ['GRV', 'Грозный', 'Grozny', 43.3883, 45.6989],
+    ['OGZ', 'Владикавказ (Беслан)', 'Vladikavkaz', 43.2051, 44.6066],
+    ['NAL', 'Нальчик', 'Nalchik', 43.5129, 43.6366],
+    ['IGT', 'Магас', 'Magas', 43.3222, 45.0125],
+    ['OMS', 'Омск-Центральный', 'Omsk Tsentralny', 54.9670, 73.3105],
+    ['OVB', 'Новосибирск (Толмачёво)', 'Novosibirsk (Tolmachevo)', 55.0126, 82.6507],
+    ['TOF', 'Томск (Богашёво)', 'Tomsk', 56.3803, 85.2083],
+    ['KEJ', 'Кемерово', 'Kemerovo', 55.2701, 86.1072],
+    ['NOZ', 'Новокузнецк (Спиченково)', 'Novokuznetsk', 53.8114, 86.8772],
+    ['BAX', 'Барнаул', 'Barnaul', 53.3638, 83.5385],
+    ['RGK', 'Горно-Алтайск', 'Gorno-Altaysk', 51.9692, 85.8364],
+    ['ABA', 'Абакан', 'Abakan', 53.7400, 91.3850],
+    ['KYZ', 'Кызыл', 'Kyzyl', 51.6694, 94.4006],
+    ['KJA', 'Красноярск (Емельяново)', 'Krasnoyarsk (Yemelyanovo)', 56.1729, 92.4933],
+    ['NSK', 'Норильск (Алыкель)', 'Norilsk (Alykel)', 69.3111, 87.3322],
+    ['IAA', 'Игарка', 'Igarka', 67.4372, 86.6219],
+    ['HTG', 'Хатанга', 'Khatanga', 71.9781, 102.4910],
+    ['BTK', 'Братск', 'Bratsk', 56.3706, 101.6980],
+    ['UKX', 'Усть-Кут', 'Ust-Kut', 56.8567, 105.7300],
+    ['IKT', 'Иркутск', 'Irkutsk', 52.2680, 104.3890],
+    ['ODO', 'Бодайбо', 'Bodaybo', 57.8664, 114.2420],
+    ['UUD', 'Улан-Удэ (Байкал)', 'Ulan-Ude (Baikal)', 51.8078, 107.4380],
+    ['HTA', 'Чита (Кадала)', 'Chita', 52.0263, 113.3060],
+    ['YKS', 'Якутск', 'Yakutsk', 62.0932, 129.7710],
+    ['NER', 'Нерюнгри (Чульман)', 'Neryungri', 56.9139, 124.9140],
+    ['MJZ', 'Мирный', 'Mirny', 62.5347, 114.0390],
+    ['PYJ', 'Удачный (Полярный)', 'Udachny (Polyarny)', 66.4006, 112.0300],
+    ['ULK', 'Ленск', 'Lensk', 60.7225, 114.8280],
+    ['BQS', 'Благовещенск (Игнатьево)', 'Blagoveshchensk', 50.4254, 127.4120],
+    ['KHV', 'Хабаровск (Новый)', 'Khabarovsk', 48.5280, 135.1880],
+    ['KXK', 'Комсомольск-на-Амуре', 'Komsomolsk-on-Amur', 50.4090, 136.9340],
+    ['VVO', 'Владивосток (Кневичи)', 'Vladivostok (Knevichi)', 43.3990, 132.1480],
+    ['UUS', 'Южно-Сахалинск (Хомутово)', 'Yuzhno-Sakhalinsk (Khomutovo)', 46.8887, 142.7180],
+    ['ITU', 'Курильск (Итуруп, Ясный)', 'Iturup (Yasny)', 45.2561, 147.9560],
+    ['OHH', 'Оха', 'Okha', 53.5161, 142.8850],
+    ['GDX', 'Магадан (Сокол)', 'Magadan (Sokol)', 59.9110, 150.7200],
+    ['PKC', 'Петропавловск-Камчатский (Елизово)', 'Petropavlovsk-Kamchatsky (Yelizovo)', 53.1679, 158.4540],
+    ['DYR', 'Анадырь (Угольный)', 'Anadyr (Ugolny)', 64.7350, 177.7410],
+    ['MSQ', 'Минск', 'Minsk', 53.8825, 28.0307],
+    ['GML', 'Гомель', 'Gomel', 52.5270, 31.0167],
+    ['BQT', 'Брест', 'Brest', 52.1083, 23.8981],
+    ['NQZ', 'Астана', 'Astana', 51.0222, 71.4669],
+    ['ALA', 'Алматы', 'Almaty', 43.3521, 77.0405],
+    ['SCO', 'Актау', 'Aktau', 43.8601, 51.0920],
+    ['AKX', 'Актобе', 'Aktobe', 50.2458, 57.2067],
+    ['KGF', 'Караганда', 'Karaganda', 49.6708, 73.3344],
+    ['CIT', 'Шымкент', 'Shymkent', 42.3642, 69.4789],
+    ['UKK', 'Усть-Каменогорск', 'Oskemen', 50.0366, 82.4942],
+    ['PLX', 'Семей', 'Semey', 50.3513, 80.2344],
+    ['TAS', 'Ташкент', 'Tashkent', 41.2579, 69.2812],
+    ['SKD', 'Самарканд', 'Samarkand', 39.7005, 66.9838],
+    ['BHK', 'Бухара', 'Bukhara', 39.7750, 64.4833],
+    ['FRU', 'Бишкек (Манас)', 'Bishkek (Manas)', 43.0613, 74.4776],
+    ['OSS', 'Ош', 'Osh', 40.6090, 72.7933],
+    ['DYU', 'Душанбе', 'Dushanbe', 38.5433, 68.8250],
+    ['ASB', 'Ашхабад', 'Ashgabat', 37.9868, 58.3610],
+    ['TBS', 'Тбилиси', 'Tbilisi', 41.6692, 44.9547],
+    ['BUS', 'Батуми', 'Batumi', 41.6103, 41.5997],
+    ['EVN', 'Ереван (Звартноц)', 'Yerevan (Zvartnots)', 40.1473, 44.3959],
+    ['GYD', 'Баку (Гейдар Алиев)', 'Baku', 40.4675, 50.0467],
+    ['VNO', 'Вильнюс', 'Vilnius', 54.6341, 25.2858],
+    ['RIX', 'Рига', 'Riga', 56.9236, 23.9711],
+    ['TLL', 'Таллин', 'Tallinn', 59.4133, 24.8328],
+    ['HEL', 'Хельсинки (Вантаа)', 'Helsinki (Vantaa)', 60.3172, 24.9633],
+    ['OUL', 'Оулу', 'Oulu', 64.9301, 25.3546],
+    ['OSL', 'Осло (Гардермуэн)', 'Oslo (Gardermoen)', 60.1939, 11.1004],
+    ['BGO', 'Берген', 'Bergen', 60.2934, 5.2181],
+    ['TOS', 'Тромсё', 'Tromsø', 69.6833, 18.9189],
+    ['ARN', 'Стокгольм (Арланда)', 'Stockholm (Arlanda)', 59.6519, 17.9186],
+    ['CPH', 'Копенгаген', 'Copenhagen', 55.6180, 12.6560],
+    ['KEF', 'Рейкьявик (Кеблавик)', 'Reykjavik (Keflavík)', 63.9850, -22.6056],
+    ['LHR', 'Лондон (Хитроу)', 'London (Heathrow)', 51.4700, -0.4543],
+    ['MAN', 'Манчестер', 'Manchester', 53.3537, -2.2750],
+    ['EDI', 'Эдинбург', 'Edinburgh', 55.9500, -3.3725],
+    ['DUB', 'Дублин', 'Dublin', 53.4213, -6.2701],
+    ['CDG', 'Париж (Шарль-де-Голль)', 'Paris (Charles de Gaulle)', 49.0097, 2.5479],
+    ['NCE', 'Ницца', 'Nice', 43.6584, 7.2159],
+    ['LYS', 'Лион', 'Lyon', 45.7256, 5.0811],
+    ['AMS', 'Амстердам (Схипхол)', 'Amsterdam (Schiphol)', 52.3086, 4.7639],
+    ['BRU', 'Брюссель', 'Brussels', 50.9014, 4.4844],
+    ['FRA', 'Франкфурт', 'Frankfurt', 50.0333, 8.5706],
+    ['MUC', 'Мюнхен', 'Munich', 48.3538, 11.7861],
+    ['BER', 'Берлин (Бранденбург)', 'Berlin (Brandenburg)', 52.3667, 13.5033],
+    ['HAM', 'Гамбург', 'Hamburg', 53.6304, 9.9882],
+    ['ZRH', 'Цюрих', 'Zurich', 47.4647, 8.5492],
+    ['GVA', 'Женева', 'Geneva', 46.2381, 6.1090],
+    ['VIE', 'Вена', 'Vienna', 48.1103, 16.5697],
+    ['PRG', 'Прага', 'Prague', 50.1008, 14.2600],
+    ['WAW', 'Варшава (Шопен)', 'Warsaw', 52.1657, 20.9671],
+    ['BUD', 'Будапешт', 'Budapest', 47.4369, 19.2556],
+    ['OTP', 'Бухарест', 'Bucharest', 44.5711, 26.0850],
+    ['SOF', 'София', 'Sofia', 42.6952, 23.4062],
+    ['BEG', 'Белград', 'Belgrade', 44.8184, 20.3091],
+    ['MAD', 'Мадрид (Барахас)', 'Madrid', 40.4719, -3.5626],
+    ['BCN', 'Барселона', 'Barcelona', 41.2971, 2.0785],
+    ['LIS', 'Лиссабон', 'Lisbon', 38.7813, -9.1359],
+    ['FCO', 'Рим (Фьюмичино)', 'Rome (Fiumicino)', 41.8003, 12.2389],
+    ['MXP', 'Милан (Мальпенса)', 'Milan (Malpensa)', 45.6306, 8.7281],
+    ['ATH', 'Афины', 'Athens', 37.9364, 23.9445],
+    ['LCA', 'Ларнака', 'Larnaca', 34.8751, 33.6249],
+    ['IST', 'Стамбул', 'Istanbul', 41.2753, 28.7519],
+    ['AYT', 'Анталья', 'Antalya', 36.8987, 30.8005],
+    ['ESB', 'Анкара (Эсенбога)', 'Ankara', 40.1281, 32.9951],
+    ['TLV', 'Тель-Авив (Бен-Гурион)', 'Tel Aviv', 32.0114, 34.8867],
+    ['CAI', 'Каир', 'Cairo', 30.1219, 31.4056],
+    ['HRG', 'Хургада', 'Hurghada', 27.1783, 33.7994],
+    ['SSH', 'Шарм-эш-Шейх', 'Sharm El Sheikh', 27.9773, 34.3950],
+    ['CMN', 'Касабланка', 'Casablanca', 33.3675, -7.5899],
+    ['DXB', 'Дубай', 'Dubai', 25.2528, 55.3644],
+    ['AUH', 'Абу-Даби', 'Abu Dhabi', 24.4330, 54.6511],
+    ['DOH', 'Доха (Хамад)', 'Doha (Hamad)', 25.2731, 51.6081],
+    ['RUH', 'Эр-Рияд', 'Riyadh', 24.9576, 46.6988],
+    ['JED', 'Джидда', 'Jeddah', 21.6796, 39.1565],
+    ['MCT', 'Маскат', 'Muscat', 23.5933, 58.2844],
+    ['IKA', 'Тегеран (Имам Хомейни)', 'Tehran', 35.4161, 51.1522],
+    ['DEL', 'Дели (Индира Ганди)', 'Delhi', 28.5665, 77.1031],
+    ['BOM', 'Мумбаи', 'Mumbai', 19.0887, 72.8679],
+    ['BLR', 'Бангалор', 'Bengaluru', 13.1979, 77.7063],
+    ['KTM', 'Катманду', 'Kathmandu', 27.6966, 85.3591],
+    ['CMB', 'Коломбо', 'Colombo', 7.1808, 79.8841],
+    ['BKK', 'Бангкок (Суварнабхуми)', 'Bangkok (Suvarnabhumi)', 13.6811, 100.7470],
+    ['HKT', 'Пхукет', 'Phuket', 8.1132, 98.3169],
+    ['HAN', 'Ханой', 'Hanoi', 21.2212, 105.8070],
+    ['SGN', 'Хошимин', 'Ho Chi Minh City', 10.8188, 106.6520],
+    ['KUL', 'Куала-Лумпур', 'Kuala Lumpur', 2.7456, 101.7100],
+    ['SIN', 'Сингапур (Чанги)', 'Singapore (Changi)', 1.3502, 103.9940],
+    ['CGK', 'Джакарта', 'Jakarta', -6.1256, 106.6560],
+    ['DPS', 'Денпасар (Бали)', 'Bali (Denpasar)', -8.7482, 115.1670],
+    ['MNL', 'Манила', 'Manila', 14.5086, 121.0190],
+    ['PEK', 'Пекин (Шоуду)', 'Beijing (Capital)', 40.0799, 116.6031],
+    ['PVG', 'Шанхай (Пудун)', 'Shanghai (Pudong)', 31.1434, 121.8050],
+    ['CAN', 'Гуанчжоу', 'Guangzhou', 23.3924, 113.2990],
+    ['CTU', 'Чэнду', 'Chengdu', 30.5785, 103.9470],
+    ['HRB', 'Харбин', 'Harbin', 45.6234, 126.2500],
+    ['URC', 'Урумчи', 'Ürümqi', 43.9071, 87.4742],
+    ['HKG', 'Гонконг', 'Hong Kong', 22.3089, 113.9150],
+    ['TPE', 'Тайбэй (Таоюань)', 'Taipei', 25.0777, 121.2330],
+    ['ICN', 'Сеул (Инчхон)', 'Seoul (Incheon)', 37.4602, 126.4407],
+    ['HND', 'Токио (Ханэда)', 'Tokyo (Haneda)', 35.5494, 139.7798],
+    ['NRT', 'Токио (Нарита)', 'Tokyo (Narita)', 35.7647, 140.3864],
+    ['KIX', 'Осака (Кансай)', 'Osaka (Kansai)', 34.4273, 135.2440],
+    ['CTS', 'Саппоро (Титосэ)', 'Sapporo', 42.7752, 141.6920],
+    ['SYD', 'Сидней', 'Sydney', -33.9461, 151.1772],
+    ['MEL', 'Мельбурн', 'Melbourne', -37.6733, 144.8433],
+    ['AKL', 'Окленд', 'Auckland', -37.0082, 174.7850],
+    ['JNB', 'Йоханнесбург', 'Johannesburg', -26.1392, 28.2460],
+    ['CPT', 'Кейптаун', 'Cape Town', -33.9648, 18.6017],
+    ['NBO', 'Найроби', 'Nairobi', -1.3192, 36.9278],
+    ['ADD', 'Аддис-Абеба', 'Addis Ababa', 8.9779, 38.7993],
+    ['MIA', 'Майами', 'Miami (MIA)', 25.7959, -80.2870],
+    ['FLL', 'Форт-Лодердейл', 'Fort Lauderdale (FLL)', 26.0726, -80.1527],
+    ['MCO', 'Орландо', 'Orlando', 28.4294, -81.3090],
+    ['TPA', 'Тампа', 'Tampa', 27.9755, -82.5332],
+    ['JFK', 'Нью-Йорк (JFK)', 'New York (JFK)', 40.6413, -73.7781],
+    ['BOS', 'Бостон', 'Boston', 42.3656, -71.0096],
+    ['IAD', 'Вашингтон (Даллес)', 'Washington (Dulles)', 38.9445, -77.4558],
+    ['ATL', 'Атланта', 'Atlanta', 33.6407, -84.4277],
+    ['ORD', 'Чикаго (О’Хара)', 'Chicago (O’Hare)', 41.9742, -87.9073],
+    ['DFW', 'Даллас / Форт-Уэрт', 'Dallas / Fort Worth', 32.8998, -97.0403],
+    ['IAH', 'Хьюстон', 'Houston', 29.9902, -95.3368],
+    ['DEN', 'Денвер', 'Denver', 39.8561, -104.6737],
+    ['SEA', 'Сиэтл', 'Seattle', 47.4502, -122.3088],
+    ['SFO', 'Сан-Франциско', 'San Francisco', 37.6213, -122.3790],
+    ['LAX', 'Лос-Анджелес', 'Los Angeles', 33.9416, -118.4085],
+    ['HNL', 'Гонолулу', 'Honolulu', 21.3187, -157.9225],
+    ['ANC', 'Анкоридж', 'Anchorage', 61.1743, -149.9964],
+    ['YYZ', 'Торонто (Пирсон)', 'Toronto (Pearson)', 43.6777, -79.6248],
+    ['YUL', 'Монреаль', 'Montreal', 45.4706, -73.7408],
+    ['YVR', 'Ванкувер', 'Vancouver', 49.1967, -123.1815],
+    ['MEX', 'Мехико', 'Mexico City', 19.4363, -99.0721],
+    ['CUN', 'Канкун', 'Cancun', 21.0365, -86.8771],
+    ['BOG', 'Богота', 'Bogota', 4.7016, -74.1469],
+    ['LIM', 'Лима', 'Lima', -12.0219, -77.1143],
+    ['GRU', 'Сан-Паулу (Гуарульюс)', 'Sao Paulo (GRU)', -23.4356, -46.4731],
+    ['GIG', 'Рио-де-Жанейро', 'Rio de Janeiro', -22.8099, -43.2506],
+    ['EZE', 'Буэнос-Айрес (Эсейса)', 'Buenos Aires (EZE)', -34.8222, -58.5358],
+    ['SCL', 'Сантьяго', 'Santiago', -33.3930, -70.7858]
+];
+
+function findNearestAirport(city) {
+    if (!city) return null;
+    if (!city.isDynamic && AIRPORTS[city.id]) {
+        const entry = AIRPORTS[city.id];
+        const distKm = calculateHaversineKm(city.lat, city.lon, entry[2], entry[3]);
+        return {
+            iata: '',
+            nameRu: entry[0],
+            nameEn: entry[1],
+            distKm,
+            tier: city.id === 'ekb' ? 'destination' : (distKm <= 55 ? 'in_city' : 'nearby'),
+            restricted: (city.id === 'rostov' || city.id === 'voronezh'),
+            caution: (city.id === 'krasnodar')
+        };
+    }
+    const lat = Number(city.lat);
+    const lon = Number(city.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    let best = null;
+    for (let i = 0; i < AIRPORT_HUBS.length; i++) {
+        const h = AIRPORT_HUBS[i];
+        const d = calculateHaversineKm(lat, lon, h[3], h[4]);
+        if (!best || d < best.distKm) {
+            best = {
+                iata: h[0],
+                nameRu: `${h[1]} (${h[0]})`,
+                nameEn: `${h[2]} (${h[0]})`,
+                distKm: d
+            };
+        }
+    }
+    if (!best) return null;
+    best.tier = best.distKm <= 55 ? 'in_city' : (best.distKm <= 180 ? 'nearby' : 'far');
+    best.restricted = false;
+    best.caution = false;
+    return best;
+}
+
+// Офлайн-база пассажирских ж/д вокзалов и станций РФ и СНГ для проверки близости к любому городу.
+// Формат: [название RU, название EN, lat, lon, network ('main'|'exclave'|'island'|'ferry_river')]
+const RAIL_STATIONS = [
+    ['Красноуфимск', 'Krasnoufimsk', 56.5983, 57.7579, 'main'],
+    ['Дружинино', 'Druzhinino', 56.7875, 59.5142, 'main'],
+    ['Екатеринбург-Пассажирский', 'Yekaterinburg-Passazhirsky', 56.8587, 60.6068, 'main'],
+    ['Первоуральск', 'Pervouralsk', 56.8906, 59.9272, 'main'],
+    ['Каменск-Уральский', 'Kamensk-Uralsky', 56.4044, 61.9333, 'main'],
+    ['Нижний Тагил', 'Nizhny Tagil', 57.9056, 59.9850, 'main'],
+    ['Серов', 'Serov', 59.6075, 60.5625, 'main'],
+    ['Ивдель-1', 'Ivdel-1', 60.6808, 60.4367, 'main'],
+    ['Шаля', 'Shalya', 57.2481, 58.7425, 'main'],
+    ['Янаул', 'Yanaul', 56.2714, 54.9383, 'main'],
+    ['Чернушка', 'Chernushka', 56.5067, 56.0822, 'main'],
+    ['Сарапул', 'Sarapul', 56.4714, 53.7689, 'main'],
+    ['Агрыз', 'Agryz', 56.5169, 52.9906, 'main'],
+    ['Ижевск', 'Izhevsk', 56.8172, 53.1992, 'main'],
+    ['Пермь-2', 'Perm-2', 58.0050, 56.1836, 'main'],
+    ['Кунгур', 'Kungur', 57.4281, 56.9297, 'main'],
+    ['Чусовская', 'Chusovskaya', 58.2950, 57.8267, 'main'],
+    ['Березники', 'Berezniki', 59.4061, 56.7744, 'main'],
+    ['Челябинск-Главный', 'Chelyabinsk-Glavny', 55.1408, 61.4150, 'main'],
+    ['Златоуст', 'Zlatoust', 55.1972, 59.6872, 'main'],
+    ['Миасс-1', 'Miass-1', 55.0258, 60.1231, 'main'],
+    ['Магнитогорск-Пасс.', 'Magnitogorsk', 53.4422, 58.9694, 'main'],
+    ['Уфа', 'Ufa', 54.7497, 55.9344, 'main'],
+    ['Стерлитамак', 'Sterlitamak', 53.6311, 55.9417, 'main'],
+    ['Тюмень', 'Tyumen', 57.1444, 65.5297, 'main'],
+    ['Тобольск', 'Tobolsk', 58.2347, 68.4200, 'main'],
+    ['Ишим', 'Ishim', 56.1056, 69.4767, 'main'],
+    ['Сургут', 'Surgut', 61.2647, 73.3211, 'main'],
+    ['Пыть-Ях', 'Pyt-Yakh', 60.7525, 72.7908, 'main'],
+    ['Нягань', 'Nyagan', 62.1389, 65.4158, 'main'],
+    ['Нижневартовск-1', 'Nizhnevartovsk-1', 60.9553, 76.5442, 'main'],
+    ['Ноябрьск-2', 'Noyabrsk-2', 63.1783, 75.4836, 'main'],
+    ['Новый Уренгой', 'Novy Urengoy', 66.0825, 76.6789, 'main'],
+    ['Лабытнанги', 'Labytnangi', 66.6636, 66.3842, 'main'],
+    ['Курган', 'Kurgan', 55.4414, 65.3186, 'main'],
+    ['Шадринск', 'Shadrinsk', 56.0933, 63.6431, 'main'],
+    ['Киров', 'Kirov', 58.5872, 49.6486, 'main'],
+    ['Котельнич-1', 'Kotelnich-1', 58.3136, 48.3489, 'main'],
+    ['Сыктывкар', 'Syktyvkar', 61.6744, 50.8069, 'main'],
+    ['Котлас-Южный', 'Kotlas-Yuzhny', 61.2533, 46.6314, 'main'],
+    ['Ухта', 'Ukhta', 63.5533, 53.6669, 'main'],
+    ['Печора', 'Pechora', 65.1464, 57.2117, 'main'],
+    ['Воркута', 'Vorkuta', 67.4981, 63.9942, 'main'],
+    ['Казань-Пассажирская', 'Kazan-Passazhirskaya', 55.7883, 49.1011, 'main'],
+    ['Набережные Челны', 'Naberezhnye Chelny', 55.6611, 52.3450, 'main'],
+    ['Нижний Новгород (Московский)', 'Nizhny Novgorod (Moskovsky)', 56.3222, 43.9461, 'main'],
+    ['Самара', 'Samara', 53.1869, 50.0989, 'main'],
+    ['Сызрань-1', 'Syzran-1', 53.1456, 48.4581, 'main'],
+    ['Саратов-1', 'Saratov-1', 51.5425, 45.9978, 'main'],
+    ['Волгоград-1', 'Volgograd-1', 48.7125, 44.5133, 'main'],
+    ['Астрахань-1', 'Astrakhan-1', 46.3653, 48.0558, 'main'],
+    ['Оренбург', 'Orenburg', 51.7736, 55.0758, 'main'],
+    ['Орск', 'Orsk', 51.2094, 58.6131, 'main'],
+    ['Пенза-1', 'Penza-1', 53.2044, 45.0044, 'main'],
+    ['Ульяновск-Центральный', 'Ulyanovsk-Tsentralny', 54.2939, 48.3661, 'main'],
+    ['Саранск-1', 'Saransk-1', 54.1872, 45.1972, 'main'],
+    ['Чебоксары', 'Cheboksary', 56.1158, 47.2564, 'main'],
+    ['Йошкар-Ола', 'Yoshkar-Ola', 56.6258, 47.8783, 'main'],
+    ['Москва (Казанский / др.)', 'Moscow (Kazansky / main)', 55.7744, 37.6561, 'main'],
+    ['Санкт-Петербург (Московский / Ладожский)', 'Saint Petersburg (Moskovsky / Ladozhsky)', 59.9297, 30.3622, 'main'],
+    ['Калининград-Южный', 'Kaliningrad-Yuzhny', 54.6947, 20.4986, 'exclave'],
+    ['Мурманск', 'Murmansk', 68.9722, 33.0636, 'main'],
+    ['Апатиты-1', 'Apatity-1', 67.5719, 33.3683, 'main'],
+    ['Архангельск-Город', 'Arkhangelsk', 64.5397, 40.5778, 'main'],
+    ['Петрозаводск', 'Petrozavodsk', 61.7847, 34.3469, 'main'],
+    ['Вологда-1', 'Vologda-1', 59.2108, 39.8789, 'main'],
+    ['Череповец-1', 'Cherepovets-1', 59.1394, 37.9125, 'main'],
+    ['Ярославль-Главный', 'Yaroslavl-Glavny', 57.6247, 39.8325, 'main'],
+    ['Владимир', 'Vladimir', 56.1272, 40.4158, 'main'],
+    ['Иваново', 'Ivanovo', 57.0119, 40.9708, 'main'],
+    ['Воронеж-1', 'Voronezh-1', 51.6789, 39.2089, 'main'],
+    ['Липецк', 'Lipetsk', 52.6186, 39.5692, 'main'],
+    ['Тамбов-1', 'Tambov-1', 52.7308, 41.4408, 'main'],
+    ['Тула-1', 'Tula-1', 54.2014, 37.5764, 'main'],
+    ['Калуга-1', 'Kaluga-1', 54.5244, 36.2833, 'main'],
+    ['Рязань-1', 'Ryazan-1', 54.6231, 39.7086, 'main'],
+    ['Курск', 'Kursk', 51.7492, 36.2300, 'main'],
+    ['Белгород', 'Belgorod', 50.5944, 36.6050, 'main'],
+    ['Брянск-Орловский', 'Bryansk-Orlovsky', 53.2683, 34.4150, 'main'],
+    ['Смоленск', 'Smolensk', 54.7964, 32.0472, 'main'],
+    ['Тверь', 'Tver', 56.8350, 35.8936, 'main'],
+    ['Псков', 'Pskov', 57.8058, 28.3614, 'main'],
+    ['Великий Новгород', 'Veliky Novgorod', 58.5269, 31.2589, 'main'],
+    ['Ростов-Главный', 'Rostov-Glavny', 47.2189, 39.6908, 'main'],
+    ['Краснодар-1', 'Krasnodar-1', 45.0197, 38.9889, 'main'],
+    ['Сочи', 'Sochi', 43.5917, 39.7289, 'main'],
+    ['Адлер', 'Adler', 43.4422, 39.9044, 'main'],
+    ['Новороссийск', 'Novorossiysk', 44.7483, 37.7689, 'main'],
+    ['Ставрополь', 'Stavropol', 45.0528, 41.9767, 'main'],
+    ['Минеральные Воды', 'Mineralnye Vody', 44.2103, 43.1333, 'main'],
+    ['Махачкала', 'Makhachkala', 42.9875, 47.5042, 'main'],
+    ['Грозный', 'Grozny', 43.3114, 45.6939, 'main'],
+    ['Владикавказ', 'Vladikavkaz', 43.0350, 44.6828, 'main'],
+    ['Нальчик', 'Nalchik', 43.4883, 43.6214, 'main'],
+    ['Омск-Пассажирский', 'Omsk-Passazhirsky', 54.9389, 73.3778, 'main'],
+    ['Новосибирск-Главный', 'Novosibirsk-Glavny', 55.0358, 82.8981, 'main'],
+    ['Томск-1', 'Tomsk-1', 56.4631, 84.9839, 'main'],
+    ['Кемерово', 'Kemerovo', 55.3447, 86.0772, 'main'],
+    ['Новокузнецк', 'Novokuznetsk', 53.7497, 87.1072, 'main'],
+    ['Барнаул', 'Barnaul', 53.3500, 83.7589, 'main'],
+    ['Бийск', 'Biysk', 52.5489, 85.1714, 'main'],
+    ['Абакан', 'Abakan', 53.7192, 91.4258, 'main'],
+    ['Красноярск-Пассажирский', 'Krasnoyarsk-Passazhirsky', 56.0086, 92.8286, 'main'],
+    ['Братск', 'Bratsk', 56.1100, 101.5889, 'main'],
+    ['Усть-Кут (Лена)', 'Ust-Kut (Lena)', 56.7833, 105.7833, 'main'],
+    ['Северобайкальск', 'Severobaykalsk', 55.6378, 109.3389, 'main'],
+    ['Иркутск-Пассажирский', 'Irkutsk-Passazhirsky', 52.2839, 104.2625, 'main'],
+    ['Улан-Удэ', 'Ulan-Ude', 51.8350, 107.5844, 'main'],
+    ['Чита-2', 'Chita-2', 52.0253, 113.4958, 'main'],
+    ['Тында', 'Tynda', 55.1467, 124.7258, 'main'],
+    ['Нерюнгри-Пасс.', 'Neryungri-Pass.', 56.6789, 124.7578, 'main'],
+    ['Томмот', 'Tommot', 58.9589, 126.2714, 'main'],
+    ['Нижний Бестях (у Якутска)', 'Nizhny Bestyakh (Yakutsk)', 61.9647, 129.9358, 'ferry_river'],
+    ['Благовещенск', 'Blagoveshchensk', 50.2817, 127.5425, 'main'],
+    ['Белогорск', 'Belogorsk', 50.9169, 128.4728, 'main'],
+    ['Хабаровск-1', 'Khabarovsk-1', 48.4944, 135.0739, 'main'],
+    ['Комсомольск-на-Амуре', 'Komsomolsk-on-Amur', 50.5622, 137.0014, 'main'],
+    ['Владивосток', 'Vladivostok', 43.1122, 131.8814, 'main'],
+    ['Уссурийск', 'Ussuriysk', 43.7994, 131.9261, 'main'],
+    ['Находка (Тихоокеанская)', 'Nakhodka', 42.8153, 132.8936, 'main'],
+    ['Южно-Сахалинск', 'Yuzhno-Sakhalinsk', 46.9600, 142.7250, 'island'],
+    ['Минск-Пасс.', 'Minsk-Pass.', 53.8906, 27.5511, 'main'],
+    ['Брест-Центр.', 'Brest-Tsentralny', 52.1008, 23.6811, 'main'],
+    ['Астана-1', 'Astana-1', 51.1961, 71.4094, 'main'],
+    ['Алматы-2', 'Almaty-2', 43.2739, 76.9394, 'main'],
+    ['Ташкент-Пасс.', 'Tashkent-Pass.', 41.2925, 69.2869, 'main'],
+    ['Бишкек-2', 'Bishkek-2', 42.8647, 74.6064, 'main'],
+    ['Тбилиси-Пасс.', 'Tbilisi-Pass.', 41.7219, 44.7989, 'main'],
+    ['Ереван', 'Yerevan', 40.1553, 44.5081, 'main'],
+    ['Баку-Пасс.', 'Baku-Pass.', 40.3794, 49.8489, 'main']
+];
+
+function findNearestRailStation(city) {
+    if (!city) return null;
+    const lat = Number(city.lat);
+    const lon = Number(city.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+    const cc = String(city.country_code || '').toUpperCase();
+    if (city.isDynamic && city.roadCheckStatus === 'no_road' && city.roadReason !== 'isolated_region') {
+        return {
+            status: 'no_rail_network',
+            nameRu: 'Сквозной ж/д связи с РФ нет',
+            nameEn: 'No direct rail link to Russia',
+            distKm: city.straightKm || 0,
+            warn: true
+        };
+    }
+
+    let best = null;
+    let bestMainland = null;
+    for (let i = 0; i < RAIL_STATIONS.length; i++) {
+        const st = RAIL_STATIONS[i];
+        const d = calculateHaversineKm(lat, lon, st[2], st[3]);
+        const cand = { nameRu: st[0], nameEn: st[1], distKm: d, network: st[4] };
+        if (!best || d < best.distKm) best = cand;
+        if (st[4] === 'main' || st[4] === 'ferry_river') {
+            if (!bestMainland || d < bestMainland.distKm) bestMainland = cand;
+        }
+    }
+    if (!best) return null;
+
+    if (best.network === 'island' || city.roadReason === 'sakhalin_ferry') {
+        return {
+            status: 'island',
+            nameRu: best.nameRu,
+            nameEn: best.nameEn,
+            distKm: best.distKm,
+            warn: true
+        };
+    }
+    if (best.network === 'exclave' || city.roadAdvisory === 'border_transit') {
+        return {
+            status: 'exclave',
+            nameRu: best.nameRu,
+            nameEn: best.nameEn,
+            distKm: best.distKm,
+            warn: true
+        };
+    }
+    if (city.roadReason === 'isolated_region') {
+        const target = bestMainland || best;
+        return {
+            status: 'isolated',
+            nameRu: target.nameRu,
+            nameEn: target.nameEn,
+            distKm: target.distKm,
+            warn: true
+        };
+    }
+    if (cc && !['RU', 'BY', 'KZ', 'UZ', 'KG', 'TJ', 'AM', 'AZ', 'GE'].includes(cc) && best.distKm > 450) {
+        return {
+            status: 'foreign_distant',
+            nameRu: best.nameRu,
+            nameEn: best.nameEn,
+            distKm: best.distKm,
+            warn: true
+        };
+    }
+    const tier = best.distKm <= 25 ? 'in_city' : (best.distKm <= 120 ? 'nearby' : 'far');
+    return {
+        status: tier,
+        nameRu: best.nameRu,
+        nameEn: best.nameEn,
+        distKm: best.distKm,
+        network: best.network,
+        warn: tier !== 'in_city' || best.network === 'ferry_river'
+    };
+}
+
+/* Combined trip-planner bundle: routes, hubs, map, print and export (v226, 2026-12-19). */
 // Общие утилиты, тема и погода подключаются из assets/shared.js
 
         /* =========================================================================
@@ -438,7 +973,7 @@
             }
         ];
 
-        // Базы аэропортов (AIRPORT_HUBS) и ж/д вокзалов (RAIL_STATIONS), а также calculateHaversineKm вынесены в assets/planner-hubs.js
+        // Базы AIRPORT_HUBS и RAIL_STATIONS, а также calculateHaversineKm подключены в начале этого общего бандла
 
         // Карточка показывает возможную схему, а не гарантированный рейс или стыковку.
         function makeFlightOption(city, hubMode = 'koltsovo') {
@@ -1124,6 +1659,7 @@
         function applyLanguage(lang, options = {}) {
             currentLang = (lang === 'en') ? 'en' : 'ru';
             document.documentElement.lang = currentLang;
+            window.dispatchEvent(new CustomEvent('kuf:language-change', { detail: { lang: currentLang } }));
             document.title = (currentLang === 'en')
                 ? 'Trip Planner — Krasnoufimsk: Through the Ages'
                 : 'Планировщик поездки — Красноуфимск: Сквозь эпохи';
@@ -1613,8 +2149,14 @@
             if (season === 'auto') {
                 actualSeason = getNaturalSeason();
             }
-            document.body.classList.remove('season-winter', 'season-spring', 'season-summer', 'season-autumn');
-            document.body.classList.add('season-' + actualSeason);
+            const seasonChanged = !document.body.classList.contains('season-' + actualSeason);
+            if (seasonChanged) {
+                if (typeof window.kufBeginInstantVisualSwitch === 'function') {
+                    window.kufBeginInstantVisualSwitch('season-switching');
+                }
+                document.body.classList.remove('season-winter', 'season-spring', 'season-summer', 'season-autumn');
+                document.body.classList.add('season-' + actualSeason);
+            }
 
             if (save) {
                 safeStorageSet('krasnoufimsk_season', season);
@@ -1759,7 +2301,7 @@
             safeStorageSet(GEOCODING_CACHE_KEY, JSON.stringify(cache));
         }
 
-        // Расчёт ориентировочной автодороги (~1.4× прямой, calculateHaversineKm подключена в assets/planner-hubs.js)
+        // Расчёт ориентировочной автодороги (~1.4× прямой, calculateHaversineKm определена в начале бандла)
         function estimateDynamicRoadKm(straightKm) {
             return Math.max(15, Math.round(straightKm * 1.4));
         }
@@ -3742,7 +4284,7 @@
                     const sightLinks = findProgramPlaceSightLinks(placeText);
                     const mapLinksHtml = sightLinks.length
                         ? `<span class="day-place-map-links">${sightLinks.map(lnk =>
-                            `<a class="day-place-map-link" href="index.html?sight=${encodeURIComponent(lnk.id)}#sights-map-card" title="${currentLang === 'en' ? 'Show on interactive town map' : 'Открыть объект на карте главной страницы'}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(lnk.label)}</span></a>`
+                            `<a class="day-place-map-link" href="index.html?sight=${encodeURIComponent(lnk.id)}#sights-map-card" data-planner-map-sight="${escapeHtml(lnk.id)}" title="${currentLang === 'en' ? 'Open on the full-screen town map' : 'Открыть объект на полноэкранной карте'}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(lnk.label)}</span></a>`
                         ).join('')}</span>`
                         : '';
                     html += `
@@ -3878,7 +4420,7 @@
             return url.toString();
         }
 
-        // Модуль экспорта (copy, PDF, print, reset) вынесен в assets/planner-export.js
+        // Функции экспорта (copy, PDF, print, reset) включены ниже в этот общий бандл
 
         /* --- ЧЕК-ЛИСТ СБОРОВ В ДОРОГУ --- */
         function getChecklistItems() {
@@ -4092,14 +4634,10 @@
                 rootMargin: isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px'
             });
 
-            allElements.forEach(el => {
-                const rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-                    el.classList.add('is-visible');
-                } else {
-                    observer.observe(el);
-                }
-            });
+            // Никаких ручных getBoundingClientRect(): IntersectionObserver
+            // сам определит, какие блоки уже видны и какие входят во viewport,
+            // без синхронного чтения раскладки при инициализации планировщика.
+            allElements.forEach(el => observer.observe(el));
         }
 
         function bindPlannerEvents() {
@@ -4268,7 +4806,16 @@
     function initBudgetStickyHeight() {
         const card = document.querySelector('.budget-card');
         if (!card) return;
-        const update = () => card.style.setProperty('--budget-card-height', card.offsetHeight + 'px');
+        // v218: пишем CSS-переменную только при реальном изменении высоты,
+        // иначе ResizeObserver (наблюдающий эту же карточку) срабатывал бы
+        // на каждую запись и провоцировал лишние пересчёты раскладки.
+        let lastBudgetHeight = -1;
+        const update = () => {
+            const h = card.offsetHeight;
+            if (h === lastBudgetHeight) return;
+            lastBudgetHeight = h;
+            card.style.setProperty('--budget-card-height', h + 'px');
+        };
         update();
         if ('ResizeObserver' in window) new ResizeObserver(update).observe(card);
         window.addEventListener('resize', update, { passive: true });
@@ -4354,3 +4901,1330 @@
         window.setTimeout(handleInitialAnchor, 80);
     }
 })();
+
+/* Полноэкранная карта объектов из программы планировщика. */
+(function () {
+    'use strict';
+
+    const modal = document.getElementById('planner-map-viewer');
+    const stage = document.getElementById('planner-map-stage');
+    const mapElement = document.getElementById('planner-sights-map');
+    const loading = document.getElementById('planner-map-loading');
+    const loadingTitle = document.getElementById('planner-map-loading-title');
+    const loadingCaption = document.getElementById('planner-map-loading-caption');
+    const retryButton = document.getElementById('planner-map-retry');
+    const mapNote = document.getElementById('planner-map-note');
+    const filterBar = document.getElementById('planner-map-filter-bar');
+    const closeButton = modal && modal.querySelector('.kuf-viewer-close');
+
+    if (!modal || !stage || !mapElement || !loading) return;
+
+    const MAP_BOUNDS = [[56.35, 57.2], [56.85, 58.3]];
+    const TILE_BOUNDS = [[56.3, 57.1], [56.9, 58.4]];
+    const HOME_CENTER = [56.616, 57.766];
+    const UI = {
+        ru: {
+            title: 'Карта достопримечательностей',
+            zoomIn: 'Увеличить',
+            zoomOut: 'Уменьшить',
+            reset: 'Показать все объекты',
+            close: 'Закрыть карту',
+            controls: 'Управление картой',
+            filterLabel: 'Фильтры объектов карты',
+            filters: { all: 'Все (27)', architecture: 'Архитектура (12)', monuments: 'Памятники (9)', nature: 'Природа (4)', engineering: 'Виадуки и Ж/⁠Д (2)' },
+            mapLabel: 'Полноэкранная интерактивная карта достопримечательностей Красноуфимска',
+            loadingTitle: 'Готовим карту…',
+            loadingCaption: 'Локальная карта и метки загружаются. Первый запуск может занять несколько секунд.',
+            errorTitle: 'Не удалось подготовить карту',
+            errorCaption: 'Проверьте соединение и повторите попытку. Если карта уже открывалась, попробуйте ещё раз.',
+            retry: 'Повторить',
+            noBase: 'Подложка карты недоступна; метки объектов остаются доступны.',
+            categories: {
+                architecture: 'Архитектура',
+                monuments: 'Памятники и арт-объекты',
+                nature: 'Природа',
+                engineering: 'Инженерное наследие'
+            }
+        },
+        en: {
+            title: 'Attractions map',
+            zoomIn: 'Zoom in',
+            zoomOut: 'Zoom out',
+            reset: 'Show all places',
+            close: 'Close map',
+            controls: 'Map controls',
+            filterLabel: 'Map attraction filters',
+            filters: { all: 'All (27)', architecture: 'Architecture (12)', monuments: 'Monuments (9)', nature: 'Nature (4)', engineering: 'Viaducts & Rail (2)' },
+            mapLabel: 'Full-screen interactive map of Krasnoufimsk attractions',
+            loadingTitle: 'Preparing the map…',
+            loadingCaption: 'Loading the local map and markers. The first launch may take a few seconds.',
+            errorTitle: 'The map could not be prepared',
+            errorCaption: 'Check your connection and try again. If the map has already opened, retry once more.',
+            retry: 'Retry',
+            noBase: 'The basemap is unavailable; place markers are still available.',
+            categories: {
+                architecture: 'Architecture',
+                monuments: 'Monuments and public art',
+                nature: 'Nature',
+                engineering: 'Engineering heritage'
+            }
+        }
+    };
+
+    let map = null;
+    let markerLayer = null;
+    let baseLayer = null;
+    let mapData = null;
+    let mapArchive = null;
+    let viewer = null;
+    let mapPromise = null;
+    let dataPromise = null;
+    let leafletPromise = null;
+    let archivePromise = null;
+    let markers = new Map();
+    let activeMarkerId = null;
+    let currentFilter = 'all';
+    let requestId = 0;
+    let loadingError = false;
+
+    function language() {
+        return document.documentElement.lang === 'en' ? 'en' : 'ru';
+    }
+
+    function strings() {
+        return UI[language()] || UI.ru;
+    }
+
+    function localizeSightYear(year) {
+        if (!year || language() !== 'en') return year || '';
+        const exact = {
+            'не позднее 2020 г.': 'by 2020', 'XX в. – сегодня': '20th century – present', '1940-е гг.': '1940s',
+            'XVIII в.': '18th century', 'XVIII в. / кон. XIX в.': '18th / late 19th century',
+            'кон. XIX в.': 'late 19th century', 'XIX в.': '19th century', 'XVIII–XX вв.': '18th–20th centuries',
+            '2020-е гг.': '2020s', '1890-е гг.': '1890s', '1880-е гг.': '1880s', '1949–1950-е гг.': '1949–1950s',
+            '1774 г. / памятный знак': '1774 / memorial marker', '~290 млн лет': '~290 million years', 'Природа': 'Nature'
+        };
+        const value = String(year);
+        if (exact[value]) return exact[value];
+        return value.replace(/(\d{4})-е/g, '$1s').replace(/\s*гг\./g, '').replace(/\s*г\./g, '').replace('млн лет', 'million years');
+    }
+
+    function popupMoreLabel() {
+        try {
+            if (typeof i18n !== 'undefined' && i18n[language()] && i18n[language()].mapPopupMore) {
+                return i18n[language()].mapPopupMore;
+            }
+        } catch (e) {}
+        return language() === 'en' ? '🔍 View in Catalog' : '🔍 Подробнее в каталоге';
+    }
+
+    function setButtonLabel(selector, label) {
+        modal.querySelectorAll(selector).forEach(function (button) {
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        });
+    }
+
+    function updateLanguage() {
+        const text = strings();
+        const title = document.getElementById('planner-map-viewer-title');
+        const tools = modal.querySelector('.kuf-viewer-tools');
+        if (title) title.textContent = text.title;
+        if (tools) tools.setAttribute('aria-label', text.controls);
+        setButtonLabel('[data-viewer-in]', text.zoomIn);
+        setButtonLabel('[data-viewer-out]', text.zoomOut);
+        setButtonLabel('[data-viewer-reset]', text.reset);
+        setButtonLabel('.kuf-viewer-close', text.close);
+        mapElement.setAttribute('aria-label', text.mapLabel);
+        if (filterBar) {
+            filterBar.setAttribute('aria-label', text.filterLabel);
+            filterBar.querySelectorAll('.map-filter-btn[data-cat]').forEach(function (button) {
+                const category = button.getAttribute('data-cat');
+                const label = text.filters[category] || text.filters.all;
+                const labelNode = button.querySelector('[data-filter-label]');
+                if (labelNode) labelNode.textContent = label;
+                button.setAttribute('aria-label', label);
+                button.setAttribute('title', label);
+                button.setAttribute('aria-pressed', String(category === currentFilter));
+                button.classList.toggle('active', category === currentFilter);
+            });
+        }
+        if (loadingTitle) loadingTitle.textContent = loadingError ? text.errorTitle : text.loadingTitle;
+        if (loadingCaption) loadingCaption.textContent = loadingError ? text.errorCaption : text.loadingCaption;
+        if (retryButton) retryButton.textContent = text.retry;
+        if (mapNote) mapNote.textContent = text.noBase;
+        if (map && markerLayer) {
+            renderMarkers();
+            refreshBaseLayer();
+        }
+    }
+
+    function getSightsData() {
+        try {
+            if (typeof sightsData !== 'undefined' && Array.isArray(sightsData)) return sightsData;
+        } catch (e) {}
+        return null;
+    }
+
+    function loadScript(path, ready) {
+        if (typeof ready === 'function' && ready()) return Promise.resolve();
+        const url = new URL(path, document.baseURI).href;
+        const existing = Array.from(document.scripts).find(function (script) {
+            return script.src === url;
+        });
+        if (existing) {
+            if (typeof ready === 'function' && ready()) return Promise.resolve();
+            if (existing.dataset.plannerMapLoaded === 'true') return Promise.resolve();
+            return new Promise(function (resolve, reject) {
+                existing.addEventListener('load', function () {
+                    existing.dataset.plannerMapLoaded = 'true';
+                    resolve();
+                }, { once: true });
+                existing.addEventListener('error', function () {
+                    reject(new Error(path + ' failed to load'));
+                }, { once: true });
+            });
+        }
+        return new Promise(function (resolve, reject) {
+            const script = document.createElement('script');
+            script.src = url;
+            script.async = true;
+            script.onload = function () {
+                script.dataset.plannerMapLoaded = 'true';
+                resolve();
+            };
+            script.onerror = function () {
+                script.remove();
+                reject(new Error(path + ' failed to load'));
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    function loadSightsData() {
+        if (getSightsData()) {
+            mapData = getSightsData();
+            return Promise.resolve(mapData);
+        }
+        if (dataPromise) return dataPromise;
+        dataPromise = loadScript('assets/index-data.min.js?v=227', getSightsData)
+            .then(function () {
+                mapData = getSightsData();
+                if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
+                return mapData;
+            })
+            .catch(function (error) {
+                dataPromise = null;
+                throw error;
+            });
+        return dataPromise;
+    }
+
+    function loadLeafletCss() {
+        if (document.querySelector('link[data-planner-map-leaflet-css]')) return Promise.resolve();
+        return new Promise(function (resolve, reject) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = new URL('vendor/leaflet.css', document.baseURI).href;
+            link.dataset.plannerMapLeafletCss = 'true';
+            link.onload = resolve;
+            link.onerror = function () { reject(new Error('Leaflet styles failed to load')); };
+            document.head.appendChild(link);
+            window.setTimeout(resolve, 4000);
+        });
+    }
+
+    function loadLeafletLibraries() {
+        if (window.L) return Promise.resolve();
+        if (leafletPromise) return leafletPromise;
+        leafletPromise = loadLeafletCss()
+            .then(function () { return loadScript('vendor/leaflet.js', function () { return !!window.L; }); })
+            .then(function () {
+                if (!window.L || typeof window.L.map !== 'function') throw new Error('Leaflet is unavailable');
+            })
+            .catch(function (error) {
+                leafletPromise = null;
+                throw error;
+            });
+        return leafletPromise;
+    }
+
+    function decodeEmbeddedArchive() {
+        const encoded = window.KRASNOUFIMSK_PMTILES_BASE64;
+        if (typeof encoded !== 'string' || !encoded || !window.pmtiles) return null;
+        const binary = window.atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new window.pmtiles.PMTiles(new window.pmtiles.FileSource(
+            new File([bytes], 'krasnoufimsk.pmtiles', { type: 'application/octet-stream' })
+        ));
+    }
+
+    function loadArchive() {
+        if (mapArchive) return Promise.resolve(mapArchive);
+        if (archivePromise) return archivePromise;
+        archivePromise = (async function () {
+            await Promise.all([
+                loadScript('vendor/protomaps-leaflet.js', function () { return !!window.protomapsL; }),
+                loadScript('vendor/pmtiles.js', function () { return !!window.pmtiles; })
+            ]);
+            if (!window.protomapsL || !window.pmtiles || typeof window.pmtiles.PMTiles !== 'function') {
+                throw new Error('Local map libraries are unavailable');
+            }
+            if (window.location.protocol === 'file:') {
+                await loadScript('assets/maps/krasnoufimsk.pmtiles.base64.js', function () {
+                    return typeof window.KRASNOUFIMSK_PMTILES_BASE64 === 'string';
+                });
+                mapArchive = decodeEmbeddedArchive();
+            } else {
+                const url = new URL('assets/maps/krasnoufimsk.pmtiles', document.baseURI).href;
+                const response = await fetch(url, { priority: 'low' });
+                if (!response.ok || response.status !== 200) throw new Error('The offline map archive is unavailable');
+                const blob = await response.blob();
+                if (blob.size < 127) throw new Error('The map archive is incomplete');
+                const header = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+                if (String.fromCharCode.apply(null, Array.from(header.slice(0, 7))) !== 'PMTiles' || header[7] !== 3) {
+                    throw new Error('The map archive is invalid');
+                }
+                mapArchive = new window.pmtiles.PMTiles(new window.pmtiles.FileSource(
+                    new File([blob], 'krasnoufimsk.pmtiles', { type: 'application/octet-stream' })
+                ));
+            }
+            if (!mapArchive) throw new Error('The map archive could not be opened');
+            return mapArchive;
+        })().catch(function (error) {
+            archivePromise = null;
+            throw error;
+        });
+        return archivePromise;
+    }
+
+    function makeBaseLayer() {
+        if (!mapArchive || !window.protomapsL || typeof window.protomapsL.leafletLayer !== 'function') return null;
+        const dark = document.body.classList.contains('dark-mode') || document.body.classList.contains('dark-theme');
+        const options = {
+            url: mapArchive,
+            lang: language(),
+            attribution: '© OpenStreetMap contributors',
+            bounds: TILE_BOUNDS,
+            maxDataZoom: 15,
+            dark: dark
+        };
+        if (window.KufSightsMapTheme && typeof window.KufSightsMapTheme.createBaseLayer === 'function') {
+            return window.KufSightsMapTheme.createBaseLayer(window.protomapsL, options);
+        }
+        return window.protomapsL.leafletLayer({ ...options, flavor: dark ? 'dark' : 'light' });
+    }
+
+    function showBasemapNotice(visible) {
+        if (mapNote) mapNote.hidden = !visible;
+        if (mapElement) mapElement.classList.toggle('planner-map-base-unavailable', !!visible);
+    }
+
+    function refreshBaseLayer() {
+        if (!map || !mapArchive || !window.protomapsL) return;
+        const next = makeBaseLayer();
+        if (!next) return;
+        try {
+            if (baseLayer) map.removeLayer(baseLayer);
+            baseLayer = next;
+            baseLayer.addTo(map);
+            showBasemapNotice(false);
+        } catch (e) {
+            showBasemapNotice(true);
+        }
+    }
+
+    function createPopup(sight) {
+        const text = strings();
+        const currentLanguage = language();
+        const popup = document.createElement('div');
+        popup.className = 'map-popup-card';
+
+        const header = document.createElement('div');
+        header.className = 'map-popup-header';
+        const icon = document.createElement('span');
+        icon.className = 'map-popup-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = sight.icon || '🏛️';
+        header.appendChild(icon);
+
+        const details = document.createElement('div');
+        details.className = 'map-popup-header-content';
+        const styleLabel = sight.style && (sight.style[currentLanguage] || sight.style.ru);
+        const category = styleLabel || text.categories[sight.cat] ||
+            (currentLanguage === 'en' ? 'Attraction' : 'Достопримечательность');
+        const meta = [localizeSightYear(sight.year), category].filter(Boolean).join(' • ');
+        if (meta) {
+            const badge = document.createElement('div');
+            badge.className = 'map-popup-badge';
+            badge.textContent = meta;
+            details.appendChild(badge);
+        }
+        const titleText = (sight.title && (sight.title[currentLanguage] || sight.title.ru)) ||
+            (currentLanguage === 'en' ? 'Attraction' : 'Достопримечательность');
+        const title = document.createElement('div');
+        title.className = 'map-popup-title';
+        title.textContent = titleText;
+        details.appendChild(title);
+        header.appendChild(details);
+        popup.appendChild(header);
+
+        const descriptionText = sight.desc && (sight.desc[currentLanguage] || sight.desc.ru);
+        if (descriptionText) {
+            const description = document.createElement('div');
+            description.className = 'map-popup-desc';
+            description.textContent = descriptionText;
+            popup.appendChild(description);
+        }
+
+        const action = document.createElement('a');
+        action.className = 'map-popup-btn planner-map-popup-btn';
+        action.href = 'index.html?sight=' + encodeURIComponent(String(sight.id)) + '#sight-showcase';
+        action.textContent = popupMoreLabel();
+        action.setAttribute('aria-label', (currentLanguage === 'en' ? 'View in Catalog: ' : 'Подробнее в каталоге: ') + titleText);
+        action.title = currentLanguage === 'en' ? 'Open this place in the attractions catalog' : 'Открыть этот объект в каталоге достопримечательностей';
+        popup.appendChild(action);
+        return popup;
+    }
+
+    function renderMarkers() {
+        if (!map || !markerLayer || !mapData || !window.L) return;
+        const preserveId = activeMarkerId;
+        markerLayer.clearLayers();
+        markers = new Map();
+        mapData.forEach(function (sight) {
+            if (!sight || sight.hasMapMark === false || !sight.lat || !sight.lon) return;
+            const lat = Number(sight.lat);
+            const lon = Number(sight.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+            const title = (sight.title && (sight.title[language()] || sight.title.ru)) || '';
+            if (currentFilter !== 'all' && sight.cat !== currentFilter) return;
+            const iconHtml = '<div class="custom-map-pin" title="' + escapeHtml(title) + '">' + escapeHtml(sight.icon || '📍') + '</div>';
+            const icon = window.L.divIcon({
+                html: iconHtml,
+                className: 'custom-map-pin-wrap',
+                iconSize: [36, 36],
+                iconAnchor: [18, 18],
+                popupAnchor: [0, -18]
+            });
+            const marker = window.L.marker([lat, lon], {
+                icon: icon,
+                keyboard: true,
+                title: title,
+                alt: title
+            });
+            marker.bindPopup(createPopup(sight), {
+                maxWidth: 330,
+                minWidth: 0,
+                autoPan: true,
+                autoPanPaddingTopLeft: [20, 85],
+                autoPanPaddingBottomRight: [20, 20]
+            });
+            marker.on('popupopen', function () { activeMarkerId = String(sight.id); });
+            marker.on('popupclose', function () {
+                if (activeMarkerId === String(sight.id)) activeMarkerId = null;
+            });
+            markerLayer.addLayer(marker);
+            markers.set(String(sight.id), marker);
+        });
+        if (preserveId && markers.has(String(preserveId)) && viewer && viewer.isOpen()) {
+            window.setTimeout(function () { focusSight(preserveId, false); }, 0);
+        }
+    }
+
+    function fitAll(mapInstance, animate) {
+        const target = mapInstance || map;
+        if (!target || !window.L) return false;
+        const points = (mapData || []).filter(function (sight) {
+            return sight && sight.lat && sight.lon && Number.isFinite(Number(sight.lat)) && Number.isFinite(Number(sight.lon));
+        }).map(function (sight) { return [Number(sight.lat), Number(sight.lon)]; });
+        if (!points.length) {
+            target.setView(HOME_CENTER, 13, { animate: !!animate });
+            return false;
+        }
+        try { target.closePopup(); } catch (e) {}
+        try { target.options.zoomSnap = 0; } catch (e) {}
+        target.fitBounds(window.L.latLngBounds(points), {
+            paddingTopLeft: [30, 30],
+            paddingBottomRight: [30, 30],
+            maxZoom: 15,
+            animate: !!animate,
+            duration: animate ? 0.45 : 0
+        });
+        return true;
+    }
+
+    function setMapFilter(category) {
+        const valid = ['all', 'architecture', 'monuments', 'nature', 'engineering'];
+        currentFilter = valid.indexOf(category) !== -1 ? category : 'all';
+        if (filterBar) {
+            filterBar.querySelectorAll('.map-filter-btn[data-cat]').forEach(function (button) {
+                const active = button.getAttribute('data-cat') === currentFilter;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+        }
+        if (!map || !markerLayer || !window.L) return;
+        try { map.closePopup(); } catch (e) {}
+        activeMarkerId = null;
+        renderMarkers();
+        const points = Array.from(markers.values()).map(function (marker) {
+            const point = marker.getLatLng();
+            return [point.lat, point.lng];
+        });
+        if (points.length) {
+            map.fitBounds(window.L.latLngBounds(points), {
+                padding: [36, 36],
+                maxZoom: 15,
+                animate: false
+            });
+        }
+    }
+
+    function focusSight(id, animate) {
+        if (!map) return false;
+        if (!markers.has(String(id)) && currentFilter !== 'all') setMapFilter('all');
+        if (!markers.has(String(id))) return false;
+        const marker = markers.get(String(id));
+        const latLng = marker.getLatLng();
+        let opened = false;
+        const openPopup = function () {
+            if (opened || !viewer || !viewer.isOpen()) return;
+            opened = true;
+            try { marker.openPopup(); } catch (e) {}
+        };
+        try {
+            map.invalidateSize({ pan: false });
+            const zoom = Math.min(16, map.getMaxZoom());
+            const markerPoint = map.project(latLng, zoom);
+            const markerOffset = Math.min(120, Math.max(72, map.getSize().y * 0.16));
+            // Shift the view center north so the marker and its popup land below the floating filter rail.
+            const safeCenter = map.unproject(markerPoint.subtract(window.L.point(0, markerOffset)), zoom);
+            map.once('moveend', openPopup);
+            map.setView(safeCenter, zoom, {
+                animate: !!animate,
+                duration: animate ? 0.55 : 0
+            });
+            window.setTimeout(openPopup, animate ? 650 : 90);
+            return true;
+        } catch (e) {
+            openPopup();
+            return false;
+        }
+    }
+
+    function createMap() {
+        const leafletMap = window.L.map(mapElement, {
+            center: HOME_CENTER,
+            zoom: 13,
+            minZoom: 11,
+            maxZoom: 20,
+            maxBounds: MAP_BOUNDS,
+            maxBoundsViscosity: 0.85,
+            scrollWheelZoom: false,
+            zoomSnap: 0,
+            zoomDelta: 1,
+            attributionControl: true
+        });
+        leafletMap.attributionControl.setPrefix(false);
+        map = leafletMap;
+        baseLayer = makeBaseLayer();
+        if (baseLayer) {
+            try { baseLayer.addTo(map); }
+            catch (error) { baseLayer = null; }
+        }
+        showBasemapNotice(!baseLayer);
+        markerLayer = window.L.layerGroup().addTo(map);
+        renderMarkers();
+        fitAll(map, false);
+        return map;
+    }
+
+    function ensureMap() {
+        if (map) return Promise.resolve(map);
+        if (mapPromise) return mapPromise;
+        mapPromise = (async function () {
+            await loadSightsData();
+            await loadLeafletLibraries();
+            try {
+                await loadArchive();
+            } catch (error) {
+                // Метки остаются полезными и без подложки; показываем их на локальном фоне.
+                console.warn('Planner map basemap unavailable:', error);
+            }
+            return createMap();
+        })().catch(function (error) {
+            if (map) {
+                try { map.remove(); } catch (e) {}
+            }
+            map = null;
+            markerLayer = null;
+            baseLayer = null;
+            markers.clear();
+            mapElement.innerHTML = '';
+            mapPromise = null;
+            throw error;
+        });
+        return mapPromise;
+    }
+
+    function createViewer() {
+        if (viewer || !window.KufViewer) return viewer;
+        viewer = window.KufViewer.create({
+            modal: 'planner-map-viewer',
+            stage: 'planner-map-stage',
+            level: 'planner-map-viewer-level',
+            mode: 'map',
+            min: 0.5,
+            max: 15,
+            step: 0.25,
+            stepLarge: 0.5,
+            stepLargeFrom: 4,
+            getMap: function () { return map; },
+            fitHome: function (mapInstance, animate) { fitAll(mapInstance, animate); }
+        });
+        return viewer;
+    }
+
+    function showLoading() {
+        loadingError = false;
+        updateLanguage();
+        loading.hidden = false;
+        retryButton.hidden = true;
+        modal.hidden = false;
+        modal.setAttribute('aria-busy', 'true');
+        modal.classList.add('planner-map-loading');
+        modal.classList.remove('planner-map-loading-error');
+        document.body.classList.add('kuf-viewer-open');
+        if (closeButton) {
+            try { closeButton.focus({ preventScroll: true }); } catch (e) { closeButton.focus(); }
+        }
+    }
+
+    function hideLoading() {
+        loading.hidden = true;
+        modal.classList.remove('planner-map-loading', 'planner-map-loading-error');
+        modal.removeAttribute('aria-busy');
+    }
+
+    function showLoadingError(error, currentRequest) {
+        if (currentRequest !== requestId) return;
+        console.warn('Planner map failed to initialize:', error);
+        loadingError = true;
+        updateLanguage();
+        loading.hidden = false;
+        retryButton.hidden = false;
+        modal.classList.add('planner-map-loading-error');
+        if (retryButton) {
+            try { retryButton.focus({ preventScroll: true }); } catch (e) { retryButton.focus(); }
+        }
+    }
+
+    function closeWhileLoading() {
+        if (viewer && viewer.isOpen()) return;
+        requestId++;
+        modal.hidden = true;
+        modal.removeAttribute('aria-busy');
+        modal.classList.remove('planner-map-loading', 'planner-map-loading-error');
+        loading.hidden = true;
+        document.body.classList.remove('kuf-viewer-open');
+        if (lastTrigger && document.contains(lastTrigger)) {
+            try { lastTrigger.focus({ preventScroll: true }); } catch (e) { lastTrigger.focus(); }
+        }
+    }
+
+    let lastTrigger = null;
+    function openMap(id, trigger) {
+        const mapViewer = createViewer();
+        if (!mapViewer) return;
+        lastTrigger = trigger || document.activeElement;
+        const currentRequest = ++requestId;
+        if (map) {
+            hideLoading();
+            mapViewer.open(lastTrigger);
+            if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+            return;
+        }
+        showLoading();
+        ensureMap().then(function () {
+            if (currentRequest !== requestId || modal.hidden) return;
+            hideLoading();
+            mapViewer.open(lastTrigger);
+            if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+        }).catch(function (error) {
+            showLoadingError(error, currentRequest);
+        });
+    }
+
+    modal.addEventListener('click', function (event) {
+        const filterButton = event.target.closest && event.target.closest('#planner-map-filter-bar .map-filter-btn[data-cat]');
+        if (filterButton) {
+            event.preventDefault();
+            setMapFilter(filterButton.getAttribute('data-cat'));
+            return;
+        }
+        if (event.target.closest && event.target.closest('#planner-map-retry')) {
+            event.preventDefault();
+            const currentRequest = ++requestId;
+            loadingError = false;
+            updateLanguage();
+            retryButton.hidden = true;
+            ensureMap().then(function () {
+                if (currentRequest !== requestId || modal.hidden) return;
+                hideLoading();
+                const mapViewer = createViewer();
+                if (mapViewer) {
+                    mapViewer.open(lastTrigger);
+                    const id = lastTrigger && lastTrigger.dataset ? lastTrigger.dataset.plannerMapSight : '';
+                    if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+                }
+            }).catch(function (error) { showLoadingError(error, currentRequest); });
+            return;
+        }
+        if (event.target.closest && event.target.closest('[data-viewer-close]') &&
+            modal.classList.contains('planner-map-loading') && !(viewer && viewer.isOpen())) {
+            closeWhileLoading();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.hidden && !(viewer && viewer.isOpen())) {
+            event.preventDefault();
+            closeWhileLoading();
+            return;
+        }
+        if (event.key !== 'Tab' || modal.hidden) return;
+        const focusable = Array.from(modal.querySelectorAll(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(function (element) {
+            return element.offsetParent !== null || element === document.activeElement;
+        });
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest && event.target.closest('a[data-planner-map-sight]');
+        if (!link) return;
+        if (!createViewer()) return; // стандартная ссылка ведёт на карту главной страницы
+        event.preventDefault();
+        openMap(link.dataset.plannerMapSight || '', link);
+    });
+
+    window.addEventListener('kuf:language-change', updateLanguage);
+    window.addEventListener('kuf:theme-change', refreshBaseLayer);
+    updateLanguage();
+    createViewer();
+})();
+
+/* Печать, экспорт, буфер обмена, PDF-смета и сброс параметров — часть общего бандла планировщика. */
+
+/* =========================================================================
+   10. ШЕРИНГ, ЭКСПОРТ В PDF И ИНТЕРАКТИВНЫЙ ЧЕК-ЛИСТ СБОРОВ
+   ========================================================================= */
+function copyToClipboard(text, toastMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast(toastMsg);
+        }).catch(() => {
+            fallbackCopy(text, toastMsg);
+        });
+    } else {
+        fallbackCopy(text, toastMsg);
+    }
+}
+
+function collectPlannerExportData() {
+    const isEn = currentLang === 'en';
+    const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+    const cityName = city.name[currentLang] || city.name.ru;
+    const transportOpt = city.options[selectedTransportIndex] || city.options[0];
+    const transportTitleRaw = transportOpt.title[currentLang] || transportOpt.title.ru;
+    const transportTimeRaw = transportOpt.time[currentLang] || transportOpt.time.ru;
+    return {
+        isEn,
+        pal: getPdfSeasonPalette(),
+        city,
+        cityName,
+        transportOpt,
+        transportTitleRaw,
+        transportTimeRaw,
+        transportTitle: stripEmojiForPdf(transportTitleRaw),
+        transportTime: stripEmojiForPdf(transportTimeRaw),
+        totalBudget: document.getElementById('budget-total-val')?.textContent || '',
+        perPerson: document.getElementById('budget-per-person-val')?.textContent || '',
+        rowTrans: document.getElementById('row-transport-val')?.textContent || '',
+        rowHotel: document.getElementById('row-hotel-val')?.textContent || '',
+        rowFood: document.getElementById('row-food-val')?.textContent || '',
+        rowMuseums: document.getElementById('row-museums-val')?.textContent || '',
+        rowSouv: document.getElementById('row-souvenirs-val')?.textContent || '',
+        airportTextRaw: document.getElementById('city-airport-text')?.textContent || '',
+        airportText: stripEmojiForPdf(document.getElementById('city-airport-text')?.textContent || ''),
+        railTextRaw: document.getElementById('city-rail-text')?.textContent || '',
+        railText: stripEmojiForPdf(document.getElementById('city-rail-text')?.textContent || ''),
+        dateChipVal: tripDate ? formatTripDateDisplay(tripDate) : (isEn ? 'Flexible date' : 'Дата не задана'),
+        tzShort: isEn ? 'Local time: UTC+5 (MSK+2)' : 'Местное время: МСК+2 (UTC+5)',
+        shareUrl: buildTripShareUrl(),
+        shares: latestBudgetShares || { transport: 0, hotel: 0, food: 0, culture: 0, rawPcts: {}, hasFare: true },
+        programList: getActiveProgramList(),
+        checklistSaved: getSavedChecklist(),
+        checklistItems: getChecklistItems()
+    };
+}
+
+function shareTripPlan() {
+    const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+    const d = collectPlannerExportData();
+    const currentYear = new Date().getFullYear();
+    let text = d.isEn
+        ? `🧭 TRIP PLAN TO KRASNOUFIMSK (${currentYear})\n\n`
+        : `🧭 ПЛАН ПОЕЗКИ В КРАСНОУФИМСК (${currentYear})\n\n`;
+
+    text += d.isEn
+        ? `📍 Departure: ${d.cityName} (~${d.city.distKm} km)\n`
+        : `📍 Отправление: ${d.cityName} (~${d.city.distKm} км)\n`;
+
+    text += d.isEn
+        ? `🔀 Transport: ${d.transportTitleRaw} (${d.transportTimeRaw})\n`
+        : `🔀 Транспорт: ${d.transportTitleRaw} (${d.transportTimeRaw})\n`;
+
+    text += d.isEn
+        ? `📅 Duration: ${tripDays} days${tripDate ? ` from ${tripDate}` : ''} • Travelers: ${tripPersons} pers.\n`
+        : `📅 Длительность: ${tripDays} дн.${tripDate ? ` с ${tripDate}` : ''} • Путешественников: ${tripPersons} чел.\n`;
+
+    text += d.isEn
+        ? `💰 Total estimate: ${d.totalBudget} (${d.perPerson})\n\n`
+        : `💰 Примерный бюджет: ${d.totalBudget} (${d.perPerson})\n\n`;
+
+    text += d.isEn
+        ? `🔗 Open this trip preset: ${d.shareUrl}`
+        : `🔗 Открыть эту смету и маршрут: ${d.shareUrl}`;
+
+    const toastMsg = dict.shareCopiedToast || (d.isEn ? 'Trip itinerary & link copied to clipboard!' : 'Смета и ссылка скопированы в буфер обмена!');
+    copyToClipboard(text, toastMsg);
+}
+
+function copyPlannerSummary() {
+    const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+    const d = collectPlannerExportData();
+    const lines = [];
+    lines.push(d.isEn ? '🧭 KRASNOUFIMSK: TRIP ESTIMATE & ITINERARY' : '🧭 КРАСНОУФИМСК: СМЕТА И ПРОГРАММА ПОЕЗДКИ');
+    lines.push(d.isEn ? `Departure: ${d.cityName} (~${d.city.distKm} km)` : `Отправление: ${d.cityName} (~${d.city.distKm} км)`);
+    if (d.airportText) lines.push(`${d.isEn ? 'Airport' : 'Аэропорт'}: ${d.airportText}`);
+    if (d.railText) lines.push(`${d.isEn ? 'Rail station' : 'Вокзал'}: ${d.railText}`);
+    lines.push(`${d.isEn ? 'Transport' : 'Транспорт'}: ${d.transportTitleRaw} (${d.transportTimeRaw})`);
+    lines.push(`${d.isEn ? 'Parameters' : 'Параметры'}: ${tripDays} ${d.isEn ? 'days' : 'дн.'}, ${tripPersons} ${d.isEn ? 'pers.' : 'чел.'} • ${d.dateChipVal} • ${d.tzShort}`);
+    lines.push('');
+    lines.push(d.isEn ? '💰 BUDGET BREAKDOWN:' : '💰 СМЕТА РАСХОДОВ:');
+    lines.push(`• ${d.isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)'}: ${d.rowTrans}`);
+    lines.push(`• ${d.isEn ? 'Accommodation' : 'Проживание'}: ${d.rowHotel}`);
+    lines.push(`• ${d.isEn ? 'Food & dining' : 'Питание и кафе'}: ${d.rowFood}`);
+    lines.push(`• ${d.isEn ? 'Museums & exhibitions' : 'Музеи и выставки'}: ${d.rowMuseums}`);
+    lines.push(`• ${d.isEn ? 'Souvenirs' : 'Сувениры и гостинцы'}: ${d.rowSouv}`);
+    lines.push(`=> ${d.isEn ? 'TOTAL' : 'ИТОГО'}: ${d.totalBudget} (${d.perPerson})`);
+    lines.push('');
+    lines.push(d.isEn ? '🗺️ ITINERARY:' : '🗺️ ПРОГРАММА ПО ДНЯМ:');
+    d.programList.forEach(day => {
+        lines.push(`${d.isEn ? 'Day' : 'День'} ${day.dayNum}. ${day.title[currentLang] || day.title.ru}`);
+        day.places.forEach(p => lines.push(`  – ${p[currentLang] || p.ru}`));
+    });
+    lines.push('');
+    lines.push(`${d.isEn ? 'Open online' : 'Открыть онлайн'}: ${d.shareUrl}`);
+    copyToClipboard(lines.join('\n'), dict.summaryCopiedToast || (d.isEn ? 'Full estimate and itinerary copied!' : 'Полная смета и программа скопированы!'));
+}
+
+function renderPlannerPrintSheet() {
+    const container = document.getElementById('planner-print-sheet');
+    if (!container) return;
+    const esc = v => (typeof escapeHtml === 'function')
+        ? escapeHtml(v)
+        : String(v || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const d = collectPlannerExportData();
+    container.style.setProperty('--p-print-accent', d.pal.accent);
+    container.style.setProperty('--p-print-soft', d.pal.soft);
+    container.style.setProperty('--p-print-border', d.pal.border);
+
+    const sh = d.shares;
+    const barTotal = sh.transport + sh.hotel + sh.food + sh.culture;
+    const segDefs = [
+        { key: 'transport', val: sh.transport, color: d.pal.accent, label: d.isEn ? 'Travel' : 'Дорога' },
+        { key: 'hotel', val: sh.hotel, color: '#0ea5e9', label: d.isEn ? 'Lodging' : 'Жильё' },
+        { key: 'food', val: sh.food, color: '#10b981', label: d.isEn ? 'Food' : 'Еда' },
+        { key: 'culture', val: sh.culture, color: '#8b5cf6', label: d.isEn ? 'Culture' : 'Досуг' }
+    ];
+    const barHtml = barTotal > 0 ? `
+        <div class="p-print-bar">${segDefs.map(s => {
+            if (s.val <= 0) return '';
+            const pct = Math.max(2, (s.val / barTotal) * 100);
+            return `<span class="p-print-bar-seg" style="width:${pct.toFixed(1)}%;background:${s.color};"></span>`;
+        }).join('')}</div>
+        <div class="p-print-legend">${segDefs.map(s => {
+            const pctTxt = (s.key === 'transport' && !sh.hasFare) ? '—' : `${(sh.rawPcts && sh.rawPcts[s.key]) || 0}%`;
+            return `<span class="p-print-legend-item"><span class="p-print-dot" style="background:${s.color};"></span>${esc(s.label)} ${esc(pctTxt)}</span>`;
+        }).join('')}</div>
+    ` : '';
+
+    const daysHtml = d.programList.map(day => {
+        const badge = d.isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+        const title = day.title[currentLang] || day.title.ru;
+        const rowsHtml = day.places.map(p => {
+            const clean = stripEmojiForPdf(p[currentLang] || p.ru);
+            const m = /^(\d{1,2}:\d{2})\s*[—-]\s*(.+)$/.exec(clean);
+            return m
+                ? `<li><span class="p-print-time">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`
+                : `<li><span class="p-print-time">•</span><span>${esc(clean)}</span></li>`;
+        }).join('');
+        return `<div class="p-print-day-card"><div class="p-print-day-head"><span class="p-print-day-badge">${esc(badge)}</span><span class="p-print-day-title">${esc(title)}</span></div><ul class="p-print-day-list">${rowsHtml}</ul></div>`;
+    }).join('');
+
+    const checklistHtml = d.checklistItems.map(it => {
+        const done = d.checklistSaved.includes(it.id);
+        return `<div class="p-print-check-item ${done ? 'is-done' : ''}">${done ? '[✓]' : '[ ]'} ${esc(stripEmojiForPdf(it.text))}</div>`;
+    }).join('');
+
+    const hubsParts = [];
+    if (d.airportText) hubsParts.push(`${d.isEn ? 'Air' : 'Аэропорт'}: ${d.airportText}`);
+    if (d.railText) hubsParts.push(`${d.isEn ? 'Rail' : 'Вокзал'}: ${d.railText}`);
+
+    container.innerHTML = `
+        <div class="p-print-header">
+            <div>
+                <div class="p-print-eyebrow">${esc(d.isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRIP ESTIMATE & MEMO' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • СМЕТА И ПАМЯТКА ПОЕЗДКИ')}</div>
+                <h1 class="p-print-title">${esc(d.isEn ? `Trip Plan from ${d.cityName} to Krasnoufimsk` : `Маршрут и смета: ${d.cityName} → Красноуфимск`)}</h1>
+                <div class="p-print-meta">${esc(d.isEn ? 'Distance' : 'Расстояние')}: ~${esc(d.city.distKm)} ${esc(d.isEn ? 'km' : 'км')} • ${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} • ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')} • ${esc(d.dateChipVal)} • ${esc(d.tzShort)}</div>
+                ${hubsParts.length ? `<div class="p-print-hubs">${esc(hubsParts.join('  |  '))}</div>` : ''}
+            </div>
+            <div class="p-print-qr-col">
+                <img src="images/qr_code_site.png" alt="QR krasnoufimsk-history.site" class="p-print-qr-img">
+                <div class="p-print-qr-domain">krasnoufimsk-history.site</div>
+                <div class="p-print-qr-hint">${esc(d.isEn ? 'Scan to open portal' : 'Наведите камеру')}</div>
+            </div>
+        </div>
+        <div class="p-print-accent-rule"></div>
+        <div class="p-print-kpi-grid">
+            <div class="p-print-kpi-card">
+                <div class="p-print-kpi-label">${esc(d.isEn ? 'SELECTED TRANSPORT' : 'ВЫБРАННЫЙ ТРАНСПОРТ')}</div>
+                <div class="p-print-kpi-val">${esc(d.transportTitle)}</div>
+                <div class="p-print-kpi-sub">${esc(d.transportTime)}</div>
+            </div>
+            <div class="p-print-kpi-card">
+                <div class="p-print-kpi-label">${esc(d.isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ')}</div>
+                <div class="p-print-kpi-val">${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} / ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')}</div>
+                <div class="p-print-kpi-sub">${esc(d.dateChipVal)}</div>
+            </div>
+            <div class="p-print-kpi-card is-highlight">
+                <div class="p-print-kpi-label">${esc(d.isEn ? 'TOTAL ESTIMATE' : 'ИТОГОВЫЙ БЮДЖЕТ')}</div>
+                <div class="p-print-kpi-val">${esc(d.totalBudget)}</div>
+                <div class="p-print-kpi-sub">${esc(d.perPerson)}</div>
+            </div>
+        </div>
+        <div>
+            <div class="p-print-section-title">${esc(d.isEn ? 'Estimated Budget Breakdown' : 'Структура и смета расходов')}</div>
+            ${barHtml}
+            <table class="p-print-table">
+                <thead><tr><th>${esc(d.isEn ? 'Expense category' : 'Статья расходов')}</th><th>${esc(d.isEn ? 'Estimate' : 'Оценка')}</th></tr></thead>
+                <tbody>
+                    <tr><td>${esc(d.isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)')}</td><td>${esc(d.rowTrans)}</td></tr>
+                    <tr><td>${esc(d.isEn ? 'Accommodation' : 'Проживание')}</td><td>${esc(d.rowHotel)}</td></tr>
+                    <tr><td>${esc(d.isEn ? 'Food & dining' : 'Питание и кафе')}</td><td>${esc(d.rowFood)}</td></tr>
+                    <tr><td>${esc(d.isEn ? 'Museums & exhibitions' : 'Музеи и выставки')}</td><td>${esc(d.rowMuseums)}</td></tr>
+                    <tr><td>${esc(d.isEn ? 'Souvenirs & treats' : 'Сувениры и гостинцы')}</td><td>${esc(d.rowSouv)}</td></tr>
+                    <tr class="is-total"><td>${esc(d.isEn ? 'TOTAL ESTIMATE' : 'ИТОГО ПО СМЕТЕ')}</td><td>${esc(d.totalBudget)} (${esc(d.perPerson)})</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <div class="p-print-section-title">${esc(d.isEn ? 'Recommended Itinerary by Day' : 'Рекомендуемая программа по дням')}</div>
+            <div class="p-print-days-grid">${daysHtml}</div>
+        </div>
+        <div>
+            <div class="p-print-section-title">${esc(d.isEn ? 'Packing Checklist' : 'Чек-лист сборов в дорогу')}</div>
+            <div class="p-print-checklist-grid">${checklistHtml}</div>
+        </div>
+        <div class="p-print-online-box">
+            <div class="p-print-online-title">${esc(d.isEn ? 'Direct link to this trip calculation:' : 'Ссылка для открытия этого расчёта онлайн:')}</div>
+            <div class="p-print-online-url">${esc(d.shareUrl)}</div>
+        </div>
+        <div class="p-print-credit">${esc(d.isEn ? 'Note: travel times and fares are preliminary estimates. Always verify carrier timetables, museum hours and actual fares for your travel date.' : 'Примечание: время в пути и цены — ориентировочные расчёты. Перед покупкой проверяйте расписание транспорта, часы работы музеев и фактические тарифы на дату поездки.')}</div>
+    `;
+}
+
+function printPlannerSheet() {
+    renderPlannerPrintSheet();
+    if (typeof window.print === 'function') window.print();
+}
+
+function resetPlannerState() {
+    const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+    tripDays = 2;
+    tripPersons = 2;
+    tripDate = '';
+    hotelCostPerNight = 2800;
+    foodCostPerDayPerPerson = 950;
+    selectedTransportIndex = 0;
+    safeStorageRemove(PLANNER_DRAFT_KEY);
+    safeStorageRemove('kuf_planner_checklist');
+    const hiddenDate = document.getElementById('trip-date-input');
+    if (hiddenDate) hiddenDate.value = '';
+    updateTripDateButtonText();
+    selectCustomOptionByVal('hotel', 2800);
+    selectCustomOptionByVal('food', 950);
+    syncControlSelectionsUI();
+    selectCity('ekb', 0);
+    renderChecklist();
+    try {
+        if (window.location.protocol !== 'file:' && window.location.search) {
+            window.history.replaceState(null, '', window.location.pathname + (currentLang === 'en' ? '?lang=en' : ''));
+        }
+    } catch (e) {}
+    showToast(dict.resetPlannerToast || (currentLang === 'en' ? 'Trip settings reset to defaults' : 'Параметры поездки сброшены по умолчанию'));
+}
+
+function stripEmojiForPdf(str) {
+    return String(str || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+}
+
+function downloadPlannerPDF() {
+    const btn = document.getElementById('btn-download-planner-pdf');
+    const labelSpan = btn ? btn.querySelector('[data-lang="btnDownloadPlannerPdf"]') : null;
+    const isEn = currentLang === 'en';
+    if (btn) btn.disabled = true;
+    if (labelSpan) labelSpan.textContent = isEn ? 'Generating PDF...' : 'Генерация PDF...';
+
+    ensurePdfMakeLoaded().then(() => {
+        executePlannerPdf();
+    }).catch(() => {
+        showToast(isEn ? 'Failed to load the PDF library. Check connection.' : 'Не удалось загрузить библиотеку PDF.');
+    }).finally(() => {
+        if (btn) btn.disabled = false;
+        if (labelSpan) {
+            const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+            labelSpan.textContent = dict.btnDownloadPlannerPdf;
+        }
+    });
+}
+
+function getPdfSeasonPalette() {
+    if (document.body.classList.contains('season-winter')) return { accent: '#0369a1', soft: '#f0f9ff', border: '#bae6fd', badgeText: '#075985' };
+    if (document.body.classList.contains('season-spring')) return { accent: '#15803d', soft: '#f0fdf4', border: '#bbf7d0', badgeText: '#166534' };
+    if (document.body.classList.contains('season-summer')) return { accent: '#0f766e', soft: '#f0fdfa', border: '#99f6e4', badgeText: '#115e59' };
+    return { accent: '#b34a0c', soft: '#fff7ed', border: '#fed7aa', badgeText: '#9a3412' };
+}
+
+function executePlannerPdf() {
+    const isEn = currentLang === 'en';
+    const pal = getPdfSeasonPalette();
+    const city = CITIES_DATA.find(c => c.id === currentCityId) || CITIES_DATA[0];
+    const cityName = city.name[currentLang] || city.name.ru;
+    const transportOpt = city.options[selectedTransportIndex] || city.options[0];
+    const transportTitle = stripEmojiForPdf(transportOpt.title[currentLang] || transportOpt.title.ru);
+    const transportTime = stripEmojiForPdf(transportOpt.time[currentLang] || transportOpt.time.ru);
+    const totalBudget = document.getElementById('budget-total-val')?.textContent || '';
+    const perPerson = document.getElementById('budget-per-person-val')?.textContent || '';
+    const rowTrans = document.getElementById('row-transport-val')?.textContent || '';
+    const rowHotel = document.getElementById('row-hotel-val')?.textContent || '';
+    const rowFood = document.getElementById('row-food-val')?.textContent || '';
+    const rowMuseums = document.getElementById('row-museums-val')?.textContent || '';
+    const rowSouv = document.getElementById('row-souvenirs-val')?.textContent || '';
+    const airportText = stripEmojiForPdf(document.getElementById('city-airport-text')?.textContent || '');
+    const railText = stripEmojiForPdf(document.getElementById('city-rail-text')?.textContent || '');
+    const shareUrl = buildTripShareUrl();
+
+    // Визуальная полоса пропорций бюджета в векторном canvas PDFMake (ширина контента A4 ≈ 527pt)
+    const barWidth = 527;
+    const sh = latestBudgetShares || { transport: 0, hotel: 0, food: 0, culture: 0, rawPcts: {}, hasFare: true };
+    const barTotal = sh.transport + sh.hotel + sh.food + sh.culture;
+    const barCanvas = [];
+    const segDefs = [
+        { key: 'transport', val: sh.transport, color: pal.accent, label: isEn ? 'Travel' : 'Дорога' },
+        { key: 'hotel', val: sh.hotel, color: '#0ea5e9', label: isEn ? 'Lodging' : 'Жильё' },
+        { key: 'food', val: sh.food, color: '#10b981', label: isEn ? 'Food' : 'Еда' },
+        { key: 'culture', val: sh.culture, color: '#8b5cf6', label: isEn ? 'Culture' : 'Досуг' }
+    ];
+    let cursorX = 0;
+    if (barTotal > 0) {
+        barCanvas.push({ type: 'rect', x: 0, y: 0, w: barWidth, h: 9, r: 4, color: '#e2e8f0' });
+        segDefs.forEach(s => {
+            if (s.val <= 0) return;
+            const w = Math.max(2, Math.round((s.val / barTotal) * barWidth * 10) / 10);
+            const clippedW = Math.min(w, barWidth - cursorX);
+            if (clippedW > 0) {
+                barCanvas.push({ type: 'rect', x: cursorX, y: 0, w: clippedW, h: 9, color: s.color });
+                cursorX += clippedW;
+            }
+        });
+    }
+    const legendColumns = segDefs.map(s => {
+        const pctTxt = (s.key === 'transport' && !sh.hasFare) ? '—' : `${(sh.rawPcts && sh.rawPcts[s.key]) || 0}%`;
+        return {
+            width: 'auto',
+            margin: [0, 0, 14, 0],
+            columns: [
+                { canvas: [{ type: 'ellipse', x: 4, y: 5, r1: 3.5, r2: 3.5, color: s.color }], width: 10 },
+                { text: `${s.label} ${pctTxt}`, fontSize: 8.2, bold: true, color: '#334155', width: 'auto' }
+            ]
+        };
+    });
+
+    // Программа по дням с выделенной временной колонкой
+    const programBlocks = getActiveProgramList().map(day => {
+        const badge = isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+        const title = day.title[currentLang] || day.title.ru;
+        const rows = day.places.map(p => {
+            const clean = stripEmojiForPdf(p[currentLang] || p.ru);
+            const splitMatch = /^(\d{1,2}:\d{2})\s*[—-]\s*(.+)$/.exec(clean);
+            if (splitMatch) {
+                return [
+                    { text: splitMatch[1], bold: true, color: pal.accent, fontSize: 8.6, margin: [4, 2, 0, 2] },
+                    { text: splitMatch[2], color: '#334155', fontSize: 8.6, lineHeight: 1.25, margin: [0, 2, 4, 2] }
+                ];
+            }
+            return [
+                { text: '•', bold: true, color: pal.accent, fontSize: 9, alignment: 'center', margin: [0, 2, 0, 2] },
+                { text: clean, color: '#334155', fontSize: 8.6, lineHeight: 1.25, margin: [0, 2, 4, 2] }
+            ];
+        });
+
+        return {
+            margin: [0, 5, 0, 6],
+            unbreakable: true,
+            stack: [
+                {
+                    table: {
+                        widths: ['auto', '*'],
+                        body: [[
+                            { text: badge, bold: true, fontSize: 8.2, color: '#ffffff', fillColor: pal.accent, margin: [6, 3, 6, 3] },
+                            { text: title, bold: true, fontSize: 9.8, color: '#0f172a', fillColor: pal.soft, margin: [6, 3, 6, 3] }
+                        ]]
+                    },
+                    layout: 'noBorders',
+                    margin: [0, 0, 0, 3]
+                },
+                {
+                    table: { widths: [38, '*'], body: rows },
+                    layout: {
+                        hLineWidth: () => 0.4,
+                        vLineWidth: () => 0,
+                        hLineColor: () => '#e2e8f0',
+                        paddingTop: () => 2,
+                        paddingBottom: () => 2
+                    }
+                }
+            ]
+        };
+    });
+
+    // Чек-лист в 2 колонки
+    const checklistSaved = getSavedChecklist();
+    const checklistItems = getChecklistItems().map(it => {
+        const done = checklistSaved.includes(it.id);
+        return {
+            text: `${done ? '[✓]' : '[  ]'}  ${stripEmojiForPdf(it.text)}`,
+            fontSize: 8.3,
+            color: done ? '#64748b' : '#1e293b',
+            decoration: done ? 'lineThrough' : undefined,
+            lineHeight: 1.28,
+            margin: [0, 2, 8, 2]
+        };
+    });
+    const clLeft = [];
+    const clRight = [];
+    checklistItems.forEach((item, idx) => (idx % 2 === 0 ? clLeft : clRight).push(item));
+
+    const generatedStr = new Intl.DateTimeFormat(isEn ? 'en-GB' : 'ru-RU', { dateStyle: 'medium' }).format(new Date());
+    const dateChipVal = tripDate ? formatTripDateDisplay(tripDate) : (isEn ? 'Flexible date' : 'Дата не задана');
+
+    const docDefinition = {
+        pageSize: 'A4',
+        pageMargins: [34, 28, 34, 34],
+        footer: function (currentPage, pageCount) {
+            return {
+                margin: [34, 6, 34, 0],
+                stack: [
+                    { canvas: [{ type: 'line', x1: 0, y1: 0, x2: barWidth, y2: 0, lineWidth: 0.5, lineColor: '#cbd5e1' }], margin: [0, 0, 0, 5] },
+                    {
+                        columns: [
+                            { text: `krasnoufimsk-history.site/planner.html • ${generatedStr}`, fontSize: 7.5, color: '#94a3b8' },
+                            { text: `${currentPage} / ${pageCount}`, alignment: 'right', fontSize: 7.5, color: '#94a3b8' }
+                        ]
+                    }
+                ]
+            };
+        },
+        content: [
+            // Акцентная верхняя плашка-шапка
+            {
+                table: {
+                    widths: ['*', 76],
+                    body: [[
+                        {
+                            fillColor: pal.soft,
+                            margin: [12, 10, 10, 10],
+                            stack: [
+                                { text: isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRAVEL DOSSIER' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • ПЕРСОНАЛЬНЫЙ МАРШРУТ', fontSize: 7.8, bold: true, color: pal.accent, margin: [0, 0, 0, 3] },
+                                { text: isEn ? `Trip Plan & Budget from ${cityName}` : `План поездки и смета: ${cityName} → Красноуфимск`, fontSize: 15.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 4] },
+                                { text: `${isEn ? 'Distance' : 'Расстояние'}: ~${city.distKm} ${isEn ? 'km' : 'км'} • ${tripDays} ${isEn ? 'days' : 'дн.'} • ${tripPersons} ${isEn ? 'pers.' : 'чел.'} • ${dateChipVal} • ${isEn ? 'UTC+5 (MSK+2)' : 'МСК+2 (UTC+5)'}`, fontSize: 8.6, color: '#334155', margin: [0, 0, 0, 2] },
+                                ...(airportText ? [{ text: `${isEn ? 'Air' : 'Аэропорт'}: ${airportText}`, fontSize: 8, color: '#475569' }] : []),
+                                ...(railText ? [{ text: `${isEn ? 'Rail' : 'Вокзал'}: ${railText}`, fontSize: 8, color: '#475569' }] : [])
+                            ]
+                        },
+                        {
+                            fillColor: '#ffffff',
+                            alignment: 'center',
+                            margin: [4, 7, 6, 6],
+                            stack: [
+                                { qr: shareUrl, fit: 58, alignment: 'center' },
+                                { text: isEn ? 'Open online' : 'Смета онлайн', fontSize: 7, color: '#64748b', alignment: 'center', margin: [0, 3, 0, 0] }
+                            ]
+                        }
+                    ]]
+                },
+                layout: {
+                    hLineWidth: (i) => (i === 0 ? 2.5 : 0.8),
+                    vLineWidth: () => 0.8,
+                    hLineColor: (i) => (i === 0 ? pal.accent : pal.border),
+                    vLineColor: () => pal.border
+                },
+                margin: [0, 0, 0, 10]
+            },
+            // 3 KPI карточки
+            {
+                table: {
+                    widths: ['36%', '30%', '34%'],
+                    body: [[
+                        {
+                            fillColor: '#f8fafc',
+                            margin: [8, 7, 8, 7],
+                            stack: [
+                                { text: isEn ? 'SELECTED TRANSPORT' : 'ВЫБРАННЫЙ ТРАНСПОРТ', fontSize: 7.2, bold: true, color: '#64748b' },
+                                { text: transportTitle, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
+                                { text: transportTime, fontSize: 8, color: '#475569' }
+                            ]
+                        },
+                        {
+                            fillColor: '#f8fafc',
+                            margin: [8, 7, 8, 7],
+                            stack: [
+                                { text: isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ', fontSize: 7.2, bold: true, color: '#64748b' },
+                                { text: `${tripDays} ${isEn ? 'days' : 'дн.'} / ${tripPersons} ${isEn ? 'pers.' : 'чел.'}`, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
+                                { text: dateChipVal, fontSize: 8, color: '#475569' }
+                            ]
+                        },
+                        {
+                            fillColor: pal.soft,
+                            margin: [8, 7, 8, 7],
+                            stack: [
+                                { text: isEn ? 'TOTAL ESTIMATE' : 'ИТОГОВЫЙ БЮДЖЕТ', fontSize: 7.2, bold: true, color: pal.badgeText },
+                                { text: totalBudget, fontSize: 10.5, bold: true, color: pal.accent, margin: [0, 2, 0, 1] },
+                                { text: perPerson, fontSize: 7.8, color: '#334155' }
+                            ]
+                        }
+                    ]]
+                },
+                layout: {
+                    hLineWidth: () => 0.7,
+                    vLineWidth: () => 0.7,
+                    hLineColor: () => '#e2e8f0',
+                    vLineColor: () => '#e2e8f0'
+                },
+                margin: [0, 0, 0, 10]
+            },
+            // График структуры бюджета + таблица сметы
+            { text: isEn ? 'ESTIMATED BUDGET BREAKDOWN' : 'СТРУКТУРА И СМЕТА РАСХОДОВ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 5] },
+            ...(barCanvas.length ? [{ canvas: barCanvas, margin: [0, 0, 0, 5] }, { columns: legendColumns, margin: [0, 0, 0, 7] }] : []),
+            {
+                table: {
+                    widths: ['56%', '44%'],
+                    body: [
+                        [{ text: isEn ? 'Expense category' : 'Статья расходов', bold: true, fillColor: '#f1f5f9', color: '#0f172a', margin: [6, 5, 6, 5] }, { text: isEn ? 'Estimate' : 'Оценка', bold: true, fillColor: '#f1f5f9', color: '#0f172a', alignment: 'right', margin: [6, 5, 6, 5] }],
+                        [{ text: isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)', margin: [6, 4, 6, 4] }, { text: rowTrans, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                        [{ text: isEn ? 'Accommodation' : 'Проживание', margin: [6, 4, 6, 4] }, { text: rowHotel, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                        [{ text: isEn ? 'Food & dining' : 'Питание и кафе', margin: [6, 4, 6, 4] }, { text: rowFood, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                        [{ text: isEn ? 'Museums & exhibitions' : 'Музеи и выставки', margin: [6, 4, 6, 4] }, { text: rowMuseums, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                        [{ text: isEn ? 'Souvenirs & treats' : 'Сувениры и гостинцы', margin: [6, 4, 6, 4] }, { text: rowSouv, alignment: 'right', bold: true, margin: [6, 4, 6, 4] }],
+                        [{ text: isEn ? 'TOTAL ESTIMATE' : 'ИТОГО ПО СМЕТЕ', bold: true, fillColor: pal.soft, color: pal.badgeText, margin: [6, 5, 6, 5] }, { text: `${totalBudget} (${perPerson})`, bold: true, alignment: 'right', fillColor: pal.soft, color: pal.accent, margin: [6, 5, 6, 5] }]
+                    ]
+                },
+                layout: {
+                    hLineWidth: () => 0.5,
+                    vLineWidth: () => 0,
+                    hLineColor: () => '#e2e8f0'
+                },
+                fontSize: 8.8,
+                margin: [0, 0, 0, 12]
+            },
+            { text: isEn ? 'RECOMMENDED ITINERARY BY DAY' : 'РЕКОМЕНДУЕМАЯ ПРОГРАММА ПО ДНЯМ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 3] },
+            ...programBlocks,
+            {
+                margin: [0, 8, 0, 4],
+                unbreakable: true,
+                stack: [
+                    { text: isEn ? 'PACKING CHECKLIST' : 'ЧЕК-ЛИСТ СБОРОВ В ДОРОГУ', fontSize: 10.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 5] },
+                    {
+                        columns: [
+                            { width: '50%', stack: clLeft },
+                            { width: '50%', stack: clRight }
+                        ],
+                        columnGap: 12
+                    }
+                ]
+            },
+            { text: isEn ? 'Note: travel times and costs are preliminary estimates. Always verify carrier schedules, local museum hours and actual fares for your travel dates.' : 'Примечание: расчёты являются предварительным ориентиром. Перед покупкой уточняйте расписание транспорта, режим работы музеев и фактические тарифы на дату поездки.', fontSize: 7.8, color: '#64748b', italics: true, margin: [0, 10, 0, 0] }
+        ],
+        defaultStyle: { font: 'Roboto' }
+    };
+
+    const fileName = isEn ? 'Krasnoufimsk_Trip_Plan_EN.pdf' : 'Krasnoufimsk_Trip_Plan.pdf';
+    pdfMake.createPdf(docDefinition).download(fileName);
+    showToast(isEn ? 'PDF trip plan generated!' : 'План и смета сохранены в PDF!');
+}
+
+
+function fallbackCopy(text, toastMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast(toastMsg);
+    } catch(e) {}
+    document.body.removeChild(ta);
+}
+
+let showToastTimer = null;
+function showToast(msg) {
+    const toast = document.getElementById('toast-notify');
+    const textEl = document.getElementById('toast-text');
+    const iconEl = document.getElementById('toast-icon');
+    if (!toast || !textEl) return;
+
+    // Статус-эмодзи должен жить в отдельном слоте иконки. Раньше «✅» стоял
+    // в разметке тоста и приходил ЕЩЁ РАЗ в тексте сообщения — в итоге в
+    // уведомлении было две галочки (а при тексте «⚠️ …» — галочка с треугольником).
+    let text = String(msg == null ? '' : msg).trim();
+    let icon = '✅';
+    const lead = text.match(/^(✅|⚠️|⚠|❌|❎|⛔|ℹ️|ℹ|❗|❕|‼️|🔄|📄|📥|📎|📌|🔔)\s*/u);
+    if (lead) {
+        icon = lead[1];
+        text = text.slice(lead[0].length);
+    }
+    if (iconEl) iconEl.textContent = icon;
+    textEl.textContent = text;
+
+    toast.classList.add('show');
+    clearTimeout(showToastTimer);
+    showToastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
