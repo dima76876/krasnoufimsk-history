@@ -36,38 +36,165 @@ jobs:
               print(f'PASS: {file} tags balanced successfully')
           PY
 
-      - name: Verify Manifest, SW, JS Syntax, and SEO Assets
+      - name: Verify Manifest, CSP, Bundles, SW, JS Syntax, and SEO Assets
         run: |
           python - <<'PY'
-          import os, json, re, shutil, subprocess
-          required = ['sw.js', 'manifest.json', 'sitemap.xml', 'robots.txt', 'CNAME', '404.html', 'assets/shared.css', 'assets/shared.js', 'assets/index-data.js', 'assets/index.css', 'assets/index.js', 'assets/planner.css', 'assets/planner.js', 'assets/fonts.css', 'assets/fonts/inter-cyrillic-wght-normal.woff2', 'assets/fonts/playfair-display-cyrillic-wght-normal.woff2', 'assets/maps/krasnoufimsk.pmtiles', 'assets/maps/krasnoufimsk.pmtiles.base64.js', 'vendor/leaflet.css', 'vendor/leaflet.js', 'vendor/protomaps-leaflet.js', 'vendor/pmtiles.js', 'vendor/pdfmake.min.js', 'vendor/vfs_fonts.js']
-          for r in required:
-              assert os.path.exists(r), f'Missing {r}'
+          import base64, hashlib, json, os, re, shutil, subprocess, tempfile
+
+          required = [
+              'sw.js', 'manifest.json', 'sitemap.xml', 'robots.txt', 'CNAME', '404.html', 'README.md',
+              'assets/shared.css', 'assets/shared.js', 'assets/shared.min.js', 'assets/404.js',
+              'assets/index-data.js', 'assets/index-data.min.js', 'assets/index.js', 'assets/index.min.js',
+              'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/index.css', 'assets/index.min.css',
+              'assets/index-print.css', 'assets/sights-map-theme.css', 'assets/sights-map-theme.min.css',
+              'assets/planner.css', 'assets/planner.min.css', 'assets/planner-print.css', 'assets/planner-print.min.css',
+              'assets/planner.js', 'assets/planner.min.js', 'assets/fonts.css',
+              'assets/fonts/inter-cyrillic-wght-normal.woff2', 'assets/fonts/inter-ruble-wght-normal.woff2',
+              'assets/fonts/playfair-display-cyrillic-wght-normal.woff2',
+              'assets/maps/krasnoufimsk.pmtiles', 'assets/maps/krasnoufimsk.pmtiles.base64.js',
+              'vendor/leaflet.css', 'vendor/leaflet.js', 'vendor/protomaps-leaflet.js', 'vendor/pmtiles.js',
+              'vendor/pdfmake.min.js', 'vendor/vfs_fonts.js'
+          ]
+          for path in required:
+              assert os.path.exists(path), f'Missing {path}'
+
+          removed = [
+              'assets/boot.js', 'assets/boot.min.js', 'assets/boot-head.js', 'assets/boot-head.min.js',
+              'assets/planner-hubs.js', 'assets/planner-hubs.min.js',
+              'assets/planner-map.js', 'assets/planner-map.min.js',
+              'assets/planner-export.js', 'assets/planner-export.min.js',
+              'assets/sights-map-theme.js', 'assets/sights-map-theme.min.js'
+          ]
+          for path in removed:
+              assert not os.path.exists(path), f'Redundant small module remains: {path}'
+
           with open('manifest.json', 'r', encoding='utf-8') as f:
-              m = json.load(f)
-          assert m.get('name'), 'Manifest missing name'
-          assert m.get('short_name'), 'Manifest missing short_name'
-          assert m.get('start_url'), 'Manifest missing start_url'
-          assert m.get('icons'), 'Manifest missing icons'
+              manifest = json.load(f)
+          assert manifest.get('name') and manifest.get('short_name')
+          assert manifest.get('start_url') and manifest.get('icons')
+
+          pages = {}
+          for filename in ['index.html', 'planner.html', '404.html']:
+              with open(filename, 'r', encoding='utf-8') as f:
+                  pages[filename] = f.read()
+              for tag in ['div', 'section', 'nav', 'header', 'footer']:
+                  opened = len(re.findall(rf'<{tag}\b', pages[filename], re.I))
+                  closed = len(re.findall(rf'</{tag}>', pages[filename], re.I))
+                  assert opened == closed, f'{filename}: <{tag}> mismatch: open={opened}, close={closed}'
+
+          bootstrap_bodies = []
+          bootstrap_hash = None
+          for filename, page_name in [('index.html', 'index'), ('planner.html', 'planner'), ('404.html', '404')]:
+              pattern = rf'<script\b(?=[^>]*\bdata-page="{page_name}")(?![^>]*\bsrc=)[^>]*>(.*?)</script>'
+              matches = re.findall(pattern, pages[filename], re.S | re.I)
+              assert len(matches) == 1, f'{filename}: expected exactly one inline early bootstrap'
+              body = matches[0]
+              bootstrap_bodies.append(body)
+              digest = 'sha256-' + base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode('ascii')
+              if bootstrap_hash is None:
+                  bootstrap_hash = digest
+              assert digest == bootstrap_hash, 'Inline bootstrap content differs between pages'
+              meta = re.search(r'<meta\b(?=[^>]*http-equiv="Content-Security-Policy")[^>]*>', pages[filename], re.I)
+              assert meta, f'{filename}: CSP meta tag missing'
+              csp_match = re.search(r'\bcontent="([^"]+)"', meta.group(0), re.I)
+              assert csp_match, f'{filename}: CSP content missing'
+              script_src = re.search(r'(?:^|;)\s*script-src\s+([^;]+)', csp_match.group(1))
+              assert script_src and bootstrap_hash in script_src.group(1), f'{filename}: inline bootstrap CSP hash missing'
+              assert "'unsafe-inline'" not in script_src.group(1), f'{filename}: script-src must not use unsafe-inline'
+          assert all(key in bootstrap_bodies[0] for key in ['data-boot-season', 'data-boot-theme', 'data-pl-lang'])
+          with open('_headers', 'r', encoding='utf-8') as f:
+              headers = f.read()
+          header_csp = next((line for line in headers.splitlines() if line.strip().startswith('Content-Security-Policy:')), '')
+          assert bootstrap_hash in header_csp, 'Platform CSP header does not authorize the inline bootstrap hash'
+          assert "'unsafe-inline'" not in re.search(r'script-src\s+([^;]+)', header_csp).group(1)
+
+          def script_sources(html):
+              return re.findall(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*>', html, re.I)
+
+          index_sources = script_sources(pages['index.html'])
+          planner_sources = script_sources(pages['planner.html'])
+          error_sources = script_sources(pages['404.html'])
+          assert 'assets/shared.min.js?v=227' in index_sources and 'assets/shared.min.js?v=227' in planner_sources
+          assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
+          assert 'assets/index-data.min.js?v=227' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=227' in index_sources
+          assert 'assets/planner.min.js?v=227' in planner_sources, 'Planner must use its consolidated bundle'
+          assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
+          assert not any('index-quiz' in src for src in index_sources), 'Quiz must remain lazily loaded'
+          assert error_sources.count('/assets/404.js?v=227') == 1, '404 page should load its script once'
+          for filename in pages:
+              html = pages[filename]
+              assert 'boot-head' not in html and 'boot.min.js' not in html
+              assert 'sights-map-theme.min.js' not in html
+          assert 'assets/sights-map-theme.min.css?v=227' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=227' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          font_block = re.search(r"const FONT_FILES\s*=\s*\[(.*?)\];", sw_text, re.S)
-          core_block = re.search(r"const CORE\s*=\s*\[(.*?)\];", sw_text, re.S)
-          assert font_block and core_block, 'Could not parse FONT_FILES or CORE in sw.js'
+          assert "const CACHE = 'kuf-history-v227-20261219'" in sw_text
+          assert 'self.skipWaiting()' in sw_text and 'self.clients.claim()' in sw_text
+          assert "cache: 'no-cache'" in sw_text and 'NAVIGATION_TIMEOUT_MS = 3000' in sw_text
+          assert "request.mode === 'navigate'" in sw_text and 'networkFirstDocument(request, url, finishBackground)' in sw_text
+          assert 'async function cacheFirst(request, finishBackground)' in sw_text
+          assert "'/assets/shared.min.js'" in sw_text and "'/assets/planner.min.js'" in sw_text
+          assert 'boot-head.min.js' not in sw_text and 'planner-map.min.js' not in sw_text
+          core_block = re.search(r'const CORE\s*=\s*\[(.*?)\];', sw_text, re.S)
+          font_block = re.search(r'const FONT_FILES\s*=\s*\[(.*?)\];', sw_text, re.S)
+          assert core_block and font_block, 'Could not parse FONT_FILES or CORE in sw.js'
+          assert 'index-data.min.js' not in core_block.group(1) and 'index-quiz.min.js' not in core_block.group(1), 'Lazy modules must not be precached'
           fonts = re.findall(r"'([^']+)'", font_block.group(1))
-          core_paths = [p for p in re.findall(r"'(/[^']*)'", core_block.group(1)) if p != '/']
-          for fp in [f"assets/fonts/{fn}" for fn in fonts] + [p.lstrip('/') for p in core_paths]:
-              assert os.path.exists(fp), f'Missing sw.js CORE file: {fp}'
+          core_paths = [path for path in re.findall(r"'(/[^']*)'", core_block.group(1)) if path != '/']
+          for path in [f'assets/fonts/{name}' for name in fonts] + [name.lstrip('/') for name in core_paths]:
+              assert os.path.exists(path), f'Missing sw.js CORE file: {path}'
 
-          for css_file in ['assets/shared.css', 'assets/index.css', 'assets/planner.css']:
+          with open('assets/shared.js', 'r', encoding='utf-8') as f:
+              shared_text = f.read()
+          assert 'navigator.serviceWorker.register' in shared_text and 'hidePreloader' in shared_text
+          boot_text = shared_text.split('ОБЩИЕ СКРИПТЫ:', 1)[0]
+          assert 'window.location.reload' not in boot_text and 'controllerchange' not in boot_text
+          assert 'SIGHTS_MAP_FLAVOR_LIGHT' in shared_text and 'SIGHTS_MAP_FLAVOR_DARK' in shared_text
+          assert 'window.KufSightsMapTheme' in shared_text and 'createBaseLayer' in shared_text
+
+          with open('assets/planner.js', 'r', encoding='utf-8') as f:
+              planner_text = f.read()
+          assert 'function calculateHaversineKm' in planner_text
+          assert 'planner-map-viewer' in planner_text and 'copyToClipboard' in planner_text
+          assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
+          assert 'assets/index-data.min.js?v=227' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
+
+          with open('assets/index.js', 'r', encoding='utf-8') as f:
+              index_text = f.read()
+          assert 'catalogCardDeepLink' in index_text and 'syncMap: !catalogCardDeepLink' in index_text
+          assert "assets/index-quiz.min.js?v=227" in index_text, 'Quiz must be loaded through its demand loader'
+          with open('assets/sights-map-theme.css', 'r', encoding='utf-8') as f:
+              map_css = f.read()
+          assert ':is(#sights-leaflet-map, #planner-sights-map)' in map_css
+          assert '#planner-sights-map .leaflet-popup-content a.planner-map-popup-btn' in map_css
+          assert 'color: #ffffff !important;' in map_css
+
+          for css_file in ['assets/shared.css', 'assets/index.css', 'assets/planner.css', 'assets/sights-map-theme.css', 'assets/planner-print.css']:
               with open(css_file, 'r', encoding='utf-8') as f:
                   css = f.read()
               assert css.count('{') == css.count('}'), f'{css_file}: unmatched CSS braces'
 
-          if shutil.which('node'):
-              for js_file in ['sw.js', 'assets/shared.js', 'assets/index-data.js', 'assets/index.js', 'assets/planner.js']:
-                  subprocess.run(['node', '--check', js_file], check=True)
+          for css_file in ['assets/index.min.css', 'assets/planner.min.css', 'assets/sights-map-theme.min.css', 'assets/planner-print.min.css']:
+              with open(css_file, 'r', encoding='utf-8') as f:
+                  css = f.read()
+              assert not re.search(r'\bNaN(?:s)?\b', css, re.I), f'{css_file}: invalid NaN CSS token from minification'
 
-          print(f'PASS: All manifest, SEO, CSS, JS, and {len(fonts) + len(core_paths)} sw.js CORE files verified!')
+          if shutil.which('node'):
+              js_files = [
+                  'sw.js', 'assets/404.js', 'assets/shared.js', 'assets/shared.min.js',
+                  'assets/index-data.js', 'assets/index-data.min.js', 'assets/index.js', 'assets/index.min.js',
+                  'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/planner.js', 'assets/planner.min.js'
+              ]
+              for js_file in js_files:
+                  subprocess.run(['node', '--check', js_file], check=True)
+              with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8') as f:
+                  f.write(bootstrap_bodies[0])
+                  f.flush()
+                  subprocess.run(['node', '--check', f.name], check=True)
+
+          print(f'PASS: HTML/CSP, merged bundles, lazy modules, manifest, CSS, JS and {len(fonts) + len(core_paths)} SW CORE files verified')
           PY
