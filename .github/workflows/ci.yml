@@ -43,12 +43,12 @@ jobs:
 
           required = [
               'sw.js', 'manifest.json', 'sitemap.xml', 'robots.txt', 'CNAME', '404.html', 'README.md',
-              'assets/shared.css', 'assets/shared.js', 'assets/shared.min.js', 'assets/404.js',
+              'assets/shared.css', 'assets/shared.min.css', 'assets/shared.js', 'assets/shared.min.js',
               'assets/index-data.js', 'assets/index-data.min.js', 'assets/index.js', 'assets/index.min.js',
-              'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/index.css', 'assets/index.min.css',
+              'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/index.css', 'assets/index.min.css', 'assets/index-v228.min.css',
               'assets/index-print.css', 'assets/sights-map-theme.css', 'assets/sights-map-theme.min.css',
               'assets/planner.css', 'assets/planner.min.css', 'assets/planner-print.css', 'assets/planner-print.min.css',
-              'assets/planner.js', 'assets/planner.min.js', 'assets/fonts.css',
+              'assets/planner.js', 'assets/planner.min.js',
               'assets/fonts/inter-cyrillic-wght-normal.woff2', 'assets/fonts/inter-ruble-wght-normal.woff2',
               'assets/fonts/playfair-display-cyrillic-wght-normal.woff2',
               'assets/maps/krasnoufimsk.pmtiles', 'assets/maps/krasnoufimsk.pmtiles.base64.js',
@@ -57,13 +57,16 @@ jobs:
           ]
           for path in required:
               assert os.path.exists(path), f'Missing {path}'
+          versioned_index_css = sorted(name for name in os.listdir('assets') if re.fullmatch(r'index-v\d+\.min\.css', name))
+          assert versioned_index_css == ['index-v228.min.css'], f'Keep only the current catalog CSS alias in a clean package: {versioned_index_css}'
 
           removed = [
               'assets/boot.js', 'assets/boot.min.js', 'assets/boot-head.js', 'assets/boot-head.min.js',
               'assets/planner-hubs.js', 'assets/planner-hubs.min.js',
               'assets/planner-map.js', 'assets/planner-map.min.js',
               'assets/planner-export.js', 'assets/planner-export.min.js',
-              'assets/sights-map-theme.js', 'assets/sights-map-theme.min.js'
+              'assets/sights-map-theme.js', 'assets/sights-map-theme.min.js',
+              'assets/fonts.css', 'assets/404.js'
           ]
           for path in removed:
               assert not os.path.exists(path), f'Redundant small module remains: {path}'
@@ -90,6 +93,12 @@ jobs:
               assert len(matches) == 1, f'{filename}: expected exactly one inline early bootstrap'
               body = matches[0]
               bootstrap_bodies.append(body)
+              if filename in ('index.html', 'planner.html'):
+                  bootstrap_match = re.search(pattern, pages[filename], re.S | re.I)
+                  early_theme_style = re.search(r'<style id="kuf-theme-first-paint">(.*?)</style>', pages[filename], re.S | re.I)
+                  assert bootstrap_match and early_theme_style and 0 <= early_theme_style.start() - bootstrap_match.end() <= 32, f'{filename}: dark canvas fallback must immediately follow the synchronous bootstrap'
+                  assert 'html[data-boot-theme="dark"]' in early_theme_style.group(1)
+                  assert 'background-color: #0b1324;' in early_theme_style.group(1) and 'color-scheme: dark;' in early_theme_style.group(1)
               digest = 'sha256-' + base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode('ascii')
               if bootstrap_hash is None:
                   bootstrap_hash = digest
@@ -102,10 +111,20 @@ jobs:
               assert script_src and bootstrap_hash in script_src.group(1), f'{filename}: inline bootstrap CSP hash missing'
               assert "'unsafe-inline'" not in script_src.group(1), f'{filename}: script-src must not use unsafe-inline'
           assert all(key in bootstrap_bodies[0] for key in ['data-boot-season', 'data-boot-theme', 'data-pl-lang'])
+          inline_404_match = re.search(r'<script\b[^>]*\bid="kuf-404-inline"[^>]*>(.*?)</script>', pages['404.html'], re.S | re.I)
+          assert inline_404_match, '404 page must contain its inlined controller script'
+          inline_404_body = inline_404_match.group(1)
+          inline_404_hash = 'sha256-' + base64.b64encode(hashlib.sha256(inline_404_body.encode('utf-8')).digest()).decode('ascii')
+          assert not re.search(r'<script\b[^>]*\bsrc="[^"]*assets/404\.js', pages['404.html'], re.I), '404 controller must not be loaded as an external file'
+          error_csp_meta = re.search(r'<meta\b(?=[^>]*http-equiv="Content-Security-Policy")[^>]*>', pages['404.html'], re.I)
+          error_csp_content = re.search(r'\bcontent="([^"]+)"', error_csp_meta.group(0), re.I)
+          error_script_src = re.search(r'(?:^|;)\s*script-src\s+([^;]+)', error_csp_content.group(1))
+          assert error_script_src and inline_404_hash in error_script_src.group(1), '404 inline controller CSP hash missing'
           with open('_headers', 'r', encoding='utf-8') as f:
               headers = f.read()
           header_csp = next((line for line in headers.splitlines() if line.strip().startswith('Content-Security-Policy:')), '')
           assert bootstrap_hash in header_csp, 'Platform CSP header does not authorize the inline bootstrap hash'
+          assert inline_404_hash in header_csp, 'Platform CSP header does not authorize the inlined 404 controller'
           assert "'unsafe-inline'" not in re.search(r'script-src\s+([^;]+)', header_csp).group(1)
 
           def script_sources(html):
@@ -114,24 +133,32 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=227' in index_sources and 'assets/shared.min.js?v=227' in planner_sources
+          assert 'assets/shared.min.js?v=228' in index_sources and 'assets/shared.min.js?v=228' in planner_sources
+          assert 'assets/shared.min.css?v=228' in pages['index.html'] and 'assets/shared.min.css?v=228' in pages['planner.html']
+          assert 'assets/index-v228.min.css?v=228' in pages['index.html'] and 'assets/index.min.css?v=228' not in pages['index.html'], 'Index CSS must use a new URL path to bypass old service-worker cache entries'
+          assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
-          assert 'assets/index-data.min.js?v=227' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=227' in index_sources
-          assert 'assets/planner.min.js?v=227' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index-data.min.js?v=228' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=228' in index_sources
+          assert 'assets/planner.min.js?v=228' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
+          assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
           assert not any('index-quiz' in src for src in index_sources), 'Quiz must remain lazily loaded'
-          assert error_sources.count('/assets/404.js?v=227') == 1, '404 page should load its script once'
+          assert not any('/assets/404.js' in src for src in error_sources), '404 controller must be inline, not external'
           for filename in pages:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=227' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=227' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=228' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=228' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v227-20261219'" in sw_text
+          assert "const CACHE = 'kuf-history-v228-20261219'" in sw_text
+          assert 'fonts.css' not in sw_text and '404.js' not in sw_text
+          assert "'/assets/shared.min.css'" in sw_text
+          assert "'/assets/index-v228.min.css'" in sw_text, 'The current versioned catalog stylesheet must be precached by the service worker'
           assert 'self.skipWaiting()' in sw_text and 'self.clients.claim()' in sw_text
           assert "cache: 'no-cache'" in sw_text and 'NAVIGATION_TIMEOUT_MS = 3000' in sw_text
           assert "request.mode === 'navigate'" in sw_text and 'networkFirstDocument(request, url, finishBackground)' in sw_text
@@ -154,47 +181,110 @@ jobs:
           assert 'window.location.reload' not in boot_text and 'controllerchange' not in boot_text
           assert 'SIGHTS_MAP_FLAVOR_LIGHT' in shared_text and 'SIGHTS_MAP_FLAVOR_DARK' in shared_text
           assert 'window.KufSightsMapTheme' in shared_text and 'createBaseLayer' in shared_text
+          assert "document.documentElement.setAttribute('data-boot-theme', isDark ? 'dark' : 'light')" in shared_text, 'The root theme attribute must follow initial theme application'
+          assert "document.documentElement.setAttribute('data-boot-theme', val)" in shared_text, 'The early dark-canvas rule must stop applying when the user switches back to light mode'
 
           with open('assets/planner.js', 'r', encoding='utf-8') as f:
               planner_text = f.read()
           assert 'function calculateHaversineKm' in planner_text
           assert 'planner-map-viewer' in planner_text and 'copyToClipboard' in planner_text
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
-          assert 'assets/index-data.min.js?v=227' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'assets/index-data.min.js?v=228' in planner_text, 'Planner should fetch map data only when its map opens'
           assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
+          assert 'PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26' in planner_text and 'PLANNER_MAP_DETAIL_MARKER_SIZE = 36' in planner_text
+          assert 'riseOnHover: true' in planner_text and 'riseOffset: 1400' in planner_text
+          assert 'function handlePlannerMarkerClick' in planner_text
+          assert not any(token in planner_text for token in ['clusterLayer', 'map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
+          assert "'.planner-hero'" not in planner_text, 'The first-screen planner hero must not wait for the scroll reveal observer'
+          with open('assets/planner.css', 'r', encoding='utf-8') as f:
+              planner_css = f.read()
+          assert 'plannerHeroTitleIn' in planner_css and 'plannerHeroTextIn' in planner_css
+          assert 'animation: plannerHeroTitleIn 0.8s ease-out;' in planner_css
+          assert 'animation: plannerHeroTextIn 0.8s ease-out;' in planner_css
 
           with open('assets/index.js', 'r', encoding='utf-8') as f:
               index_text = f.read()
           assert 'catalogCardDeepLink' in index_text and 'syncMap: !catalogCardDeepLink' in index_text
-          assert "assets/index-quiz.min.js?v=227" in index_text, 'Quiz must be loaded through its demand loader'
+          assert "assets/index-quiz.min.js?v=228" in index_text, 'Quiz must be loaded through its demand loader'
+          assert 'SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 26' in index_text and 'SIGHTS_MAP_DETAIL_MARKER_SIZE = 36' in index_text
+          assert 'riseOnHover: true' in index_text and 'riseOffset: 1400' in index_text
+          assert not any(token in index_text for token in ['sightsClustersLayer', 'map-marker-cluster', 'syncSightsMapClusters', 'SIGHTS_MAP_CLUSTER_RADIUS'])
+          assert "frame.classList.toggle('is-map-loading', Boolean(state))" in index_text, 'Fullscreen map button visibility must follow the map load overlay'
+          assert 'if (zoomButton) zoomButton.hidden = Boolean(state);' in index_text, 'Zoom button must stay hidden throughout loading/error states'
+          assert '<div class="sights-leaflet-frame is-map-loading">' in pages['index.html'], 'Map frame must start in the loading state'
+          assert 'class="sights-map-zoom-btn" id="sights-map-zoom-open" hidden' in pages['index.html'], 'Zoom button must start hidden before styles/scripts load'
+          with open('assets/index.css', 'r', encoding='utf-8') as f:
+              index_css = f.read()
+          assert '.sights-map-zoom-btn[hidden]' in index_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_css
+          assert '.sights-cat-tab:not(.active):not(:disabled)' in index_css and 'var(--season-bright, var(--main-color))' in index_css
+          assert 'border: 1.5px solid color-mix(in srgb, var(--season-bright, var(--main-color)) 70%, #0f172a) !important;' in index_css, 'Dark mobile outline should be less luminous while retaining contrast'
+          desktop_filter_css = index_css.split('/* v228:', 1)[0]
+          assert 'background: #ffffff !important;' in desktop_filter_css and 'background: rgba(255, 255, 255, 0.10) !important;' in desktop_filter_css, 'Desktop should retain its previous light/dark resting styles'
+          assert '@media (max-width: 768px), (hover: none) and (pointer: coarse) {' in index_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)' in index_css, 'Persistent reference styling should cover narrow/touch screens only'
+          assert 'font-weight: 700 !important;' in index_css, 'Inactive mobile filter labels should remain clearly readable'
+          assert '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) > span:not(.cat-filter-ico)' in index_css, 'Force contrast directly on the visible mobile label spans'
+          assert 'z-index: 40;' in index_css and 'z-index: 41 !important;' in index_css, 'Lift mobile filters above surrounding overlays'
+          assert index_css.count('color-mix(in srgb, var(--main-color) 20%, #ffffff)') >= 2, 'Mobile base and hover should use the same reference light color'
+          assert 'box-shadow: 0 8px 18px var(--accent-glow)' in index_css and 'box-shadow: 0 10px 22px var(--accent-glow)' in index_css and 'transform: translateY(-1px)' in index_css, 'Hover should add only a subtle shadow/lift on mobile'
+          assert index_css.count('color-mix(in srgb, var(--main-color) 36%, #0f172a)') >= 2, 'Dark mobile base and hover should use the same reference color'
+          assert 'box-shadow: 0 9px 22px var(--accent-glow)' in index_css and 'box-shadow: 0 11px 26px var(--accent-glow)' in index_css, 'Dark hover should only increase shadow/lift'
+          assert '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)' in index_css, 'Narrow screens need the high-specificity persistent filter style'
+          with open('assets/index.min.css', 'r', encoding='utf-8') as f:
+              index_min_css = f.read()
+          assert '.sights-map-zoom-btn[hidden]' in index_min_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_min_css, 'Built CSS must preserve the fully hidden map-button state'
+          assert '@media (max-width:768px)' in index_min_css and '(hover:none) and (pointer:coarse)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)>span:not(.cat-filter-ico)' in index_min_css and 'color-mix(in srgb,var(--main-color) 20%,#fff)' in index_min_css and 'font-weight:700!important' in index_min_css and 'z-index:41!important' in index_min_css and 'opacity:1!important' in index_min_css and 'color-mix(in srgb,var(--season-bright,var(--main-color)) 70%,#0f172a)' in index_min_css, 'Built CSS must force vivid labels and use a softer dark-mode outline on narrow/touch screens'
+          with open('assets/index-v228.min.css', 'r', encoding='utf-8') as f:
+              versioned_index_min_css = f.read()
+          assert versioned_index_min_css == index_min_css, 'Versioned catalog CSS must be identical to the built stylesheet'
+          with open('assets/index.min.js', 'r', encoding='utf-8') as f:
+              index_min_js = f.read()
+          assert 'is-map-loading' in index_min_js and '.hidden=' in index_min_js, 'Built JS must synchronize the map button with the overlay'
+          assert 'map-marker-cluster' not in index_min_js, 'Built main map bundle must not emit numeric marker clusters'
+          with open('assets/planner.min.js', 'r', encoding='utf-8') as f:
+              planner_min_js = f.read()
+          assert not any(token in planner_min_js for token in ['map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
           with open('assets/sights-map-theme.css', 'r', encoding='utf-8') as f:
               map_css = f.read()
+          assert '.custom-map-pin--overview' in map_css and 'width: 26px;' in map_css and 'height: 26px;' in map_css
+          assert 'width: 36px;' in map_css and 'height: 36px;' in map_css
+          assert not any(token in map_css for token in ['map-marker-cluster', 'map-cluster-popup', 'map-cluster-item'])
+          with open('assets/sights-map-theme.min.css', 'r', encoding='utf-8') as f:
+              map_min_css = f.read()
+          assert not any(token in map_min_css for token in ['map-marker-cluster', 'map-cluster-popup', 'map-cluster-item'])
           assert ':is(#sights-leaflet-map, #planner-sights-map)' in map_css
           assert '#planner-sights-map .leaflet-popup-content a.planner-map-popup-btn' in map_css
           assert 'color: #ffffff !important;' in map_css
+
+          with open('assets/shared.css', 'r', encoding='utf-8') as f:
+              shared_css = f.read()
+          with open('assets/shared.min.css', 'r', encoding='utf-8') as f:
+              shared_min_css = f.read()
+          assert shared_css.count('@font-face') == 11, 'All local font-face rules must live in shared.css'
+          assert shared_min_css.count('@font-face') == 11, 'The built shared.min.css must retain all local fonts'
 
           for css_file in ['assets/shared.css', 'assets/index.css', 'assets/planner.css', 'assets/sights-map-theme.css', 'assets/planner-print.css']:
               with open(css_file, 'r', encoding='utf-8') as f:
                   css = f.read()
               assert css.count('{') == css.count('}'), f'{css_file}: unmatched CSS braces'
 
-          for css_file in ['assets/index.min.css', 'assets/planner.min.css', 'assets/sights-map-theme.min.css', 'assets/planner-print.min.css']:
+          for css_file in ['assets/shared.min.css', 'assets/index.min.css', 'assets/index-v228.min.css', 'assets/planner.min.css', 'assets/sights-map-theme.min.css', 'assets/planner-print.min.css']:
               with open(css_file, 'r', encoding='utf-8') as f:
                   css = f.read()
               assert not re.search(r'\bNaN(?:s)?\b', css, re.I), f'{css_file}: invalid NaN CSS token from minification'
 
           if shutil.which('node'):
               js_files = [
-                  'sw.js', 'assets/404.js', 'assets/shared.js', 'assets/shared.min.js',
+                  'sw.js', 'assets/shared.js', 'assets/shared.min.js',
                   'assets/index-data.js', 'assets/index-data.min.js', 'assets/index.js', 'assets/index.min.js',
                   'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/planner.js', 'assets/planner.min.js'
               ]
               for js_file in js_files:
                   subprocess.run(['node', '--check', js_file], check=True)
-              with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8') as f:
-                  f.write(bootstrap_bodies[0])
-                  f.flush()
-                  subprocess.run(['node', '--check', f.name], check=True)
+              for js_body in [bootstrap_bodies[0], inline_404_body]:
+                  with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8') as f:
+                      f.write(js_body)
+                      f.flush()
+                      subprocess.run(['node', '--check', f.name], check=True)
 
           print(f'PASS: HTML/CSP, merged bundles, lazy modules, manifest, CSS, JS and {len(fonts) + len(core_paths)} SW CORE files verified')
           PY
