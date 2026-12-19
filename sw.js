@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-19) */
-const CACHE = 'kuf-history-v227-20261219';
+const CACHE = 'kuf-history-v228-20261219';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const FONT_FILES = [
@@ -18,10 +18,9 @@ const FONT_FILES = [
 const CORE = [
   '/', '/index.html', '/planner.html', '/404.html', '/manifest.json',
   '/images/favicon.ico', '/images/favicon.png', '/images/icon-512.png', '/images/apple-touch-icon.png',
-  '/assets/fonts.css',
   ...FONT_FILES.map(file => `/assets/fonts/${file}`),
-  '/assets/shared.css', '/assets/index.min.css', '/assets/index-print.css', '/assets/planner.min.css', '/assets/planner-print.min.css', '/assets/sights-map-theme.min.css',
-  '/assets/404.js', '/assets/shared.min.js', '/assets/index.min.js', '/assets/planner.min.js',
+  '/assets/shared.min.css', '/assets/index.min.css', '/assets/index-v228.min.css', '/assets/index-print.css', '/assets/planner.min.css', '/assets/planner-print.min.css', '/assets/sights-map-theme.min.css',
+  '/assets/shared.min.js', '/assets/index.min.js', '/assets/planner.min.js',
   '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/qr_code_github.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
   '/images/unsplash-960.webp', '/images/bg_winter-960.webp', '/images/bg_spring-960.webp', '/images/bg_summer-960.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
@@ -35,9 +34,9 @@ self.addEventListener('install', event => {
     // Остальные неизменённые файлы можно получить из HTTP-кэша браузера.
     const refreshedCoreAssets = new Set([
       '/', '/index.html', '/planner.html', '/404.html', '/manifest.json',
-      '/assets/fonts.css', '/assets/shared.css', '/assets/index.min.css', '/assets/index-print.css',
+      '/assets/shared.min.css', '/assets/index.min.css', '/assets/index-v228.min.css', '/assets/index-print.css',
       '/assets/planner.min.css', '/assets/planner-print.min.css', '/assets/sights-map-theme.min.css',
-      '/assets/404.js', '/assets/shared.min.js',
+      '/assets/shared.min.js',
       '/assets/index.min.js', '/assets/planner.min.js',
       '/images/favicon.ico', '/images/favicon.png', '/images/icon-512.png', '/images/apple-touch-icon.png',
       '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/qr_code_github.png',

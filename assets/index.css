@@ -1359,6 +1359,7 @@
 
         .intro-card h2 {
             font-size: clamp(26px, 4vw, 36px);
+            line-height: 1.2;
             font-weight: 900;
             color: var(--main-color);
             margin-bottom: 20px;
@@ -1371,7 +1372,7 @@
             color: var(--text-muted);
             text-align: justify;
             line-height: 1.85;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .season-switch-box {
@@ -3155,6 +3156,12 @@
             opacity: 0.82;
             box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.55);
             transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* Keep the fullscreen control out of sight and out of the tab order until the base layer is ready. */
+        .sights-map-zoom-btn[hidden],
+        .sights-leaflet-frame.is-map-loading .sights-map-zoom-btn {
+            display: none;
         }
 
         .sights-map-zoom-btn:hover,
@@ -5131,6 +5138,10 @@
                 padding: 0 14px;
             }
 
+            .intro-card p {
+                margin-bottom: 18px;
+            }
+
             .intro-card,
             .event-card,
             .quiz-card {
@@ -6797,7 +6808,7 @@
             border: 2.5px solid var(--main-color);
             border-radius: 50%;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             cursor: pointer;
@@ -6805,7 +6816,7 @@
 
         .custom-map-pin:hover {
             transform: scale(1.22);
-            border-color: #d97706;
+            border-color: var(--season-bright, var(--main-color));
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
             z-index: 9999 !important;
         }
@@ -8772,6 +8783,22 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
     margin-inline: auto;
     text-align: center;
 }
+
+/* Section headings and their kicker badges paint above ambient glow/backplate layers. */
+.sights-header,
+.routes-header {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.sights-header .sights-badge,
+.routes-header .routes-badge {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    box-sizing: border-box;
+}
 /* На сенсорных устройствах убираем подсказку клавиш ← → в футере карточки эпохи. */
 @media (hover: none), (pointer: coarse), (max-width: 900px) {
     .card-nav-status,
@@ -9045,10 +9072,9 @@ body.dark-theme .map-filter-btn:hover:not(.active),
    [16. ПЛАВНОСТЬ: ПЕРЕКЛЮЧЕНИЕ СЕЗОНА И ОКНО ПРОГНОЗА
    ========================================================================== */
 
-/* Заголовок интро: резервируем две строки, чтобы блок не прыгал,
-   если в каком-то сезоне или языке текста окажется меньше. */
+/* Заголовок интро не резервирует пустую строку: высота следует за реальным текстом. */
 #intro-heading {
-    min-height: 3.4em;
+    min-height: 0;
 }
 
 /* Окно прогноза на телефоне: убираем полноэкранное размытие подложки —
@@ -9527,5 +9553,71 @@ body.dark-theme .quiz-levels-btn:focus-visible,
     .quiz-levels-btn-arrow,
     .quiz-dot {
         transition: none;
+    }
+}
+
+
+/* v228: keep the dark-theme outline vivid enough to see, but less luminous.
+   The narrow/touch hover treatment and desktop styles stay unchanged. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    #sights-cat-filter-tabs {
+        position: relative;
+        z-index: 40;
+        isolation: isolate;
+    }
+    #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) {
+        position: relative !important;
+        z-index: 41 !important;
+        opacity: 1 !important;
+        background: color-mix(in srgb, var(--main-color) 20%, #ffffff) !important;
+        border: 1.5px solid var(--main-color) !important;
+        color: var(--main-color) !important;
+        font-weight: 700 !important;
+        box-shadow: 0 8px 18px var(--accent-glow),
+            0 0 0 1px color-mix(in srgb, var(--main-color) 28%, transparent) !important;
+    }
+    #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) > span:not(.cat-filter-ico) {
+        color: var(--main-color) !important;
+        opacity: 1 !important;
+        font-weight: 700 !important;
+    }
+    #sights-cat-filter-tabs .sights-cat-tab:hover:not(.active):not(:disabled) {
+        background: color-mix(in srgb, var(--main-color) 20%, #ffffff) !important;
+        box-shadow: 0 10px 22px var(--accent-glow),
+            0 0 0 1px color-mix(in srgb, var(--main-color) 34%, transparent) !important;
+        transform: translateY(-1px);
+    }
+    body.dark-theme #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled),
+    .dark-theme #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) {
+        background: color-mix(in srgb, var(--main-color) 36%, #0f172a) !important;
+        border: 1.5px solid color-mix(in srgb, var(--season-bright, var(--main-color)) 70%, #0f172a) !important;
+        color: #ffffff !important;
+        box-shadow: 0 9px 22px var(--accent-glow),
+            0 0 0 1px color-mix(in srgb, var(--season-bright, var(--main-color)) 36%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    }
+    body.dark-theme #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) > span:not(.cat-filter-ico),
+    .dark-theme #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) > span:not(.cat-filter-ico) {
+        color: #ffffff !important;
+        opacity: 1 !important;
+        font-weight: 700 !important;
+    }
+    body.dark-theme #sights-cat-filter-tabs .sights-cat-tab:hover:not(.active):not(:disabled),
+    .dark-theme #sights-cat-filter-tabs .sights-cat-tab:hover:not(.active):not(:disabled) {
+        background: color-mix(in srgb, var(--main-color) 36%, #0f172a) !important;
+        box-shadow: 0 11px 26px var(--accent-glow),
+            0 0 0 1px color-mix(in srgb, var(--season-bright, var(--main-color)) 42%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        transform: translateY(-1px);
+    }
+}
+
+/* All five catalog filters keep their icon and label side by side on phones. */
+@media (max-width: 768px) {
+    .sights-cat-filter-tabs .sights-cat-tab {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
     }
 }

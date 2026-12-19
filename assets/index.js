@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=227';
+        s.src = 'assets/index-quiz.min.js?v=228';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -1855,6 +1855,9 @@
         function setSightsMapLoadState(state) {
             const frame = document.querySelector('.sights-leaflet-frame');
             if (!frame) return;
+            frame.classList.toggle('is-map-loading', Boolean(state));
+            const zoomButton = frame.querySelector('.sights-map-zoom-btn');
+            if (zoomButton) zoomButton.hidden = Boolean(state);
             let notice = frame.querySelector('.map-load-notice');
             if (!state) { if (notice) notice.remove(); return; }
             if (!notice) {
@@ -2289,7 +2292,7 @@
             };
         };
 
-        const SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 28;
+        const SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 26;
         const SIGHTS_MAP_DETAIL_MARKER_SIZE = 36;
 
         function getSightsMapMarkerSize() {
@@ -2326,7 +2329,8 @@
            Resolve pointer clicks against each marker's map coordinate instead, so
            a click at a marker center selects that exact object, not its neighbor. */
         function handleSightsMapMarkerClick(event) {
-            if (!sightsMap || !event || event.detail === 0) return;
+            if (!sightsMap || !event) return;
+            if (event.detail === 0) return;
             const iconElement = event.target && event.target.closest
                 ? event.target.closest('.leaflet-marker-icon')
                 : null;
@@ -2392,7 +2396,9 @@
                     keyboard: true,
                     title: (s.title[currentLang] || ''),
                     alt: (s.title[currentLang] || ''),
-                    riseOnHover: true
+                    riseOnHover: true,
+                    riseOffset: 1400,
+                    zIndexOffset: 0
                 });
                 marker._kufSightData = s;
                 marker._kufMarkerSize = markerSize;
@@ -2413,6 +2419,8 @@
                 '</div>';
 
                 marker.bindPopup(popupHtml, { maxWidth: 330, minWidth: 0, autoPanPadding: [12, 12] });
+                marker.on('popupopen', function() { marker.setZIndexOffset(1400); });
+                marker.on('popupclose', function() { marker.setZIndexOffset(0); });
                 marker.on('click', function() {
                     if (typeof trackMapExplore === 'function') trackMapExplore(s.id);
                 });

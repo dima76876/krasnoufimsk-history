@@ -4601,7 +4601,6 @@ function findNearestRailStation(city) {
         function initScrollReveal() {
             const selectors = [
                 '.reveal-on-scroll',
-                '.planner-hero',
                 '.city-picker-card',
                 '.transport-section-card',
                 '.trip-settings-card',
@@ -4919,6 +4918,26 @@ function findNearestRailStation(city) {
 
     if (!modal || !stage || !mapElement || !loading) return;
 
+    let filterBarResizeObserver = null;
+    function syncFilterRailEdges() {
+        if (!filterBar) return;
+        const maxScroll = Math.max(0, filterBar.scrollWidth - filterBar.clientWidth);
+        filterBar.classList.toggle('can-scroll-left', maxScroll > 1 && filterBar.scrollLeft > 1);
+        filterBar.classList.toggle('can-scroll-right', maxScroll > 1 && filterBar.scrollLeft < maxScroll - 1);
+    }
+    if (filterBar) {
+        filterBar.addEventListener('scroll', syncFilterRailEdges, { passive: true });
+        window.addEventListener('resize', syncFilterRailEdges, { passive: true });
+        if (window.ResizeObserver) {
+            filterBarResizeObserver = new window.ResizeObserver(syncFilterRailEdges);
+            filterBarResizeObserver.observe(filterBar);
+            filterBar.querySelectorAll('.map-filter-btn').forEach(function (button) {
+                filterBarResizeObserver.observe(button);
+            });
+        }
+        syncFilterRailEdges();
+    }
+
     const MAP_BOUNDS = [[56.35, 57.2], [56.85, 58.3]];
     const TILE_BOUNDS = [[56.3, 57.1], [56.9, 58.4]];
     const HOME_CENTER = [56.616, 57.766];
@@ -4986,6 +5005,7 @@ function findNearestRailStation(city) {
     let currentFilter = 'all';
     let requestId = 0;
     let loadingError = false;
+    mapElement.addEventListener('click', handlePlannerMarkerClick, true);
 
     function language() {
         return document.documentElement.lang === 'en' ? 'en' : 'ru';
@@ -5107,7 +5127,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=227', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=228', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5288,6 +5308,68 @@ function findNearestRailStation(city) {
         return popup;
     }
 
+    const PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26;
+    const PLANNER_MAP_DETAIL_MARKER_SIZE = 36;
+
+    function plannerMarkerSize() {
+        return map && map.getZoom() >= 14
+            ? PLANNER_MAP_DETAIL_MARKER_SIZE
+            : PLANNER_MAP_OVERVIEW_MARKER_SIZE;
+    }
+
+    function plannerMarkerIcon(sight, size) {
+        const title = (sight.title && (sight.title[language()] || sight.title.ru)) || '';
+        const sizeClass = size === PLANNER_MAP_OVERVIEW_MARKER_SIZE ? ' custom-map-pin--overview' : '';
+        const html = '<div class="custom-map-pin' + sizeClass + '" title="' + escapeHtml(title) + '">' +
+            escapeHtml(sight.icon || '📍') + '</div>';
+        return window.L.divIcon({
+            html: html,
+            className: 'custom-map-pin-wrap',
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+            popupAnchor: [0, -(size / 2)]
+        });
+    }
+
+    function syncPlannerMapMarkerSizes() {
+        if (!map) return;
+        const size = plannerMarkerSize();
+        markers.forEach(function(marker) {
+            if (!marker || marker._kufMarkerSize === size) return;
+            marker.setIcon(plannerMarkerIcon(marker._kufSightData, size));
+            marker._kufMarkerSize = size;
+        });
+    }
+
+    function handlePlannerMarkerClick(event) {
+        if (!map || !event || event.detail === 0 || !event.target || !event.target.closest) return;
+        const iconElement = event.target.closest('.leaflet-marker-icon');
+        if (!iconElement) return;
+        const entries = Array.from(markers.values());
+        const hitMarker = entries.find(function(marker) { return marker.getElement() === iconElement; });
+        if (!hitMarker) return;
+        let clickPoint;
+        try { clickPoint = map.mouseEventToContainerPoint(event); } catch (e) { return; }
+        let nearestMarker = null;
+        let nearestDistance = Infinity;
+        entries.forEach(function(marker) {
+            const point = map.latLngToContainerPoint(marker.getLatLng());
+            const dx = point.x - clickPoint.x;
+            const dy = point.y - clickPoint.y;
+            const distance = dx * dx + dy * dy;
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestMarker = marker;
+            }
+        });
+        if (!nearestMarker || nearestMarker === hitMarker) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+        nearestMarker.setZIndexOffset(1400);
+        nearestMarker.openPopup();
+    }
+
     function renderMarkers() {
         if (!map || !markerLayer || !mapData || !window.L) return;
         const preserveId = activeMarkerId;
@@ -5300,20 +5382,19 @@ function findNearestRailStation(city) {
             if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
             const title = (sight.title && (sight.title[language()] || sight.title.ru)) || '';
             if (currentFilter !== 'all' && sight.cat !== currentFilter) return;
-            const iconHtml = '<div class="custom-map-pin" title="' + escapeHtml(title) + '">' + escapeHtml(sight.icon || '📍') + '</div>';
-            const icon = window.L.divIcon({
-                html: iconHtml,
-                className: 'custom-map-pin-wrap',
-                iconSize: [36, 36],
-                iconAnchor: [18, 18],
-                popupAnchor: [0, -18]
-            });
+            const markerSize = plannerMarkerSize();
+            const icon = plannerMarkerIcon(sight, markerSize);
             const marker = window.L.marker([lat, lon], {
                 icon: icon,
                 keyboard: true,
                 title: title,
-                alt: title
+                alt: title,
+                riseOnHover: true,
+                riseOffset: 1400,
+                zIndexOffset: 0
             });
+            marker._kufSightData = sight;
+            marker._kufMarkerSize = markerSize;
             marker.bindPopup(createPopup(sight), {
                 maxWidth: 330,
                 minWidth: 0,
@@ -5321,8 +5402,9 @@ function findNearestRailStation(city) {
                 autoPanPaddingTopLeft: [20, 85],
                 autoPanPaddingBottomRight: [20, 20]
             });
-            marker.on('popupopen', function () { activeMarkerId = String(sight.id); });
+            marker.on('popupopen', function () { activeMarkerId = String(sight.id); marker.setZIndexOffset(1400); });
             marker.on('popupclose', function () {
+                marker.setZIndexOffset(0);
                 if (activeMarkerId === String(sight.id)) activeMarkerId = null;
             });
             markerLayer.addLayer(marker);
@@ -5436,6 +5518,7 @@ function findNearestRailStation(city) {
         }
         showBasemapNotice(!baseLayer);
         markerLayer = window.L.layerGroup().addTo(map);
+        map.on('zoomend', syncPlannerMapMarkerSizes);
         renderMarkers();
         fitAll(map, false);
         return map;

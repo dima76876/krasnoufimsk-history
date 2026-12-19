@@ -865,6 +865,20 @@
             overflow-wrap: break-word;
         }
 
+        /* Первый экран не ждёт IntersectionObserver: как на главной,
+           текст сразу видим, а анимация меняет только transform — не opacity,
+           поэтому браузер может учесть его в LCP уже при первой отрисовке. */
+        @keyframes plannerHeroTitleIn {
+            from { transform: translateY(-18px); }
+            to { transform: translateY(0); }
+        }
+        @keyframes plannerHeroTextIn {
+            from { transform: translateY(18px); }
+            to { transform: translateY(0); }
+        }
+        .planner-hero .hero-title { animation: plannerHeroTitleIn 0.8s ease-out; }
+        .planner-hero .hero-desc { animation: plannerHeroTextIn 0.8s ease-out; }
+
         /* Смещение при переходе по якорным ссылкам с учётом липкой шапки */
         .city-picker-card, .transport-section-card, .trip-settings-card, .bottom-layout {
             scroll-margin-top: 75px;

@@ -143,26 +143,36 @@
     })();
 </script>
 
-    <link rel="preload" href="assets/fonts.css?v=227" as="style" data-async-css>
-    <noscript><link rel="stylesheet" href="assets/fonts.css?v=227"></noscript>
+    <style id="kuf-theme-first-paint">
+        html[data-boot-theme="dark"] {
+            background-color: #0b1324;
+            color: #f1f5f9;
+            color-scheme: dark;
+        }
+        html[data-boot-theme="dark"] body:not(.dark-theme):not(.dark-mode) {
+            background-color: #0b1324;
+            color: #f1f5f9;
+        }
+    </style>
+
 
     <!-- Leaflet загружается локально и лениво при приближении карты к экрану (vendor/leaflet.*) -->
     <!-- Шрифт заголовка героя: без предзагрузки текст сначала рисуется запасным
          шрифтом, а после подгрузки перерисовывается — LCP обновляется на более поздний. -->
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/shared.css?v=227" as="style" data-async-css>
-    <noscript><link rel="stylesheet" href="assets/shared.css?v=227"></noscript>
+    <link rel="preload" href="assets/shared.min.css?v=228" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/shared.min.css?v=228"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/index.min.css?v=227" fetchpriority="high">
-    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=227">
-    <link rel="stylesheet" href="assets/index-print.css?v=227" media="print">
+    <link rel="stylesheet" href="assets/index-v228.min.css?v=228" fetchpriority="high">
+    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=228">
+    <link rel="stylesheet" href="assets/index-print.css?v=228" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=227" data-page="index" defer></script>
-    <script src="assets/index-data.min.js?v=227" defer></script>
-    <script src="assets/index.min.js?v=227" defer></script>
+    <script src="assets/shared.min.js?v=228" data-page="index" defer></script>
+    <script src="assets/index-data.min.js?v=228" defer></script>
+    <script src="assets/index.min.js?v=228" defer></script>
     
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -824,10 +834,10 @@
             </div>
 
             <!-- Контейнер карты Leaflet -->
-            <div class="sights-leaflet-frame">
+            <div class="sights-leaflet-frame is-map-loading">
                 <div id="sights-leaflet-map" role="application" aria-label="Интерактивная карта достопримечательностей Красноуфимска"></div>
                 <!-- «Увеличить» — открывает карту в полноэкранном просмотрщике (KufViewer). -->
-                <button type="button" class="sights-map-zoom-btn" id="sights-map-zoom-open"
+                <button type="button" class="sights-map-zoom-btn" id="sights-map-zoom-open" hidden
                         aria-label="Увеличить — открыть карту на весь экран" title="Увеличить — открыть карту на весь экран">
                     <span aria-hidden="true">🔍</span>
                     <span data-i18n="mapViewerOpen">Увеличить</span>

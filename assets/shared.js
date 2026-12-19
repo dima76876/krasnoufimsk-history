@@ -1,16 +1,16 @@
-/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v226). */
+/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v233). */
 
 (function () {
     'use strict';
 
-    // v218: активация отложенных CSS (fonts.css, shared.css).
-    // В HTML они подключены как <link rel="preload" as="style" data-async-css>,
+    // v233: активация одного объединённого shared.min.css (шрифты + общие стили).
+    // В HTML он подключён как <link rel="preload" as="style" data-async-css>,
     // чтобы не блокировать первую отрисовку (Lighthouse: «Запросы, блокирующие
     // отрисовку страницы»). Preload скачивает файлы рано и с высоким приоритетом,
     // а этот скрипт (defer, выполняется до DOMContentLoaded, пока ещё видна
     // заставка) переводит их в обычные таблицы стилей. Инлайн-обработчик onload
     // здесь невозможен: CSP запрещает 'unsafe-inline' для скриптов.
-    // HTML содержит <noscript>-дубли этих link'ов для случая отключённого JavaScript.
+    // HTML содержит <noscript>-вариант той же таблицы стилей для случая отключённого JavaScript.
     try {
         var asyncCss = document.querySelectorAll('link[data-async-css]');
         for (var i = 0; i < asyncCss.length; i++) {
@@ -323,6 +323,7 @@ function getNaturalSeason() {
    ========================================================================== */
 function applySharedThemeChoice(isDark, options = {}) {
     const darkClass = options.darkClass || 'dark-theme';
+    document.documentElement.setAttribute('data-boot-theme', isDark ? 'dark' : 'light');
     const iconEl = options.iconElId ? document.getElementById(options.iconElId) : null;
     document.body.classList.toggle(darkClass, !!isDark);
     if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
@@ -373,6 +374,7 @@ function initSharedTheme(options = {}) {
             window.kufBeginInstantVisualSwitch('theme-transitioning');
             const nowDark = document.body.classList.toggle(darkClass);
             const val = nowDark ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-boot-theme', val);
             safeStorageSet('kuf_theme', val);
             safeStorageSet('krasnoufimsk_theme', val);
             const iconEl = options.iconElId ? document.getElementById(options.iconElId) : null;
