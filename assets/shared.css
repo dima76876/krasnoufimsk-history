@@ -171,28 +171,83 @@ button.weather-pill {
     }
 }
 
-/* Плавная смена светлой/тёмной темы.
-   Пока идёт переключение, у всех элементов включён короткий переход по цвету:
-   фон, текст, рамки, тени и заливки «перетекают» за 0,32 с вместо мгновенного
-   щелчка. В списке только свойства отрисовки — transform/filter не входят,
-   поэтому раскладка не пересчитывается и «провисания» из прошлых версий нет.
-   Класс ставится на <html> в момент клика и снимается, когда переход закончился. */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-    transition-property: background-color, color, border-color, box-shadow, outline-color, fill, stroke, stop-color !important;
-    transition-duration: 0.32s !important;
-    transition-timing-function: ease !important;
+/* Плавная смена светлой/тёмной темы (v217).
+   --------------------------------------------------------------------------
+   Было: пока шло переключение, переход включался для ВСЕХ элементов страницы
+   (`html.theme-transitioning *`) и в списке свойств были box-shadow и заливки.
+   На главной это ~10 тыс. узлов, поэтому браузер пересчитывал стили и
+   перерисовывал тени сотнями миллисекунд — интерфейс «провисал».
+
+   Стало: переход короткий (0,2 с, ease-out) и только по трём дешёвым
+   свойствам — background-color, color, border-color — у основных контейнеров,
+   карточек и кнопок. Тени, blur и backdrop-filter не анимируются вообще:
+   они переключаются в том же кадре, что и класс темы, без фризов.
+   Всё, что не попало в список, меняет цвет мгновенно — это тоже быстро и не
+   выглядит «дёргано», потому что меняются только цвета.
+   -------------------------------------------------------------------------- */
+
+html.theme-transitioning body,
+html.theme-transitioning :is(
+    /* каркас страницы */
+    .site-header, .header-wrapper, .header-left, .header-center, .header-right,
+    .nav-link, .nav-more-button, .nav-dropdown-item, .lang-switch-btn, .theme-switch-btn,
+    .mobile-nav-panel, .mobile-panel, .mobile-nav-link, .mobile-nav-header, .mobile-menu-btn,
+    .weather-pill, .footer-content, .footer-legal, .footer-legal-link, .footer-chip, .footer-survey,
+    /* введение, лента времени */
+    .intro-card, .intro-section, .event-card, .historical-fact-box, .section-label-bar,
+    .season-btn, .time-btn,
+    /* достопримечательности и карта */
+    .sight-showcase-card, .sight-showcase-fact, .sight-meta-pill, .landmark-address-card,
+    .sights-section, .sights-map-card, .sights-menu-selector-bar, .sights-cat-tab,
+    .map-filter-btn, .map-popup-card, .sights-map-zoom-btn, .sights-map-btn-reset,
+    .sights-select-box, .sights-custom-trigger,
+    /* маршруты и памятка */
+    .routes-section, .route-card, .routes-header, .guide-item, .guide-header,
+    .guide-download-btn, .tourist-guide-card, .scroll-down-btn,
+    /* викторина */
+    .quiz-section, .quiz-card, .quiz-diff-card, .question-box, .option-btn, .quiz-nav-btn,
+    .quiz-counter-pill, .quiz-percent-pill, .quiz-levels-btn, .quiz-explainer-box,
+    .quiz-results-banner, .btn-restart-quiz, .btn-toggle-quiz,
+    /* диплом, паспорт, PWA, планировщик-CTA */
+    .cert-preview-card, .cert-action-panel, .passport-profile-card, .passport-modal-header,
+    .passport-modal-footer, .pwa-install-card, .planner-cta-card, .program-card, .badge-card,
+    .btn-download-cert, .btn-print-cert, .btn-open-map, .btn-route-timeline, .btn-view-route,
+    .btn-sight-site-map, .btn-install-pwa, .btn-step-nav, .cookie-btn-accept, .cookie-btn-info,
+    /* планировщик */
+    .planner-card, .city-picker-card, .city-hub-card, .trip-settings-card, .transport-card,
+    .transport-section-card, .budget-card, .checklist-card, .checklist-item-card, .day-block,
+    .weather-day-card, .weather-hero-block, .city-chip, .date-picker-btn, .setting-btn,
+    .control-btn, .trip-cal-foot-btn, .mobile-weather-row
+) {
+    transition-property: background-color, color, border-color !important;
+    transition-duration: 0.2s !important;
+    transition-timing-function: ease-out !important;
     transition-delay: 0s !important;
+}
+
+/* Тени и «стекло» не должны участвовать в переходе: даже если у конкретного
+   блока в его собственных стилях есть переход по box-shadow/backdrop-filter,
+   во время смены темы он отключается и меняется одним кадром. */
+html.theme-transitioning :is(
+    .site-header, .event-card, .sight-showcase-card, .quiz-card, .quiz-diff-card,
+    .route-card, .intro-card, .tourist-guide-card, .sights-map-card, .question-box,
+    .guide-item, .passport-profile-card, .planner-cta-card, .pwa-install-card,
+    .planner-card, .transport-card, .budget-card, .city-picker-card, .trip-settings-card,
+    .mobile-nav-panel, .map-popup-card, .cert-preview-card
+) {
+    transition-property: background-color, color, border-color !important;
 }
 
 /* Для тех, кто просил уменьшить движение, смена темы остаётся мгновенной. */
 @media (prefers-reduced-motion: reduce) {
-    html.theme-transitioning,
-    html.theme-transitioning *,
-    html.theme-transitioning *::before,
-    html.theme-transitioning *::after {
+    html.theme-transitioning body,
+    html.theme-transitioning :is(
+        .site-header, .header-wrapper, .nav-link, .mobile-nav-panel, .mobile-panel,
+        .intro-card, .event-card, .sight-showcase-card, .sights-map-card, .route-card,
+        .guide-item, .tourist-guide-card, .quiz-card, .quiz-diff-card, .question-box,
+        .option-btn, .quiz-nav-btn, .planner-card, .transport-card, .budget-card
+    ) {
         transition-property: none !important;
+        transition-duration: 0s !important;
     }
 }

@@ -4276,3 +4276,81 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBudgetStickyHeight);
     else initBudgetStickyHeight();
 })();
+
+/* =========================================================================
+   v217: ЯКОРЯ ПЛАНИРОВЩИКА — плавный переход и чистый адрес
+
+   Ссылки «Выбор города», «Транспорт», «Даты и дни», «Смета» раньше работали
+   нативными якорями: браузер запоминал #budget-section в адресе, и после
+   перезагрузки страница снова прыгала в середину. Теперь переход плавный,
+   а якорь сразу убирается через history.replaceState; восстановление прокрутки
+   браузером выключено, поэтому F5 всегда открывает планировщик сверху.
+   ========================================================================= */
+(function () {
+    'use strict';
+
+    var ANCHOR_IDS = ['city-picker-section', 'transport-section', 'trip-settings-section',
+                      'budget-section', 'checklist-section', 'program-section'];
+
+    try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    } catch (e) {}
+
+    function headerOffset() {
+        return window.innerWidth <= 768 ? 78 : 94;
+    }
+
+    function smoothBehavior() {
+        try {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'auto';
+        } catch (e) {}
+        return 'smooth';
+    }
+
+    function scrollToAnchor(id, smooth) {
+        var el = document.getElementById(id);
+        if (!el) return false;
+        var top = Math.max(0, el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset());
+        try {
+            window.scrollTo({ top: top, behavior: smooth ? smoothBehavior() : 'auto' });
+        } catch (e) {
+            window.scrollTo(0, top);
+        }
+        return true;
+    }
+
+    function clearAnchor() {
+        try {
+            if (!window.history || typeof history.replaceState !== 'function') return;
+            var hash = (window.location.hash || '').replace(/^#/, '');
+            if (!hash || ANCHOR_IDS.indexOf(hash) === -1) return;
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+    }
+
+    // Переход по внутренней якорной ссылке: плавно и без «залипшего» адреса
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        var link = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!link || link.classList.contains('skip-link')) return;   // skip-link остаётся нативным
+        var id = (link.getAttribute('href') || '').slice(1);
+        if (ANCHOR_IDS.indexOf(id) === -1) return;
+        e.preventDefault();
+        scrollToAnchor(id, true);
+        clearAnchor();
+    });
+
+    // Пришли по прямой ссылке с якорем: переходим один раз и якорь забываем
+    function handleInitialAnchor() {
+        var hash = (window.location.hash || '').replace(/^#/, '');
+        if (ANCHOR_IDS.indexOf(hash) === -1) return;
+        if (scrollToAnchor(hash, false)) window.setTimeout(clearAnchor, 60);
+        else clearAnchor();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { window.setTimeout(handleInitialAnchor, 80); });
+    } else {
+        window.setTimeout(handleInitialAnchor, 80);
+    }
+})();

@@ -835,6 +835,37 @@
         /* ==========================================================================
            ФУНКЦИИ НАВИГАЦИИ И СКРОЛЛА ПО СЕКЦИЯМ
            ========================================================================== */
+        /* ----------------------------------------------------------------------
+           v217: «ЧИСТЫЙ АДРЕС» ПОСЛЕ ПЕРЕХОДА
+           Раньше после плавной прокрутки к разделу («27 объектов», «Пешие гиды»,
+           «Викторина») или после открытия объекта на карте из планировщика
+           в адресной строке оставался #hash / ?sight=..., и обновление страницы
+           (F5) снова кидало вниз — к карте или к тому же разделу.
+           Теперь адрес чистится через history.replaceState, а автовосстановление
+           прокрутки браузером выключено (history.scrollRestoration = 'manual'),
+           поэтому обычная перезагрузка всегда открывает страницу сверху.
+           Якоря модальных окон (#privacy-modal, #sources-modal) не трогаем:
+           у них своя логика закрытия.
+           ---------------------------------------------------------------------- */
+        const SECTION_HASH_IDS = ['hero', 'intro', 'timeline', 'sights', 'sights-map-card', 'map', 'routes', 'guide', 'quiz'];
+        const MODAL_HASH_IDS = ['privacy-modal', 'privacy', 'sources-modal', 'sources', 'passport-modal'];
+
+        function kufClearAddressAnchor() {
+            try {
+                if (!window.history || typeof history.replaceState !== 'function') return;
+                const url = new URL(window.location.href);
+                const hash = (url.hash || '').replace(/^#/, '');
+                const hadSight = url.searchParams.has('sight');
+                const hashIsSection = !!hash && SECTION_HASH_IDS.indexOf(hash) !== -1;
+                if (!hadSight && !hashIsSection) return;   // модалки и чужие якоря не трогаем
+                if (hadSight) url.searchParams.delete('sight');
+                if (hashIsSection) url.hash = '';          // #privacy-modal / #sources-modal сохраняем
+                const clean = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + url.hash;
+                history.replaceState(null, '', clean);
+            } catch (e) { /* старые браузеры — просто оставляем адрес как есть */ }
+        }
+        window.kufClearAddressAnchor = kufClearAddressAnchor;
+
         function scrollToSection(sectionId, headerOffset = 85) {
             let el = document.getElementById(sectionId);
             if (sectionId === 'timeline') {
@@ -851,6 +882,8 @@
                 top: targetY,
                 behavior: getScrollBehavior()
             });
+            // v217: якорь в адресе больше не нужен — прокрутка уже запущена
+            kufClearAddressAnchor();
         }
 
         /* ==========================================================================
@@ -1670,6 +1703,9 @@
         }
 
         function scrollToSiteMapAndFocus(id) {
+            // v217: просим карту открыть именно этот объект — это отменяет
+            // стартовый общий охват всех 27 меток (см. applyFocusedSightsView).
+            sightsFocusSightId = id;
             const mapCard = document.getElementById('sights-map-card');
             if (mapCard) {
                 mapCard.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
@@ -1677,6 +1713,9 @@
             Promise.resolve(initSightsMap()).then(() => {
                 if (sightsMap) syncSightsMapWithSight(id);
             });
+            // Объект передан в адресе (?sight=…#sights-map-card) — параметры
+            // выполнили свою задачу, дальше страница должна открываться сверху.
+            kufClearAddressAnchor();
         }
 
         function renderSightsSelector(filterCat = 'all') {
@@ -1693,6 +1732,10 @@
         let sightsUserMoved = false;
         let sightsMarkersMap = {};
         let currentMapFilter = 'all';
+        /* v217: id объекта, который карта должна показать вместо общего охвата.
+           Заполняется при переходе из планировщика (?sight=…), очищается, когда
+           человек сам просит общий вид (кнопка ↻ или фильтр категорий). */
+        let sightsFocusSightId = null;
         let sightsBaseLayer = null;
         let sightsBaseLayerKey = '';
         let sightsPmtilesArchive = null;
@@ -2272,17 +2315,25 @@
 
                 sightsMarkersLayer = L.layerGroup().addTo(sightsMap);
                 renderSightsMapMarkers(currentMapFilter);
-                // Первый вид — не центр с фиксированным зумом, а охват всех меток.
+                // Первый вид — не центр с фиксированным зумом, а охват всех меток...
+                // ...но только если в адресе не передан конкретный объект (v217).
                 addSightsMapResetControl(sightsMap);
                 const fitHome = function () {
-                    if (!sightsMap || sightsUserMoved) return;
+                    // sightsFocusSightId — переход из планировщика: общий охват отменён,
+                    // иначе он через 350/1200 мс сдёргивал камеру с выбранного объекта.
+                    if (!sightsMap || sightsUserMoved || sightsFocusSightId) return;
                     sightsMap.invalidateSize({ pan: false });
                     fitSightsMapToObjects(sightsMap, false);
                 };
-                fitHome();
-                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitHome);
-                setTimeout(fitHome, 350);
-                setTimeout(fitHome, 1200);
+                const initialView = function () {
+                    if (!sightsMap) return;
+                    if (sightsFocusSightId && applyFocusedSightsView(sightsFocusSightId, false)) return;
+                    fitHome();
+                };
+                initialView();
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(initialView);
+                setTimeout(initialView, 350);
+                setTimeout(initialView, 1200);
                 if (!sightsBaseLayer) setSightsMapLoadState('error');
                 // После изменения размера контейнера Leaflet пересчитывает размер и видимые тайлы.
                 if ('ResizeObserver' in window) {
@@ -2399,6 +2450,7 @@
 
         window.filterSightsMap = async function(category) {
             currentMapFilter = category;
+            sightsFocusSightId = null;   // v217: фильтр по категориям — это снова общий вид
             document.querySelectorAll('.map-filter-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-cat') === category);
             });
@@ -2436,6 +2488,44 @@
         }
         window.fitSightsMapToObjects = fitSightsMapToObjects;
 
+        /* v217: камера на конкретном объекте и открытая карточка-балун.
+           Возвращает true, если объект найден и вид применён: в этом случае
+           стартовый fitBounds по всем 27 объектам не выполняется. */
+        function applyFocusedSightsView(id, animate) {
+            if (!sightsMap || typeof L === 'undefined') return false;
+            let marker = sightsMarkersMap[id];
+            if (!marker && currentMapFilter !== 'all') {
+                // Объект скрыт активным фильтром категории — показываем все метки.
+                currentMapFilter = 'all';
+                document.querySelectorAll('.map-filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
+                });
+                renderSightsMapMarkers('all');
+                marker = sightsMarkersMap[id];
+            }
+            if (!marker) return false;
+            const latLng = marker.getLatLng();
+            let opened = false;
+            const openCard = function () {
+                if (opened) return;
+                opened = true;
+                try { marker.openPopup(); } catch (e) {}
+            };
+            try {
+                const size = sightsMap.getSize();
+                if (!size || !size.x || !size.y) sightsMap.invalidateSize({ pan: false });
+                sightsMap.once('moveend', openCard);
+                sightsMap.setView(latLng, 16, { animate: !!animate, duration: animate ? 0.6 : 0 });
+                // Страховка: если moveend не придёт (нулевой зум/скрытый контейнер),
+                // карточка всё равно откроется.
+                window.setTimeout(openCard, animate ? 700 : 80);
+            } catch (e) {
+                openCard();
+            }
+            return true;
+        }
+        window.applyFocusedSightsView = applyFocusedSightsView;
+
         window.resetSightsMapView = function(animate) {
             const run = function () {
                 if (!sightsMap) return;
@@ -2446,6 +2536,7 @@
                 renderSightsMapMarkers('all');
                 sightsMap.invalidateSize({ pan: false });
                 sightsUserMoved = false;
+                sightsFocusSightId = null;   // v217: человек сам попросил общий вид
                 fitSightsMapToObjects(sightsMap, animate !== false);
             };
             if (!sightsMap) return initSightsMap().then(run);
@@ -2463,6 +2554,9 @@
         };
 
         function syncSightsMapWithSight(id) {
+            // Флаг sightsFocusSightId здесь НЕ ставим: выбрать карточку в каталоге —
+            // не то же самое, что прийти по ссылке «показать этот объект на карте».
+            // Иначе обычная загрузка (#sights без ?sight=) открывалась бы не обзором.
             if (!sightsMap || !sightsMarkersMap[id]) return;
             const marker = sightsMarkersMap[id];
             const latLng = marker.getLatLng();
@@ -2620,6 +2714,22 @@
                     if (legalLink.dataset.openModal === 'privacy') openPrivacyModal();
                     else if (legalLink.dataset.openModal === 'sources') openSourcesModal();
                 }
+            });
+
+            // v217: обычные якорные ссылки (skip-link в подвале, ссылки без
+            // data-scroll-target) тоже ведут плавно и не оставляют #hash в адресе.
+            // Ссылки с data-scroll-target / data-scroll-top обрабатываются выше,
+            // skip-link оставляем нативным: он переносит фокус в содержимое.
+            document.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                const link = e.target.closest('a[href^="#"]');
+                if (!link || link.classList.contains('skip-link')) return;
+                if (link.dataset.scrollTarget || link.dataset.scrollTop || link.dataset.mobileTarget) return;
+                const rawId = (link.getAttribute('href') || '').slice(1);
+                if (!rawId || SECTION_HASH_IDS.indexOf(rawId) === -1) return;
+                e.preventDefault();
+                scrollToSection(rawId === 'map' ? 'sights-map-card' : rawId);
+                kufClearAddressAnchor();
             });
 
             // Шапка и модальное окно погоды
@@ -2855,6 +2965,10 @@
                 }
             } catch (e) {}
 
+            // v217: стартовый якорь запоминаем ДО любой чистки адреса — иначе
+            // после ?sight=…#sights-map-card прокрутка к карте не выполнится.
+            const initialHashSection = window.location.hash.slice(1);
+
             // Язык ставим сразу: он нужен для правильного первого экрана.
             // Инициализация языка (автоматически рассчитывает возраст города)
             setLanguage(currentLang);
@@ -2865,6 +2979,14 @@
             // (?sight=…, #sights, #timeline) строится синхронно, как раньше,
             // чтобы прокрутка и выделение объекта сработали сразу.
             const hasRequestedSight = !!(typeof requestedSightId === 'string' && requestedSightId);
+            // v217: ?sight=… пришёл из планировщика — карта должна открыться на объекте,
+            // а не на общем охвате всех 27 меток. Сам параметр больше не нужен:
+            // объект запомнен в sightsFocusSightId, адрес можно чистить сразу —
+            // тогда и F5 откроет страницу сверху, без «прыжка» к карте.
+            if (hasRequestedSight) {
+                sightsFocusSightId = requestedSightId;
+                kufClearAddressAnchor();
+            }
             const hashSection = window.location.hash.slice(1);
             // ?kufsync=1 — служебный флаг: строить каталог синхронно (как до оптимизации).
             // Нужен для честного сравнения «одним тактом» и «порциями» на одном и том же коде.
@@ -2930,8 +3052,10 @@
                 map: 'sights-map-card'
             };
             const validSectionHashes = new Set(['intro', 'timeline', 'sights', 'sights-map-card', 'map', 'routes', 'guide', 'quiz']);
-            const scrollToInitialHashSection = () => {
-                const targetHash = window.location.hash.slice(1);
+            // v217: адрес чистится в самом начале обработчика (см. ?sight=), поэтому
+            // стартовый якорь (initialHashSection) запомнен выше и используется дальше.
+            const scrollToInitialHashSection = (explicitHash) => {
+                const targetHash = typeof explicitHash === 'string' ? explicitHash : window.location.hash.slice(1);
                 if (!validSectionHashes.has(targetHash)) return;
                 const resolvedId = hashTargetMap[targetHash] || targetHash;
                 const target = document.getElementById(resolvedId);
@@ -2943,15 +3067,21 @@
                         scrollToSiteMapAndFocus(requestedSightId);
                     }
                 }
+                // v217: якорь сработал — убираем его, чтобы F5 открывал страницу сверху
+                kufClearAddressAnchor();
             };
-            if (validSectionHashes.has(window.location.hash.slice(1))) {
+            if (validSectionHashes.has(initialHashSection)) {
+                const runInitialScroll = () => scrollToInitialHashSection(initialHashSection);
                 // Шрифты могут изменить высоту блоков; дождаться их перед переходом.
-                if (document.fonts && document.fonts.ready) document.fonts.ready.then(scrollToInitialHashSection);
-                else setTimeout(scrollToInitialHashSection, 100);
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(runInitialScroll);
+                else setTimeout(runInitialScroll, 100);
             }
             window.addEventListener('hashchange', () => {
+                const changedHash = window.location.hash.slice(1);
                 openHashModal();
-                scrollToInitialHashSection();
+                scrollToInitialHashSection(changedHash);
+                // v217: ссылка-якорь отработала — в адресе её больше не держим
+                kufClearAddressAnchor();
             });
         });
 

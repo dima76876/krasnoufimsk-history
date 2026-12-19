@@ -106,9 +106,11 @@ function initSharedTheme(options = {}) {
         let themeSwitchClassTimer = null;
         btn.addEventListener('click', function () {
             // Перекраска всей страницы — самая дорогая операция интерфейса.
-            // Пока она идёт: (1) включаем короткий цветовой переход, чтобы тема
-            // менялась плавно, а не рывком; (2) просим страницу приостановить
-            // анимацию холста с частицами; (3) сообщаем остальным модулям о смене.
+            // v217: переход включается только для основных блоков/карточек/кнопок
+            // и только по background-color / color / border-color (см. shared.css),
+            // поэтому смена темы идёт ровно 200 мс и не вызывает фризов.
+            // Параллельно просим страницу приостановить анимацию частиц
+            // и сообщаем остальным модулям о смене темы.
             const rootEl = document.documentElement;
             rootEl.classList.add('theme-transitioning');
             const nowDark = document.body.classList.toggle(darkClass);
@@ -121,14 +123,14 @@ function initSharedTheme(options = {}) {
             try {
                 window.dispatchEvent(new CustomEvent('kuf:theme-change', { detail: { dark: !!nowDark } }));
             } catch (e) { /* древние браузеры — не критично */ }
-            // Класс снимаем, когда переход закончился (0,32 с + запас). Через таймер,
+            // Класс снимаем, когда переход закончился (0,2 с + запас). Через таймер,
             // а не только через requestAnimationFrame: если вкладка невидима или
             // кадры не приходят, класс обязан быть снят, иначе переходы останутся
             // включёнными навсегда и начнут мешать другим анимациям.
             clearTimeout(themeSwitchClassTimer);
             themeSwitchClassTimer = setTimeout(function () {
                 rootEl.classList.remove('theme-transitioning');
-            }, 420);
+            }, 260);
             if (typeof options.onToggle === 'function') options.onToggle(nowDark);
         });
     }
