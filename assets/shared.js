@@ -1226,9 +1226,36 @@ async function ensurePdfMakeLoaded() {
         var restoreZoom = 0;      // камера карты на странице — вернём её при закрытии
         var restoreCenter = null;
         var prevZoomSnap = 1;
+        var prevMaxZoom = null;
         var prevScrollWheelEnabled = false;
-        var syncing = false;      // защита от рекурсии в обработчике zoomend
+        var syncing = false;      // защита от рекурсии в обработчиках zoom/zoomend
+        var cancelHome = null;    // отмена незавершённого animated reset
         var drag = null;
+
+        function maxScale() {
+            if (mode !== 'map' || !map) return max;
+            var absoluteMaxZoom = map.getMaxZoom();
+            if (typeof absoluteMaxZoom !== 'number' || !isFinite(absoluteMaxZoom)) return max;
+            // Действуют оба предела: настроенный процент от домашнего обзора
+            // и абсолютный maxZoom Leaflet. Так 4000 % остаются жёстким потолком,
+            // а карта не выходит за собственные границы даже на узком экране.
+            var absoluteScale = Math.pow(2, absoluteMaxZoom - baseZoom);
+            return Math.max(min, Math.min(max, absoluteScale));
+        }
+
+        function alignMapMaxZoom() {
+            if (mode !== 'map' || !map || !(max > 0) || !isFinite(max)) return;
+            // Leaflet zoom логарифмический, а max — линейный масштаб. При home
+            // zoom 15 и maxZoom 20 было бы доступно лишь 2^5 = 3200 %. Во время
+            // полноэкранного просмотра разрешаем ровно нужный absolute zoom,
+            // чтобы 4000 % были достижимы; относительный clamp остаётся главным.
+            var requiredMaxZoom = baseZoom + Math.log2(max);
+            var currentMaxZoom = map.getMaxZoom();
+            if (!isFinite(requiredMaxZoom) || typeof currentMaxZoom !== 'number') return;
+            if (currentMaxZoom < requiredMaxZoom) {
+                try { map.setMaxZoom(requiredMaxZoom); } catch (e) {}
+            }
+        }
 
         function setLevel() {
             if (levelEl) levelEl.textContent = Math.round(scale * 100) + ' %';
@@ -1273,29 +1300,52 @@ async function ensurePdfMakeLoaded() {
            метки; без неё возвращаемся к камере, снятой при открытии окна. */
         function applyHome(animate) {
             if (mode !== 'map' || !map) return;
+            // Предыдущий reset не должен завершиться уже после нового действия
+            // пользователя и перезаписать его масштаб/базовый zoom.
+            if (cancelHome) cancelHome();
             var m = map;
-            // При плавном возврате камера приедет не сразу: базовый зум и центр
-            // снимаем только после moveend, иначе 100 % считались бы от старого вида.
+            var done = false;
+            var timer = null;
             var finish = function () {
-                syncing = false;
-                if (!m) return;
+                if (done || map !== m) return;
+                done = true;
+                if (timer) clearTimeout(timer);
+                timer = null;
+                try { m.off('moveend', finish); } catch (e) {}
+                if (cancelHome === cancel) cancelHome = null;
                 baseZoom = m.getZoom();
                 baseCenter = m.getCenter();
+                syncing = true;
+                alignMapMaxZoom();
+                syncing = false;
                 scale = 1;
                 setLevel();
             };
+            var cancel = function () {
+                if (done) return;
+                done = true;
+                if (timer) clearTimeout(timer);
+                timer = null;
+                try { m.off('moveend', finish); } catch (e) {}
+                if (cancelHome === cancel) cancelHome = null;
+                syncing = false;
+            };
+            cancelHome = cancel;
             syncing = !!animate;   // во время анимации проценты не пересчитываем
+            // Регистрируем moveend ДО fitHome: при отключённой анимации Leaflet
+            // может завершить переход синхронно, и поздний once остался бы висеть
+            // до следующего действия пользователя. Таймер — только страховка;
+            // finish/cancel взаимно исключают повторное выполнение.
+            if (animate) {
+                try { m.once('moveend', finish); } catch (e) {}
+                timer = setTimeout(finish, 900);
+            }
             if (typeof opts.fitHome === 'function') {
-                try { opts.fitHome(m, !!animate); } catch (e) { syncing = false; }
+                try { opts.fitHome(m, !!animate); } catch (e) { cancel(); }
             } else if (baseCenter) {
                 m.setView(baseCenter, baseZoom, { animate: !!animate });
             }
-            if (animate) {
-                try { m.once('moveend', finish); } catch (e) {}
-                setTimeout(finish, 900);
-            } else {
-                finish();
-            }
+            if (!animate) finish();
         }
 
         /* Пользователь может приблизить карту пальцем (pinch) или клавиатурой —
@@ -1304,7 +1354,7 @@ async function ensurePdfMakeLoaded() {
         function syncScaleFromMap() {
             if (!map || !opened || syncing) return;
             var s = Math.pow(2, map.getZoom() - baseZoom);
-            var clamped = clamp(s, min, max);
+            var clamped = clamp(s, min, maxScale());
             if (Math.abs(clamped - s) > 0.005) {
                 syncing = true;
                 try { map.setZoom(baseZoom + Math.log2(clamped), { animate: false }); } catch (e) {}
@@ -1328,6 +1378,7 @@ async function ensurePdfMakeLoaded() {
         function activateMap() {
             map = typeof opts.getMap === 'function' ? opts.getMap() : null;
             if (!map || !stage) return;
+            prevMaxZoom = map.getMaxZoom();
             var el = map.getContainer();
             // Запоминаем вид встроенной карты, чтобы вернуть его после закрытия.
             restoreZoom = map.getZoom();
@@ -1347,15 +1398,24 @@ async function ensurePdfMakeLoaded() {
             refreshMapSize();
             // Открываем окно сразу на общем охвате всех объектов.
             applyHome(false);
-            try { map.on('zoomend', syncScaleFromMap); } catch (e) {}
+            // zoom нужен во время pinch: одного zoomend недостаточно, Leaflet
+            // иначе визуально уходит за предел и откатывается лишь после жеста.
+            try { map.on('zoom zoomend', syncScaleFromMap); } catch (e) {}
         }
 
         function deactivateMap() {
             if (!map) return;
+            if (cancelHome) cancelHome();
             var m = map;
             var el = m.getContainer();
-            try { m.off('zoomend', syncScaleFromMap); } catch (e) {}
+            try { m.off('zoom zoomend', syncScaleFromMap); } catch (e) {}
             el.classList.remove('kuf-viewer-map');
+            // Временное расширение нужно только внутри viewer; встроенная карта
+            // после закрытия получает свой прежний абсолютный предел обратно.
+            if (prevMaxZoom !== null && m.getMaxZoom() !== prevMaxZoom) {
+                try { m.setMaxZoom(prevMaxZoom); } catch (e) {}
+            }
+            prevMaxZoom = null;
             try { m.options.zoomSnap = prevZoomSnap; } catch (e) {}
             try {
                 if (prevScrollWheelEnabled) m.scrollWheelZoom.enable();
@@ -1387,7 +1447,7 @@ async function ensurePdfMakeLoaded() {
 
         /* ---------- масштаб ---------- */
         function setScale(next) {
-            scale = clamp(typeof next === 'number' ? next : 1, min, max);
+            scale = clamp(typeof next === 'number' ? next : 1, min, maxScale());
             if (mode === 'map') applyMap(); else applyImage();
             setLevel();
             if (mode === 'image') {
@@ -1401,7 +1461,11 @@ async function ensurePdfMakeLoaded() {
         }
 
         function zoomBy(delta) { return setScale(scale + delta); }
-        function stepZoom(direction) { return setScale(scale + direction * currentStep()); }
+        function stepZoom(direction) {
+            // setScale применяет общий потолок maxScale(), поэтому ни кнопки,
+            // ни колесо, ни клавиатура не могут перешагнуть через 4000 %.
+            return setScale(scale + direction * currentStep());
+        }
 
         /* ---------- открытие/закрытие ---------- */
         function open(focusBack) {

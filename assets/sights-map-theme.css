@@ -931,37 +931,141 @@ body.dark-mode #cert-zoom-modal .cert-btn:disabled,
 .dark-mode .passport-reset-btn:disabled,
 .dark-mode #cert-zoom-modal .cert-btn:disabled { color: #cbd5e1 !important; }
 
-/* On phones, let the planner map filter rail wrap instead of hiding controls offscreen. */
-@media (max-width: 600px) {
-    .planner-map-filter-bar {
-        flex-wrap: wrap;
-        overflow: visible;
-        width: calc(100% - 16px);
-        max-width: calc(100% - 16px);
-        gap: 5px;
-        padding: 6px;
-    }
-    .planner-map-filter-bar::before,
-    .planner-map-filter-bar::after { display: none; }
-    .planner-map-filter-bar .map-filter-btn {
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: 100%;
-        white-space: normal;
-    }
-}
-
-/* Keep the planner filters in their own row above the map, never over its markers. */
+/* ==========================================================================
+   v230: адаптивные фильтры планировщика и панель масштаба до 4000 %
+   Фильтры занимают отдельную строку над картой и никогда не перекрывают метки.
+   ========================================================================== */
 .planner-map-viewer .planner-map-filter-bar {
     position: relative;
     inset: auto;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     flex: 0 0 auto;
     align-self: stretch;
+    align-items: stretch;
+    box-sizing: border-box;
     width: 100%;
     max-width: 100%;
+    gap: 8px;
     margin: 0;
+    padding: 6px;
     overflow: visible;
-    flex-wrap: wrap;
+    border-radius: 16px;
 }
 .planner-map-viewer .planner-map-filter-bar::before,
 .planner-map-viewer .planner-map-filter-bar::after { display: none; }
+.planner-map-viewer .planner-map-filter-bar .map-filter-btn {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 8px 10px;
+    gap: 7px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+}
+.planner-map-viewer .planner-map-filter-bar .map-filter-btn > span:not(.cat-filter-ico) {
+    min-width: 0;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+}
+.planner-map-viewer .planner-map-filter-bar .map-filter-btn .cat-filter-ico {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
+
+/* Планшеты: три фильтра в первой строке и два равных во второй. */
+@media (max-width: 1100px) and (min-width: 761px) {
+    .planner-map-viewer .planner-map-filter-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn:nth-child(-n+3) { grid-column: span 2; }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn:nth-child(n+4) { grid-column: span 3; }
+}
+
+/* Телефоны: заголовок и инструменты в двух строках; «Все» — во всю ширину,
+   остальные четыре категории образуют ровную сетку 2 × 2. */
+@media (max-width: 760px) {
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-toolbar {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-title {
+        flex: 1 0 100%;
+        min-width: 0;
+        font-size: 14px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-tools {
+        display: grid;
+        grid-template-columns: 44px minmax(64px, 1fr) 44px 44px 44px;
+        flex: 1 0 100%;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+    }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-step,
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-reset,
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-close {
+        box-sizing: border-box;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0;
+        font-size: 17px;
+    }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-level {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .planner-map-viewer .planner-map-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn {
+        min-height: 44px;
+        padding: 8px 7px;
+        gap: 5px;
+        font-size: 0.84rem;
+    }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 380px) {
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-title { font-size: 13px; }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-tools {
+        grid-template-columns: 44px minmax(58px, 1fr) 44px 44px 44px;
+        gap: 4px;
+    }
+    :is(#map-viewer, .planner-map-viewer) .kuf-viewer-level { font-size: 11px; }
+    .planner-map-viewer .planner-map-filter-bar { gap: 5px; padding: 5px; }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn {
+        padding: 7px 5px;
+        gap: 4px;
+        font-size: 0.78rem;
+        border-radius: 10px;
+    }
+    .planner-map-viewer .planner-map-filter-bar .map-filter-btn .cat-filter-ico {
+        flex-basis: 20px;
+        width: 20px;
+        height: 20px;
+        font-size: 0.8rem;
+    }
+}

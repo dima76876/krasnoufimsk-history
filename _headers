@@ -1,5 +1,5 @@
 # Заголовки для Cloudflare Pages и Netlify (синтаксис _headers одинаковый).
-# v228: синхронизация кеша с текущими ресурсами, Cache-Control сохранён
+# v231: синхронизация кеша с текущими ресурсами, Cache-Control сохранён
 # («Выберите эффективный период хранения кеша» — экономия ~326–340 КиБ
 # на повторных визитах). Раньше в файле были только заголовки безопасности,
 # а кеширование отдавалось хостингу по умолчанию (10 минут).
@@ -19,7 +19,7 @@
   Cross-Origin-Resource-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA=' 'sha256-CsGpQ7WVst6rftW073O/NzQA1PgnbRsp25eRmlVPf0U='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
 
-# --- Статика с версионированием (?v=228 в HTML): годовой immutable-кеш ---
+# --- Статика с версионированием (?v=231 в HTML): годовой immutable-кеш ---
 # CSS/JS получают ?v=... в HTML; при замене файлов с долгим кешем
 # (особенно изображений и шрифтов) обновляйте имя/URL или версию ресурса.
 

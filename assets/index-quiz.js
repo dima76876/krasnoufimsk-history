@@ -9,9 +9,18 @@ let quizAnswers = {};
 let quizSelected = {};
 let quizFinished = false;
 
+// Restore focus only after an in-quiz interaction; never steal it during background renders.
+function focusQuizElement(element) {
+    if (!element || typeof element.focus !== 'function') return;
+    try { element.focus({ preventScroll: true }); } catch (e) {
+        try { element.focus(); } catch (e2) {}
+    }
+}
+
 function renderQuiz() {
     const quizContainer = document.getElementById('quiz-container');
     if (!quizContainer) return;
+    const hadFocusInside = quizContainer.contains(document.activeElement);
     quizContainer.style.display = '';
 
     if (quizData.length === 0) {
@@ -73,6 +82,7 @@ function renderQuiz() {
         `;
         const banner = document.getElementById('quiz-results');
         if (banner) banner.style.display = 'none';
+        if (hadFocusInside) focusQuizElement(quizContainer.querySelector('.quiz-diff-card'));
         return;
     }
 
@@ -132,6 +142,8 @@ window.kufQuiz = {
 };
 
 window.restartQuiz = function () {
+    const quizBody = document.getElementById('quiz-body');
+    const hadFocusInsideQuiz = !!(quizBody && quizBody.contains(document.activeElement));
     quizData = [];
     currentQuizIndex = 0;
     quizAnswers = {};
@@ -141,6 +153,10 @@ window.restartQuiz = function () {
     const banner = document.getElementById('quiz-results');
     if (banner) banner.style.display = 'none';
     renderQuiz();
+    if (hadFocusInsideQuiz) {
+        const firstCard = document.querySelector('#quiz-container .quiz-diff-card');
+        focusQuizElement(firstCard);
+    }
 };
 
 /* ТОЧКИ ПРОГРЕССА — ИНТЕРАКТИВНЫЕ КНОПКИ (v216)
@@ -198,6 +214,7 @@ function quizBackToLevels() {
 function renderQuizQuestion() {
     const quizContainer = document.getElementById('quiz-container');
     if (!quizContainer) return;
+    const hadFocusInside = quizContainer.contains(document.activeElement);
 
     const total = quizData.length;
     const idx = currentQuizIndex;
@@ -230,7 +247,7 @@ function renderQuizQuestion() {
                 <div class="quiz-progress-bar-glow"></div>
             </div>
         </div>
-        <div class="question-box" data-q="${qNum}" ${answered ? 'data-answered="true"' : ''}>
+        <div class="question-box" data-q="${qNum}" tabindex="-1" ${answered ? 'data-answered="true"' : ''}>
             <div class="question-title">
                 <span class="question-num">${qNum}</span>
                 <span>${qItem.q[currentLang]}</span>
@@ -245,7 +262,7 @@ function renderQuizQuestion() {
                     </button>
                 `).join('')}
             </div>
-            <div class="question-feedback" id="feedback-${qNum}" style="${answered ? 'display: block;' : ''}">
+            <div class="question-feedback" id="feedback-${qNum}" tabindex="-1" style="${answered ? 'display: block;' : ''}">
                 ${answered ? `
                     <div class="${quizAnswers[qNum] ? 'feedback-correct' : 'feedback-wrong'}">
                         ${quizAnswers[qNum] ? (dict.quizCorrect || '✅ Верно!') : (dict.quizWrong || '❌ Неверно!')}
@@ -277,6 +294,7 @@ function renderQuizQuestion() {
             `}
         </div>
     `;
+    if (hadFocusInside) focusQuizElement(quizContainer.querySelector('.question-box'));
 }
 
 function isQuizKeyboardReady() {
@@ -295,6 +313,7 @@ function quizStep(dir) {
 function checkAnswer(btn, optIndex, qNum) {
     const parent = btn.closest('.question-box');
     if (!parent || parent.dataset.answered) return;
+    const restoreFocus = parent.contains(document.activeElement);
     const qItemForAnswer = quizData[qNum - 1];
     const optsForAnswer = qItemForAnswer.shuffledOptions || qItemForAnswer.options;
     const isCorrect = !!(optsForAnswer[optIndex] && optsForAnswer[optIndex].correct);
@@ -349,9 +368,12 @@ function checkAnswer(btn, optIndex, qNum) {
     if (bar) bar.style.width = pct + '%';
     const pctText = document.getElementById('quiz-percent-text');
     if (pctText) pctText.textContent = pct + '%';
+    if (restoreFocus && feedback) focusQuizElement(feedback);
 }
 
 function finishQuiz(preserveView = false) {
+    const quizBody = document.getElementById('quiz-body');
+    const hadFocusInsideQuiz = !!(quizBody && quizBody.contains(document.activeElement));
     const total = quizData.length;
     const answered = Object.keys(quizAnswers).length;
     if (!preserveView && answered < total) {
@@ -449,6 +471,10 @@ function finishQuiz(preserveView = false) {
         if (!preserveView) {
             banner.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
         }
+    }
+    if (!preserveView && hadFocusInsideQuiz && scoreText) {
+        scoreText.setAttribute('tabindex', '-1');
+        focusQuizElement(scoreText);
     }
 }
 

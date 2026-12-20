@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=228';
+        s.src = 'assets/index-quiz.min.js?v=231';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -466,6 +466,9 @@
             });
 
             container.innerHTML = html;
+            // После перерисовки (в том числе при смене языка) регистрируем новые
+            // карточки в том же наблюдателе, не создавая параллельные observer'ы.
+            initScrollReveal();
         }
 
         function updateTimelineArrows() {
@@ -1299,13 +1302,17 @@
            Использует современный IntersectionObserver API для плавного и
            эффектного появления секций и карточек сайта по мере чтения страницы.
            ========================================================================== */
+        let scrollRevealObserver = null;
         function initScrollReveal() {
             // Выбираем карточки, секционные заголовки, блоки и элементы для живого плавного появления
             const selectors = [
                 '.reveal-on-scroll',
                 '.section-header',
                 '.event-card',
+                '.sights-header',
+                '.sights-menu-selector-bar',
                 '.sight-showcase-card',
+                '.sights-map-card',
                 '.route-card',
                 '.guide-item',
                 '.intro-card',
@@ -1319,30 +1326,30 @@
                 return;
             }
 
-            // Навешиваем базовый класс анимации, если его ещё нет
+            // Функция вызывается и после динамической перерисовки каталога.
+            // Один observer переиспользуем; повторный observe того же элемента
+            // по спецификации не создаёт второй обработчик.
+            if (!scrollRevealObserver) {
+                const isMobile = window.innerWidth <= 768;
+                scrollRevealObserver = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.01,
+                    rootMargin: isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px'
+                });
+            }
+
             allElements.forEach(el => {
                 if (!el.classList.contains('reveal-on-scroll')) {
                     el.classList.add('reveal-on-scroll');
                 }
+                if (!el.classList.contains('is-visible')) scrollRevealObserver.observe(el);
             });
-
-            const isMobile = window.innerWidth <= 768;
-            const observer = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        obs.unobserve(entry.target);
-                    }
-                });
-            }, {
-                threshold: 0.01,
-                rootMargin: isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px'
-            });
-
-            // IntersectionObserver сразу сообщит о блоках во viewport и будет
-            // следить за остальными; ручной замер rect в цикле после записи
-            // классов создавал forced reflow на каждом элементе.
-            allElements.forEach(el => observer.observe(el));
         }
 
         /* ==========================================================================
@@ -2201,7 +2208,8 @@
                 sightsMap.on('popupclose', () => mapEl.classList.remove('sight-popup-open'));
 
                 // Полностью локальный векторный PMTiles-пакет территории всех 27 объектов.
-                // Данные до zoom 15; Leaflet/Protomaps масштабирует их при приближении до 18.
+                // Данные до zoom 15; при большем зуме Leaflet/Protomaps масштабирует
+                // имеющиеся тайлы. Это не появление новых деталей местного архива.
                 sightsBaseLayer = createSightsBaseLayer();
                 sightsBaseLayerKey = getSightsBaseLayerKey();
                 if (sightsBaseLayer) {
@@ -2631,8 +2639,12 @@
                 ? `Объект ${sightIndex + 1} из ${sightsData.length}`
                 : `Object ${sightIndex + 1} of ${sightsData.length}`;
 
-            // Применяем цветовую категорию к родительской карточке
-            showcase.className = 'sight-showcase-card cat-' + (sight.cat || 'architecture');
+            // Меняем только цветовую категорию. Присваивание className здесь
+            // стирало reveal-on-scroll/is-visible и отключало плавное появление.
+            Array.from(showcase.classList).forEach(function (className) {
+                if (className.indexOf('cat-') === 0) showcase.classList.remove(className);
+            });
+            showcase.classList.add('cat-' + (sight.cat || 'architecture'));
 
             const btnSiteMapText = (currentLang === 'ru') ? '🗺️ На карте сайта' : '🗺️ View on Site Map';
 
@@ -3408,8 +3420,8 @@ function getSightsMapViewer() {
             level: 'map-viewer-level',
             mode: 'map',
             min: 0.5,
-            // До 1500 %: больше деталей улиц в полноэкранном режиме.
-            max: 15,
+            // Жёсткий предел полноэкранного просмотрщика — 4000 %.
+            max: 40,
             // 25 % до 400 %, дальше шаг 50 % — иначе до предела слишком долго.
             step: 0.25,
             stepLarge: 0.5,

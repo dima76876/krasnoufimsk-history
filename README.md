@@ -27,6 +27,40 @@
 
 HTML, CSS и нативный JavaScript; Leaflet, Protomaps и PMTiles для карты; данные OpenStreetMap; pdfMake для PDF. Шрифты Inter и Playfair Display и основные библиотеки включены в репозиторий.
 
+## Локальный запуск
+
+Из корня проекта выполните:
+
+```sh
+python3 -m http.server 8000
+```
+
+Откройте <http://localhost:8000/>. Для проверки PWA и Service Worker нужен HTTP или HTTPS; при открытии через `file://` они не работают. Локальный `assets/maps/krasnoufimsk.pmtiles.base64.js` используется как запасной вариант карты именно для запуска через `file://`.
+
+## Структура и пересборка ресурсов
+
+- `index.html` — главная страница, `planner.html` — планировщик, `404.html` — страница ошибки.
+- `assets/shared.*` — общие стили и логика; `assets/index-*` — данные и модуль викторины.
+- `assets/index.*` и `assets/planner.*` — исходники и сборки главной страницы и планировщика.
+- `assets/maps/` — архив карты PMTiles и его запасная base64-версия; `assets/fonts/` — локальные шрифты.
+- `images/` и `vendor/` — изображения и локальные библиотеки; `sw.js` — офлайн-кеш PWA.
+
+Файлы без `.min` — исходники для разработки, их нужно сохранять. Страницы подключают `.min.js` и `.min.css`. После изменения исходников пересоберите ресурсы из корня проекта:
+
+```sh
+for name in shared index-data index index-quiz planner; do
+  npx --yes terser@5 "assets/$name.js" --compress --mangle --output "assets/$name.min.js"
+done
+
+npx --yes clean-css-cli@5 -O1 assets/shared.css -o assets/shared.min.css
+npx --yes clean-css-cli@5 -O1 assets/index.css -o assets/index.min.css
+npx --yes clean-css-cli@5 -O1 assets/planner.css -o assets/planner.min.css
+npx --yes clean-css-cli@5 -O1 assets/sights-map-theme.css -o assets/sights-map-theme.min.css
+npx --yes clean-css-cli@5 -O1 assets/planner-print.css -o assets/planner-print.min.css
+```
+
+Используется единственный канонический путь `assets/index.min.css`; дубль `index-v228.min.css` удалён. Текущая версия кеша — **v231**. При следующем обновлении увеличьте номер `CACHE` в `sw.js` и параметры `?v=...` в HTML и динамических загрузчиках JavaScript, затем повторно пересоберите ресурсы. Создавать новые копии вида `index-vN.min.css` больше не нужно.
+
 ## Ссылки и QR-коды
 
 | Сайт | Репозиторий |

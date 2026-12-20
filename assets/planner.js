@@ -4332,6 +4332,13 @@ function findNearestRailStation(city) {
             // Маршрут нужен и выбранному дорожному способу, и реально существующей дороге.
             const hasRoad = isRoadMode && !isNoRoad;
             const plannerDict = (typeof i18nPlanner !== 'undefined' && i18nPlanner[currentLang]) || null;
+            // Accessible name starts with the exact visible label, then adds useful context.
+            // This satisfies Label in Name without removing the flight/road explanation.
+            const withVisibleLabel = (visible, context) => {
+                const label = String(visible || '').trim();
+                const detail = String(context || '').trim();
+                return label && detail ? `${label} — ${detail}` : (label || detail);
+            };
 
             const fromName = (city.name && (city.name.ru || city.name.en)) ? (city.name.ru || city.name.en) : '';
             const toName = (isFlightLeg && fromName !== 'Екатеринбург') ? 'Екатеринбург' : 'Красноуфимск';
@@ -4355,9 +4362,11 @@ function findNearestRailStation(city) {
                 if (raspLabel && plannerDict && plannerDict.btnSchedules) {
                     raspLabel.textContent = plannerDict.btnSchedules;
                 }
-                raspBtn.setAttribute('aria-label', isFlightLeg
-                    ? (currentLang === 'en' ? 'Check flight and ground-connection timetables; this does not build a single navigator route' : 'Проверить расписания перелёта и наземной связки — это не построение единого маршрута в навигаторе')
-                    : (currentLang === 'en' ? 'Check the public-transport timetable for your travel date' : 'Проверить расписание общественного транспорта на дату поездки'));
+                const raspContext = isFlightLeg
+                    ? (currentLang === 'en' ? 'flight and ground connections; no single navigator route is built' : 'перелёт и наземная связка; единый маршрут не строится')
+                    : (currentLang === 'en' ? 'for your travel date' : 'на дату поездки');
+                const raspVisibleText = raspLabel ? raspLabel.textContent : ((plannerDict && plannerDict.btnSchedules) || '');
+                raspBtn.setAttribute('aria-label', withVisibleLabel(raspVisibleText, raspContext));
             }
 
             // 2. Маршрут — только когда дорога действительно есть.
@@ -4372,9 +4381,9 @@ function findNearestRailStation(city) {
                 if (label && plannerDict && plannerDict.btnNavigator) {
                     label.textContent = plannerDict.btnNavigator;
                 }
-                routeBtn.setAttribute('aria-label', currentLang === 'en'
-                    ? 'Build the route to Krasnoufimsk in Yandex Maps'
-                    : 'Построить маршрут до Красноуфимска в Яндекс Картах');
+                const routeVisibleText = label ? label.textContent : ((plannerDict && plannerDict.btnNavigator) || '');
+                const routeContext = currentLang === 'en' ? 'to Krasnoufimsk' : 'до Красноуфимска';
+                routeBtn.setAttribute('aria-label', withVisibleLabel(routeVisibleText, routeContext));
             }
         }
 
@@ -4950,7 +4959,7 @@ function findNearestRailStation(city) {
             close: 'Закрыть карту',
             controls: 'Управление картой',
             filterLabel: 'Фильтры объектов карты',
-            filters: { all: 'Все (27)', architecture: 'Архитектура (12)', monuments: 'Памятники (9)', nature: 'Природа (4)', engineering: 'Виадуки и Ж/⁠Д (2)' },
+            filters: { all: 'Все (27)', architecture: 'Архитектура (12)', monuments: 'Памятники (9)', nature: 'Природа (4)', engineering: 'Виадуки и Ж/⁠Д (2)' },
             mapLabel: 'Полноэкранная интерактивная карта достопримечательностей Красноуфимска',
             loadingTitle: 'Готовим карту…',
             loadingCaption: 'Локальная карта и метки загружаются. Первый запуск может занять несколько секунд.',
@@ -5127,7 +5136,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=228', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=231', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5560,7 +5569,8 @@ function findNearestRailStation(city) {
             level: 'planner-map-viewer-level',
             mode: 'map',
             min: 0.5,
-            max: 15,
+            // Жёсткий максимальный линейный масштаб полноэкранной карты — 4000 %.
+            max: 40,
             step: 0.25,
             stepLarge: 0.5,
             stepLargeFrom: 4,

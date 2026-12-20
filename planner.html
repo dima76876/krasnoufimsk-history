@@ -148,18 +148,18 @@
     <!-- Critical body font for the first-viewport text, matching the home-page preload. -->
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="preload" href="assets/shared.min.css?v=228" as="style" data-async-css>
-    <noscript><link rel="stylesheet" href="assets/shared.min.css?v=228"></noscript>
+    <link rel="preload" href="assets/shared.min.css?v=231" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/shared.min.css?v=231"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/planner.min.css?v=228" fetchpriority="high">
-    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=228">
-    <link rel="stylesheet" href="assets/planner-print.min.css?v=228" media="print">
+    <link rel="stylesheet" href="assets/planner.min.css?v=231" fetchpriority="high">
+    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=231">
+    <link rel="stylesheet" href="assets/planner-print.min.css?v=231" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=228" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=228" defer></script>
+    <script src="assets/shared.min.js?v=231" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=231" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -1051,19 +1051,19 @@
             </div>
             <div class="sights-map-filter-bar planner-map-filter-bar" id="planner-map-filter-bar" role="group" aria-label="Фильтры объектов карты">
                 <button type="button" class="map-filter-btn active" data-cat="all" aria-pressed="true">
-                    <span class="cat-filter-ico" aria-hidden="true">🌟</span><span data-filter-label>Все (27)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌟</span><span data-filter-label>Все (27)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="architecture" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🏛️</span><span data-filter-label>Архитектура (12)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🏛️</span><span data-filter-label>Архитектура (12)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="monuments" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🚩</span><span data-filter-label>Памятники (9)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🚩</span><span data-filter-label>Памятники (9)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="nature" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🌿</span><span data-filter-label>Природа (4)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌿</span><span data-filter-label>Природа (4)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="engineering" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🌉</span><span data-filter-label>Виадуки и Ж/⁠Д (2)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌉</span><span data-filter-label>Виадуки и Ж/⁠Д (2)</span>
                 </button>
             </div>
             <div class="kuf-viewer-stage planner-map-stage" id="planner-map-stage" data-viewer-stage>
