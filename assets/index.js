@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=231';
+        s.src = 'assets/index-quiz.min.js?v=233';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -133,6 +133,20 @@
                 btn.classList.remove('open');
                 btn.setAttribute('aria-expanded', 'false');
             }
+        }
+
+        function openMobilePassport() {
+            closeMobileMenu();
+            const menuButton = document.getElementById('mobile-menu-btn');
+            if (menuButton) menuButton.focus({ preventScroll: true });
+            if (typeof openPassportModal === 'function') {
+                openPassportModal();
+                return;
+            }
+            document.addEventListener('kuf:quiz-ready', function openWhenReady() {
+                if (typeof openPassportModal === 'function') openPassportModal();
+            }, { once: true });
+            if (typeof window.kufLoadQuiz === 'function') window.kufLoadQuiz();
         }
 
         function handleMobileNavClick(e, targetId) {
@@ -321,8 +335,8 @@
             setAria('#sights-select-dropdown', 'Меню достопримечательностей', 'Attractions menu');
             setAria('#btn-close-weather', 'Закрыть окно погоды', 'Close weather dialog');
             setAria('.passport-close-btn', 'Закрыть', 'Close');
-            setAria('.passport-done-btn', 'Закрыть паспорт исследователя', 'Close Explorer Passport');
-            setAria('.sources-done-btn', 'Закрыть источники', 'Close Sources');
+            // Done-кнопки получают accessible name из видимого текста («Готово»,
+            // «Понятно», «Done»); dialog context задан через aria-labelledby.
             setAria('#passport-avatar-current', 'Сменить аватар', 'Change avatar');
             setAria('#sights-search-clear-btn', 'Очистить поиск', 'Clear search');
             setAria('#sights-custom-trigger', 'Открыть список достопримечательностей', 'Open the list of attractions');
@@ -917,7 +931,13 @@
             const dialog = backdrop.querySelector('[role="dialog"]') || backdrop;
             if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
             const focusable = dialog.querySelector('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
-            setTimeout(() => { (focusable || dialog).focus(); }, 50);
+            const target = focusable || dialog;
+            if (typeof window.kufFocusWhenVisible === 'function') {
+                window.kufFocusWhenVisible(backdrop, target);
+            } else {
+                // Совместимость со старым shared bundle во время обновления версии.
+                setTimeout(() => { target.focus(); }, 50);
+            }
         }
         function restoreDialogFocus() {
             if (lastDialogTrigger && document.contains(lastDialogTrigger)) lastDialogTrigger.focus();
@@ -1303,7 +1323,9 @@
            эффектного появления секций и карточек сайта по мере чтения страницы.
            ========================================================================== */
         let scrollRevealObserver = null;
+        let scrollRevealFeaturedObserver = null;
         function initScrollReveal() {
+            const featuredSelector = '.intro-card, .timeline-section, .events-container';
             // Выбираем карточки, секционные заголовки, блоки и элементы для живого плавного появления
             const selectors = [
                 '.reveal-on-scroll',
@@ -1315,41 +1337,51 @@
                 '.sights-map-card',
                 '.route-card',
                 '.guide-item',
-                '.intro-card',
                 '.planner-cta-card',
                 '.quiz-card'
             ];
-            const allElements = document.querySelectorAll(selectors.join(', '));
+            // Featured blocks have their own observer below. In particular, do
+            // not let the generic '.reveal-on-scroll' query register them twice
+            // on the next catalog render.
+            const allElements = [...document.querySelectorAll(selectors.join(', '))]
+                .filter(el => !el.matches(featuredSelector));
+            const featuredElements = document.querySelectorAll(featuredSelector);
 
             if (!('IntersectionObserver' in window)) {
                 allElements.forEach(el => el.classList.add('is-visible'));
+                featuredElements.forEach(el => el.classList.add('is-visible'));
                 return;
             }
 
-            // Функция вызывается и после динамической перерисовки каталога.
-            // Один observer переиспользуем; повторный observe того же элемента
-            // по спецификации не создаёт второй обработчик.
-            if (!scrollRevealObserver) {
-                const isMobile = window.innerWidth <= 768;
-                scrollRevealObserver = new IntersectionObserver((entries, obs) => {
+            const createObserver = function (threshold, rootMargin) {
+                return new IntersectionObserver((entries, obs) => {
                     entries.forEach(entry => {
                         if (entry.isIntersecting) {
                             entry.target.classList.add('is-visible');
                             obs.unobserve(entry.target);
                         }
                     });
-                }, {
-                    threshold: 0.01,
-                    rootMargin: isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px'
-                });
+                }, { threshold, rootMargin });
+            };
+            // Function is called again after dynamic catalog renders. Reuse both
+            // observers; each element belongs to exactly one of them.
+            if (!scrollRevealObserver) {
+                const isMobile = window.innerWidth <= 768;
+                scrollRevealObserver = createObserver(0.01, isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px');
+            }
+            if (!scrollRevealFeaturedObserver) {
+                // Do not finish these animations while the block is still at the
+                // bottom edge of the first screen. The reader must scroll far
+                // enough to see a meaningful part before the reveal starts.
+                scrollRevealFeaturedObserver = createObserver(0.12, '0px 0px -8% 0px');
             }
 
-            allElements.forEach(el => {
-                if (!el.classList.contains('reveal-on-scroll')) {
-                    el.classList.add('reveal-on-scroll');
-                }
-                if (!el.classList.contains('is-visible')) scrollRevealObserver.observe(el);
-            });
+            const register = function (el, observer) {
+                if (!el.classList.contains('reveal-on-scroll')) el.classList.add('reveal-on-scroll');
+                if (!el.classList.contains('is-visible')) observer.observe(el);
+            };
+            allElements.forEach(el => register(el, scrollRevealObserver));
+            featuredElements.forEach(el => register(el, scrollRevealFeaturedObserver));
         }
 
         /* ==========================================================================
@@ -1477,10 +1509,9 @@
                 trigger.classList.add('active');
                 trigger.setAttribute('aria-expanded', 'true');
                 renderSightsCustomOptions(sightsCustomSearchQuery);
-                const searchInput = document.getElementById('sights-search-input');
-                if (searchInput) {
-                    setTimeout(() => searchInput.focus(), 60);
-                }
+                // Поисковая клавиатура открывается только после явного нажатия
+                // пользователя в поле. Открытие/повторное открытие списка не
+                // переносит фокус с trigger и не вызывает focus() программно.
                 scrollCustomMenuToActive();
             } else {
                 closeSightsCustomMenu();
@@ -1519,10 +1550,10 @@
 
         function clearSightsSearch() {
             const input = document.getElementById('sights-search-input');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
+            if (input) input.value = '';
+            // Clear — явное действие с текстом, но не нажатие в поле поиска.
+            // Не вызываем focus(): экранная клавиатура появляется только после
+            // самостоятельного нажатия пользователя в input.
             onSightsSearchInput('');
         }
 
@@ -1722,6 +1753,7 @@
         // Как только посетитель сам двинул карту, авто-вписывание больше не повторяем.
         let sightsUserMoved = false;
         let sightsMarkersMap = {};
+        let sightsMapClusters = null;
         let currentMapFilter = 'all';
         /* v217: id объекта, который карта должна показать вместо общего охвата.
            Заполняется при переходе из планировщика (?sight=…), очищается, когда
@@ -2199,12 +2231,16 @@
                 // полноэкранного просмотра (KufViewer, режим mode: 'map').
                 window.sightsMap = sightsMap;
                 sightsMap.on('zoomend', syncSightsMapMarkerSizes);
-                mapEl.addEventListener('click', handleSightsMapMarkerClick, true);
                 // На узких экранах кнопки масштаба не должны перекрывать открытую карточку.
                 sightsMap.on('dragstart', () => { sightsUserMoved = true; });
                 mapEl.addEventListener('pointerdown', () => { sightsUserMoved = true; }, { passive: true });
                 mapEl.addEventListener('touchstart', () => { sightsUserMoved = true; }, { passive: true });
-                sightsMap.on('popupopen', () => mapEl.classList.add('sight-popup-open'));
+                sightsMap.on('popupopen', () => {
+                    // Marker/cluster selection is user intent too. Pending initial
+                    // fit timers must not close the chosen popup and yank the view.
+                    sightsUserMoved = true;
+                    mapEl.classList.add('sight-popup-open');
+                });
                 sightsMap.on('popupclose', () => mapEl.classList.remove('sight-popup-open'));
 
                 // Полностью локальный векторный PMTiles-пакет территории всех 27 объектов.
@@ -2224,6 +2260,32 @@
                 // кнопками +/−, клавиатурой или жестом на сенсорном экране.
 
                 sightsMarkersLayer = L.layerGroup().addTo(sightsMap);
+                if (window.KufMarkerClusters) {
+                    sightsMapClusters = window.KufMarkerClusters.create({
+                        map: sightsMap,
+                        L: L,
+                        getMarkers: () => Object.values(sightsMarkersMap),
+                        getId: marker => marker._kufSightData.id,
+                        getTitle: marker => marker._kufSightData.title[currentLang] || '',
+                        labels: () => currentLang === 'en' ? {
+                            clusterLabel: count => `${count} overlapping places — choose an object`,
+                            title: count => `${count} places in this area`,
+                            description: () => 'Choose an object from the list. Every place remains keyboard accessible.',
+                            listLabel: count => `${count} places in this cluster`
+                        } : {
+                            clusterLabel: count => `Объектов в группе: ${count}. Открыть список и выбрать объект`,
+                            title: count => `Объектов в этой области: ${count}`,
+                            description: () => 'Выберите объект из списка. Все объекты доступны с клавиатуры.',
+                            listLabel: count => `Объекты в группе: ${count}`
+                        },
+                        onSelect: marker => {
+                            const sight = marker._kufSightData;
+                            if (sight && typeof trackMapExplore === 'function') trackMapExplore(sight.id);
+                        }
+                    });
+                    sightsMap.__kufClusters = sightsMapClusters;
+                    mapEl.__kufClusters = sightsMapClusters;
+                }
                 renderSightsMapMarkers(currentMapFilter);
                 // Первый вид — не центр с фиксированным зумом, а охват всех меток...
                 // ...но только если в адресе не передан конкретный объект (v217).
@@ -2333,50 +2395,10 @@
             });
         }
 
-        /* Leaflet normally routes an overlapping click to the topmost DOM icon.
-           Resolve pointer clicks against each marker's map coordinate instead, so
-           a click at a marker center selects that exact object, not its neighbor. */
-        function handleSightsMapMarkerClick(event) {
-            if (!sightsMap || !event) return;
-            if (event.detail === 0) return;
-            const iconElement = event.target && event.target.closest
-                ? event.target.closest('.leaflet-marker-icon')
-                : null;
-            if (!iconElement) return;
-
-            const markers = Object.values(sightsMarkersMap);
-            const hitMarker = markers.find(function(marker) {
-                return marker.getElement() === iconElement;
-            });
-            if (!hitMarker) return;
-
-            let clickPoint;
-            try { clickPoint = sightsMap.mouseEventToContainerPoint(event); } catch (e) { return; }
-            let nearestMarker = null;
-            let nearestDistance = Infinity;
-            markers.forEach(function(marker) {
-                const markerPoint = sightsMap.latLngToContainerPoint(marker.getLatLng());
-                const dx = markerPoint.x - clickPoint.x;
-                const dy = markerPoint.y - clickPoint.y;
-                const distance = dx * dx + dy * dy;
-                if (distance < nearestDistance) {
-                    nearestDistance = distance;
-                    nearestMarker = marker;
-                }
-            });
-            if (!nearestMarker || nearestMarker === hitMarker) return;
-
-            event.preventDefault();
-            event.stopPropagation();
-            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-            const sight = nearestMarker._kufSightData;
-            if (sight && typeof trackMapExplore === 'function') trackMapExplore(sight.id);
-            nearestMarker.openPopup();
-        }
-
         function renderSightsMapMarkers(category) {
             if (!sightsMap || !sightsMarkersLayer) return;
             category = category || currentMapFilter || 'all';
+            if (sightsMapClusters) sightsMapClusters.reset();
             sightsMarkersLayer.clearLayers();
             sightsMarkersMap = {};
 
@@ -2435,10 +2457,28 @@
                 sightsMarkersLayer.addLayer(marker);
                 sightsMarkersMap[s.id] = marker;
             });
+            if (sightsMapClusters) sightsMapClusters.refresh();
+        }
+
+        function getSightsMapFitOptions(map, animate) {
+            const container = map && map.getContainer ? map.getContainer() : null;
+            const frame = container && container.closest ? container.closest('.sights-leaflet-frame') : null;
+            const expandButton = frame ? frame.querySelector('.sights-map-zoom-btn') : null;
+            const expandVisible = expandButton && !expandButton.hidden && window.getComputedStyle(expandButton).display !== 'none';
+            return {
+                paddingTopLeft: [30, 30],
+                // Reserve the actual bottom control band, plus marker radius and
+                // a small gap. In the fullscreen viewer only attribution remains.
+                paddingBottomRight: [30, expandVisible ? 96 : 56],
+                maxZoom: 15,
+                animate: !!animate,
+                duration: animate ? 0.45 : 0
+            };
         }
 
         window.filterSightsMap = async function(category) {
             currentMapFilter = category;
+            sightsUserMoved = true;      // явный фильтр отменяет отложенный initial fit
             sightsFocusSightId = null;   // v217: фильтр по категориям — это снова общий вид
             document.querySelectorAll('.map-filter-btn').forEach(btn => {
                 const active = btn.getAttribute('data-cat') === category;
@@ -2453,7 +2493,7 @@
             sightsMap.invalidateSize({ pan: false });
             const points = Object.values(sightsMarkersMap).map(marker => marker.getLatLng());
             if (points.length) {
-                sightsMap.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15, animate: false });
+                sightsMap.fitBounds(L.latLngBounds(points), getSightsMapFitOptions(sightsMap, false));
             }
         };
 
@@ -2468,13 +2508,7 @@
             try { map.closePopup(); } catch (e) {}
             // Страховка: общий охват должен считаться без привязки к целым уровням.
             try { map.options.zoomSnap = 0; } catch (e) {}
-            map.fitBounds(L.latLngBounds(points), {
-                paddingTopLeft: [30, 30],
-                paddingBottomRight: [30, 30],
-                maxZoom: 15,
-                animate: !!animate,
-                duration: animate ? 0.45 : 0
-            });
+            map.fitBounds(L.latLngBounds(points), getSightsMapFitOptions(map, animate));
             return true;
         }
         window.fitSightsMapToObjects = fitSightsMapToObjects;
@@ -2747,6 +2781,14 @@
             // Шапка и модальное окно погоды
             on('weather-pill', 'click', openWeatherModal);
             on('mobile-menu-btn', 'click', toggleMobileMenu);
+            on('achieve-btn', 'click', () => {
+                if (typeof openPassportModal !== 'function') {
+                    document.addEventListener('kuf:quiz-ready', function openWhenReady() {
+                        if (typeof openPassportModal === 'function') openPassportModal();
+                    }, { once: true });
+                    if (typeof window.kufLoadQuiz === 'function') window.kufLoadQuiz();
+                }
+            });
             on('weather-modal-backdrop', 'click', handleWeatherBackdropClick);
             on('btn-close-weather', 'click', closeWeatherModal);
             on('btn-refresh-weather', 'click', refreshWeatherWithAnimation);
@@ -2759,8 +2801,7 @@
                 }
                 if (e.target.closest('a[data-mobile-passport]')) {
                     e.preventDefault();
-                    if (typeof openPassportModal === 'function') openPassportModal();
-                    closeMobileMenu();
+                    openMobilePassport();
                     return;
                 }
                 const navLink = e.target.closest('a.mobile-nav-link[data-mobile-target]');

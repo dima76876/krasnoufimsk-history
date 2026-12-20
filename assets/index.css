@@ -1075,7 +1075,7 @@
         .mobile-nav-title {
             font-size: 13px;
             font-weight: 700;
-            color: var(--text-light);
+            color: #cbd5e1;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -3136,7 +3136,9 @@
         .sights-map-zoom-btn {
             position: absolute;
             left: 12px;
-            bottom: 12px;
+            /* Keep the expand pill above the attribution strip. The map fit
+               reserves this bottom control band so markers stay clickable. */
+            bottom: 40px;
             z-index: 620;
             display: inline-flex;
             align-items: center;
@@ -3422,7 +3424,7 @@
 
             .sights-map-zoom-btn {
                 left: 8px;
-                bottom: 8px;
+                bottom: 40px;
                 gap: 4px;
                 padding: 6px 10px;
                 font-size: 10.5px;
@@ -3975,33 +3977,38 @@
         }
 
         .quiz-dot.answered-correct { background: transparent; }
-        .quiz-dot.answered-correct::before { background: #22c55e; }
+        .quiz-dot.answered-correct::before { background: #15803d; }
         .quiz-dot.answered-wrong { background: transparent; }
-        .quiz-dot.answered-wrong::before { background: #ef4444; }
+        .quiz-dot.answered-wrong::before { background: #b91c1c; }
 
         .option-btn.correct {
-            background: #22c55e !important;
+            background: #15803d !important;
             color: #fff !important;
-            border-color: #22c55e !important;
+            border-color: #15803d !important;
         }
 
         .option-btn.wrong {
-            background: #ef4444 !important;
+            background: #b91c1c !important;
             color: #fff !important;
-            border-color: #ef4444 !important;
+            border-color: #b91c1c !important;
         }
 
         .feedback-correct {
-            color: #22c55e;
+            color: #15803d;
             font-weight: 700;
             margin-bottom: 8px;
         }
 
         .feedback-wrong {
-            color: #ef4444;
+            color: #b91c1c;
             font-weight: 700;
             margin-bottom: 8px;
         }
+
+        body.dark-theme .feedback-correct { color: #86efac; }
+        body.dark-theme .feedback-wrong { color: #fca5a5; }
+        body.dark-theme .quiz-dot.answered-correct::before { background: #86efac; }
+        body.dark-theme .quiz-dot.answered-wrong::before { background: #fca5a5; }
 
         @media (max-width: 500px) {
             .quiz-nav-btns {
@@ -4192,8 +4199,10 @@
 
         @media (max-width: 768px) {
             body .reveal-on-scroll {
-                transform: translateY(16px) scale(0.99);
-                transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+                transform: translateY(22px) scale(0.99);
+                /* The previous ease-out reached ~92% opacity in 200 ms and
+                   felt instantaneous on phones. Keep the reveal perceptible. */
+                transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.85s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s ease;
             }
         }
 
@@ -7434,7 +7443,8 @@
         }
 
         .badge-card.locked {
-            opacity: 0.62;
+            /* Locked state must not reduce text contrast through parent opacity. */
+            opacity: 1;
             filter: grayscale(0.5);
         }
 
@@ -7513,7 +7523,7 @@
 
         .badge-card.locked .badge-prog-tag {
             background: rgba(0, 0, 0, 0.06);
-            color: var(--text-muted);
+            color: #3f4c5f;
         }
 
         body.dark-theme .badge-card.locked .badge-prog-tag,
@@ -9571,13 +9581,13 @@ body.dark-theme .quiz-levels-btn:focus-visible,
         opacity: 1 !important;
         background: color-mix(in srgb, var(--main-color) 20%, #ffffff) !important;
         border: 1.5px solid var(--main-color) !important;
-        color: var(--main-color) !important;
+        color: var(--main-hover) !important;
         font-weight: 700 !important;
         box-shadow: 0 8px 18px var(--accent-glow),
             0 0 0 1px color-mix(in srgb, var(--main-color) 28%, transparent) !important;
     }
     #sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled) > span:not(.cat-filter-ico) {
-        color: var(--main-color) !important;
+        color: var(--main-hover) !important;
         opacity: 1 !important;
         font-weight: 700 !important;
     }
@@ -9726,4 +9736,17 @@ body.dark-theme .season-btn:not(.active),
 }
 @media (prefers-reduced-motion: reduce) {
     .season-btn { transition: none; }
+}
+
+/* Image viewer: KufViewer owns one-finger pan and two-finger pinch.
+   Native pan-x/pan-y locks a diagonal gesture to one axis and cancels the
+   pointer stream needed for pinch. This class is added only in image mode;
+   Leaflet map stages keep their existing native touch behavior. */
+.kuf-viewer-stage--image {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.kuf-viewer-stage--image .kuf-viewer-img {
+    -webkit-user-drag: none;
 }

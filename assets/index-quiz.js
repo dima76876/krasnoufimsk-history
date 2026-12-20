@@ -235,8 +235,7 @@ function renderQuizQuestion() {
             </div>
             <div class="quiz-percent-pill" id="quiz-percent-text">${progressPct}%</div>
             <button type="button" class="quiz-levels-btn" id="quiz-back-to-levels"
-                    title="${dict.quizBackToLevelsHint || 'Вернуться к выбору уровня сложности'}"
-                    aria-label="${dict.quizBackToLevelsHint || 'Вернуться к выбору уровня сложности'}">
+                    title="${dict.quizBackToLevelsHint || 'Вернуться к выбору уровня сложности'}">
                 <span class="quiz-levels-btn-arrow" aria-hidden="true">←</span>
                 <span class="quiz-levels-btn-text">${dict.quizBackToLevels || 'К выбору уровня'}</span>
                 <span class="quiz-levels-btn-short" aria-hidden="true">${dict.quizBackToLevelsShort || 'Уровни'}</span>

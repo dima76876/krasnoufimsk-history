@@ -3,14 +3,31 @@
 (function () {
     'use strict';
 
-    // v233: активация одного объединённого shared.min.css (шрифты + общие стили).
-    // В HTML он подключён как <link rel="preload" as="style" data-async-css>,
-    // чтобы не блокировать первую отрисовку (Lighthouse: «Запросы, блокирующие
-    // отрисовку страницы»). Preload скачивает файлы рано и с высоким приоритетом,
-    // а этот скрипт (defer, выполняется до DOMContentLoaded, пока ещё видна
-    // заставка) переводит их в обычные таблицы стилей. Инлайн-обработчик onload
-    // здесь невозможен: CSP запрещает 'unsafe-inline' для скриптов.
-    // HTML содержит <noscript>-вариант той же таблицы стилей для случая отключённого JavaScript.
+    // Focus только после того, как backdrop действительно стал видимым. Фиксированная
+    // задержка 50 мс могла попасть в visibility:hidden во время CSS transition,
+    // и браузер тогда оставлял focus на trigger вне диалогового окна.
+    window.kufFocusWhenVisible = function (backdrop, target) {
+        if (!backdrop || !target) return;
+        var attempts = 0;
+        function focusWhenVisible() {
+            if (!document.contains(backdrop) || !backdrop.classList.contains('active')) return;
+            var style = window.getComputedStyle(backdrop);
+            if (style.display === 'none' || style.visibility !== 'visible') {
+                // Ограничение защищает от бесконечного rAF при повреждённом CSS.
+                if (attempts >= 240) return;
+                attempts += 1;
+                window.requestAnimationFrame(focusWhenVisible);
+                return;
+            }
+            try { target.focus({ preventScroll: true }); }
+            catch (e) { try { target.focus(); } catch (e2) {} }
+        }
+        window.requestAnimationFrame(focusWhenVisible);
+    };
+
+    // Shared CSS остаётся async ради первого рендера. Critical reset и positioning
+    // skip-link уже inlining в HTML, поэтому поздняя активация не меняет геометрию.
+    // Noscript-вариант в HTML покрывает отключённый JavaScript.
     try {
         var asyncCss = document.querySelectorAll('link[data-async-css]');
         for (var i = 0; i < asyncCss.length; i++) {
@@ -800,11 +817,9 @@ function openWeatherModal() {
     const dialog = modal.querySelector('[role="dialog"]') || modal;
     if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
     const firstFocusable = dialog.querySelector('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
-    // preventScroll: иначе браузер на телефоне подкручивает страницу к элементу фокуса
-    setTimeout(() => {
-        const target = firstFocusable || dialog;
-        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
-    }, 50);
+    // preventScroll: иначе браузер на телефоне подкручивает страницу к элементу фокуса.
+    // Helper ждёт фактической visibility, а не предполагает её через фиксированные 50 мс.
+    window.kufFocusWhenVisible(modal, firstFocusable || dialog);
 }
 window.openWeatherModal = openWeatherModal;
 
@@ -1204,6 +1219,7 @@ async function ensurePdfMakeLoaded() {
         var mode = opts.mode === 'map' ? 'map' : 'image';
         var stage = resolve(opts.stage) || modal.querySelector('[data-viewer-stage]');
         var img = mode === 'image' ? (resolve(opts.img) || (stage && stage.querySelector('img'))) : null;
+        if (mode === 'image' && stage) stage.classList.add('kuf-viewer-stage--image');
         var levelEl = resolve(opts.level) || modal.querySelector('[data-viewer-level]');
         var min = opts.min || DEFAULTS.min;
         var max = opts.max || DEFAULTS.max;
@@ -1231,6 +1247,8 @@ async function ensurePdfMakeLoaded() {
         var syncing = false;      // защита от рекурсии в обработчиках zoom/zoomend
         var cancelHome = null;    // отмена незавершённого animated reset
         var drag = null;
+        var touchPointers = [];
+        var pinch = null;
 
         function maxScale() {
             if (mode !== 'map' || !map) return max;
@@ -1470,6 +1488,7 @@ async function ensurePdfMakeLoaded() {
         /* ---------- открытие/закрытие ---------- */
         function open(focusBack) {
             if (opened) return;
+            clearGestureState();
             opened = true;
             // Куда вернуть фокус после закрытия: явно переданный элемент
             // (кнопка «Увеличить», лист диплома, карта) или то, что было в фокусе.
@@ -1499,6 +1518,12 @@ async function ensurePdfMakeLoaded() {
         function close() {
             if (!opened) return;
             opened = false;
+            if (stage) {
+                touchPointers.forEach(function (pointer) {
+                    try { stage.releasePointerCapture(pointer.id); } catch (e) {}
+                });
+            }
+            clearGestureState();
             modal.hidden = true;
             document.body.classList.remove('kuf-viewer-open');
             if (mode === 'map') deactivateMap();
@@ -1544,32 +1569,160 @@ async function ensurePdfMakeLoaded() {
             if (mode === 'map') refreshMapSize(); else setScale(scale);
         }
 
-        // Drag-to-pan для картинки. На тач-экранах окно прокручивается нативно
-        // (touch-action: pan-x pan-y), поэтому «палец» работает без отдельного кода.
+        // Drag-to-pan мышью/perом и собственные touch-жесты для картинки.
+        // У image-stage touch-action: none: иначе браузер забирает диагональный
+        // pan в одну ось и отменяет pointer-события до начала двухпальцевого zoom.
+        // Карта (mode === 'map') этот код не использует — жесты остаются у Leaflet.
         function canPan() {
             return !!stage && (stage.scrollWidth > stage.clientWidth + 1 ||
                                stage.scrollHeight > stage.clientHeight + 1);
         }
 
+        function findTouchPointer(id) {
+            for (var i = 0; i < touchPointers.length; i++) {
+                if (touchPointers[i].id === id) return i;
+            }
+            return -1;
+        }
+
+        function clearGestureState() {
+            touchPointers = [];
+            pinch = null;
+            drag = null;
+            if (stage) stage.classList.remove('is-dragging', 'is-pinching');
+        }
+
+        function touchMidpoint() {
+            var a = touchPointers[0];
+            var b = touchPointers[1];
+            return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        }
+
+        function beginPinch() {
+            if (!opened || mode !== 'image' || !stage || !img || touchPointers.length !== 2) return;
+            var a = touchPointers[0];
+            var b = touchPointers[1];
+            var dx = b.x - a.x;
+            var dy = b.y - a.y;
+            var distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < 10) { pinch = null; return; }
+            var center = touchMidpoint();
+            var rect = img.getBoundingClientRect();
+            pinch = {
+                distance: distance,
+                scale: scale,
+                focalX: rect.width ? clamp((center.x - rect.left) / rect.width, 0, 1) : 0.5,
+                focalY: rect.height ? clamp((center.y - rect.top) / rect.height, 0, 1) : 0.5
+            };
+            drag = null;
+            stage.classList.remove('is-dragging');
+            stage.classList.add('is-pinching');
+        }
+
         function onPointerDown(e) {
             if (!opened || mode !== 'image' || !stage) return;
-            if (e.pointerType !== 'mouse' || e.button !== 0 || !canPan()) return;
-            drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+            if (e.pointerType === 'touch') {
+                // Не перехватываем жесты у любых интерактивных элементов, которые
+                // когда-либо появятся внутри stage; сейчас там только изображение.
+                if (e.target.closest && e.target.closest('button, a, input, textarea, select, [data-viewer-close]')) return;
+                if (findTouchPointer(e.pointerId) !== -1 || touchPointers.length >= 2) return;
+                touchPointers.push({ id: e.pointerId, x: e.clientX, y: e.clientY });
+                try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+                if (touchPointers.length === 1) {
+                    pinch = null;
+                    drag = {
+                        pointerType: 'touch', pointerId: e.pointerId,
+                        x: e.clientX, y: e.clientY,
+                        left: stage.scrollLeft, top: stage.scrollTop
+                    };
+                    stage.classList.toggle('is-dragging', canPan());
+                } else {
+                    beginPinch();
+                }
+                e.preventDefault();
+                return;
+            }
+            if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || e.button !== 0 || !canPan()) return;
+            drag = {
+                pointerType: e.pointerType, pointerId: e.pointerId,
+                x: e.clientX, y: e.clientY,
+                left: stage.scrollLeft, top: stage.scrollTop
+            };
             stage.classList.add('is-dragging');
             try { stage.setPointerCapture(e.pointerId); } catch (err) {}
             e.preventDefault();
         }
 
         function onPointerMove(e) {
-            if (!drag || !stage) return;
+            if (!opened || mode !== 'image' || !stage) return;
+            if (e.pointerType !== 'touch' && !drag && !pinch) return;
+            if (e.pointerType === 'touch') {
+                var index = findTouchPointer(e.pointerId);
+                if (index === -1) return;
+                touchPointers[index].x = e.clientX;
+                touchPointers[index].y = e.clientY;
+                if (touchPointers.length === 2) {
+                    if (!pinch) beginPinch();
+                    if (!pinch) return;
+                    var a = touchPointers[0];
+                    var b = touchPointers[1];
+                    var dx = b.x - a.x;
+                    var dy = b.y - a.y;
+                    var distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 10) return;
+                    setScale(pinch.scale * distance / pinch.distance);
+                    // Держим точку изображения под серединой между пальцами.
+                    // getBoundingClientRect после setScale учитывает и новый размер,
+                    // и автоматическое центрирование margin: auto.
+                    var center = touchMidpoint();
+                    var rect = img.getBoundingClientRect();
+                    var desiredLeft = center.x - pinch.focalX * rect.width;
+                    var desiredTop = center.y - pinch.focalY * rect.height;
+                    stage.scrollLeft += rect.left - desiredLeft;
+                    stage.scrollTop += rect.top - desiredTop;
+                    e.preventDefault();
+                    return;
+                }
+                if (drag && drag.pointerType === 'touch' && drag.pointerId === e.pointerId) {
+                    stage.scrollLeft = drag.left - (e.clientX - drag.x);
+                    stage.scrollTop = drag.top - (e.clientY - drag.y);
+                    e.preventDefault();
+                }
+                return;
+            }
+            if (!drag || drag.pointerType === 'touch' || drag.pointerId !== e.pointerId) return;
             stage.scrollLeft = drag.left - (e.clientX - drag.x);
             stage.scrollTop = drag.top - (e.clientY - drag.y);
         }
 
-        function stopDrag() {
+        function stopDrag(e) {
+            if (e && drag && drag.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
             if (!drag) return;
             drag = null;
             if (stage) stage.classList.remove('is-dragging');
+        }
+
+        function onPointerUp(e) {
+            if (!e || e.pointerType !== 'touch') { stopDrag(e); return; }
+            var index = findTouchPointer(e.pointerId);
+            // Повторный lostpointercapture после pointerup не должен сбрасывать
+            // заново начатый pan оставшегося пальца.
+            if (index === -1) return;
+            touchPointers.splice(index, 1);
+            pinch = null;
+            if (stage) stage.classList.remove('is-pinching');
+            if (touchPointers.length === 1) {
+                var remaining = touchPointers[0];
+                drag = {
+                    pointerType: 'touch', pointerId: remaining.id,
+                    x: remaining.x, y: remaining.y,
+                    left: stage.scrollLeft, top: stage.scrollTop
+                };
+                stage.classList.toggle('is-dragging', canPan());
+            } else {
+                drag = null;
+                if (stage) stage.classList.remove('is-dragging');
+            }
         }
 
         // Кнопки и фон внутри окна.
@@ -1601,13 +1754,13 @@ async function ensurePdfMakeLoaded() {
             stage.addEventListener('wheel', onWheel, { passive: false });
             stage.addEventListener('pointerdown', onPointerDown);
             stage.addEventListener('pointermove', onPointerMove);
-            // Конец перетаскивания — по отпусканию/снятию захвата указателя.
+            // Конец жеста — по отпусканию/отмене/снятию захвата указателя.
             // pointerleave здесь не годится: при setPointerCapture браузер может
             // прислать его сразу после нажатия, и перетаскивание обрывалось.
-            stage.addEventListener('pointerup', stopDrag);
-            stage.addEventListener('pointercancel', stopDrag);
-            stage.addEventListener('lostpointercapture', stopDrag);
-            window.addEventListener('pointerup', stopDrag);
+            stage.addEventListener('pointerup', onPointerUp);
+            stage.addEventListener('pointercancel', onPointerUp);
+            stage.addEventListener('lostpointercapture', onPointerUp);
+            window.addEventListener('pointerup', onPointerUp);
         }
         modal.addEventListener('wheel', function (e) {
             // Колесо над панелью инструментов тоже меняет масштаб, но не скроллит страницу.
@@ -1766,10 +1919,8 @@ async function ensurePdfMakeLoaded() {
         const dialog = modal.querySelector('[role="dialog"]') || modal;
         if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
         const first = dialog.querySelector(FOCUSABLE);
-        window.setTimeout(function () {
-            const target = first || dialog;
-            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
-        }, 50);
+        const target = first || dialog;
+        window.kufFocusWhenVisible(modal, target);
     }
 
     function closeLegalDialog(id, restoreFocus) {
@@ -2010,5 +2161,434 @@ async function ensurePdfMakeLoaded() {
         createBaseLayer: createBaseLayer,
         light: SIGHTS_MAP_FLAVOR_LIGHT,
         dark: SIGHTS_MAP_FLAVOR_DARK
+    };
+})();
+
+/* Accessible, deterministic clusters for overlapping attraction markers.
+   The original Leaflet markers stay registered, so their existing popup and
+   analytics events continue to work. Clustered icons are removed from the
+   pointer/keyboard/axe trees; a 44px cluster button opens a native-button list
+   in which every object can be selected explicitly. */
+(function () {
+    'use strict';
+
+    function finitePoint(point) {
+        return point && Number.isFinite(point.x) && Number.isFinite(point.y);
+    }
+
+    function distanceSquared(a, b) {
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        return dx * dx + dy * dy;
+    }
+
+    function focusElement(element) {
+        if (!element || !element.isConnected || element.disabled || element.getAttribute('aria-hidden') === 'true') return false;
+        const style = window.getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+        try { element.focus({ preventScroll: true }); }
+        catch (e) { try { element.focus(); } catch (e2) {} }
+        return document.activeElement === element;
+    }
+
+    function MarkerClusters(options) {
+        this.map = options.map;
+        this.L = options.L;
+        this.getMarkers = options.getMarkers;
+        this.getId = options.getId;
+        this.getTitle = options.getTitle;
+        this.labels = options.labels || function () { return {}; };
+        this.onSelect = options.onSelect || function () {};
+        this.radius = Math.max(52, Number(options.radius) || 56);
+        this.layer = this.L.layerGroup().addTo(this.map);
+        this.groups = [];
+        this.scheduled = false;
+        this.selecting = false;
+        this.suppressFocus = false;
+        this.openClusterMarker = null;
+        this.handleMapChange = this.schedule.bind(this);
+        this.map.on('zoomend resize', this.handleMapChange);
+    }
+
+    MarkerClusters.prototype.markerElement = function (marker) {
+        try { return marker && marker.getElement ? marker.getElement() : null; }
+        catch (e) { return null; }
+    };
+
+    MarkerClusters.prototype.showMarker = function (marker) {
+        const element = this.markerElement(marker);
+        if (!element) return;
+        element.style.removeProperty('display');
+        element.style.removeProperty('pointer-events');
+        element.removeAttribute('aria-hidden');
+        element.setAttribute('tabindex', '0');
+        element.setAttribute('role', 'button');
+    };
+
+    MarkerClusters.prototype.hideMarker = function (marker) {
+        const element = this.markerElement(marker);
+        if (!element) return;
+        let popup = null;
+        let popupElement = null;
+        try {
+            popup = marker.getPopup && marker.getPopup();
+            popupElement = popup && popup.getElement ? popup.getElement() : null;
+        } catch (e) {}
+        if (popup && typeof popup.isOpen === 'function' && popup.isOpen()) {
+            const hadFocus = document.activeElement === element || !!(popupElement && popupElement.contains(document.activeElement));
+            if (hadFocus) this.trackPopupFocus(marker, true);
+            this.map.closePopup(popup);
+        }
+        element.style.setProperty('display', 'none', 'important');
+        element.style.setProperty('pointer-events', 'none', 'important');
+        element.setAttribute('aria-hidden', 'true');
+        element.setAttribute('tabindex', '-1');
+    };
+
+    MarkerClusters.prototype.scheduleFocusReturn = function (marker) {
+        const self = this;
+        window.requestAnimationFrame(function () {
+            // Never pull focus back after the user has opened another popup or
+            // moved to an unrelated control. Leaflet may fire popupclose after
+            // the focused node was removed, leaving focus on body/the map.
+            const openPopup = self.map._popup;
+            if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) return;
+            const active = document.activeElement;
+            let popupElement = null;
+            try {
+                const popup = marker.getPopup && marker.getPopup();
+                popupElement = popup && popup.getElement ? popup.getElement() : null;
+            } catch (e) {}
+            const transientFocus = !active || active === document.body || active === document.documentElement ||
+                active === self.map.getContainer() || !!(popupElement && popupElement.contains(active));
+            if (!transientFocus) return;
+            const id = String(self.getId(marker));
+            const clusterElement = Array.from(self.map.getContainer().querySelectorAll('.kuf-map-cluster-wrap[data-kuf-cluster-ids]')).find(function (element) {
+                return (element.dataset.kufClusterIds || '').split(',').includes(id);
+            });
+            if (!focusElement(clusterElement) && !focusElement(self.markerElement(marker))) {
+                focusElement(self.map.getContainer());
+            }
+        });
+    };
+
+    MarkerClusters.prototype.trackPopupFocus = function (marker, forceReturn) {
+        if (marker._kufClusterFocusHandler) return;
+        const self = this;
+        const handler = function () {
+            marker.off('popupclose', handler);
+            marker._kufClusterFocusHandler = null;
+            let popupElement = null;
+            try {
+                const popup = marker.getPopup && marker.getPopup();
+                popupElement = popup && popup.getElement ? popup.getElement() : null;
+            } catch (e) {}
+            if (forceReturn || !!(popupElement && popupElement.contains(document.activeElement))) {
+                self.scheduleFocusReturn(marker);
+            }
+        };
+        marker._kufClusterFocusHandler = handler;
+        marker.on('popupclose', handler);
+    };
+
+    MarkerClusters.prototype.anchor = function (group) {
+        const x = group.reduce((sum, item) => sum + item.point.x, 0) / group.length;
+        const y = group.reduce((sum, item) => sum + item.point.y, 0) / group.length;
+        return this.L.point(x, y);
+    };
+
+    MarkerClusters.prototype.buildGroups = function (items) {
+        const remaining = items.slice();
+        const groups = [];
+        const radiusSquared = this.radius * this.radius;
+        while (remaining.length) {
+            const group = [remaining.shift()];
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (let i = remaining.length - 1; i >= 0; i--) {
+                    const candidate = remaining[i];
+                    if (group.some(member => distanceSquared(member.point, candidate.point) <= radiusSquared)) {
+                        group.push(candidate);
+                        remaining.splice(i, 1);
+                        changed = true;
+                    }
+                }
+            }
+            groups.push(group);
+        }
+
+        // A centroid can be closer to a neighbouring group than its members were.
+        // Merge until every *displayed* anchor has enough separation as well.
+        let merged = true;
+        while (merged) {
+            merged = false;
+            for (let i = 0; i < groups.length && !merged; i++) {
+                for (let j = i + 1; j < groups.length; j++) {
+                    if (distanceSquared(this.anchor(groups[i]), this.anchor(groups[j])) < radiusSquared) {
+                        groups[i] = groups[i].concat(groups[j]);
+                        groups.splice(j, 1);
+                        merged = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return groups;
+    };
+
+    MarkerClusters.prototype.clusterText = function (count) {
+        const labels = this.labels() || {};
+        return {
+            label: labels.clusterLabel ? labels.clusterLabel(count) : `${count} places — choose an object`,
+            title: labels.title ? labels.title(count) : `${count} places in this area`,
+            description: labels.description ? labels.description(count) : 'Choose an object from the list.',
+            listLabel: labels.listLabel ? labels.listLabel(count) : 'Objects in this cluster'
+        };
+    };
+
+    MarkerClusters.prototype.buildPopup = function (group, clusterMarker) {
+        const self = this;
+        const count = group.length;
+        const text = this.clusterText(count);
+        const card = document.createElement('div');
+        card.className = 'map-popup-card kuf-map-cluster-card';
+        // A member activates a different popup. Do not let that same click
+        // bubble to the map and immediately close the newly opened object.
+        this.L.DomEvent.disableClickPropagation(card);
+        this.L.DomEvent.disableScrollPropagation(card);
+
+        const title = document.createElement('div');
+        title.className = 'map-popup-title kuf-map-cluster-title';
+        title.textContent = text.title;
+        card.appendChild(title);
+
+        const description = document.createElement('div');
+        description.className = 'map-popup-desc kuf-map-cluster-description';
+        description.textContent = text.description;
+        card.appendChild(description);
+
+        const list = document.createElement('div');
+        list.className = 'kuf-map-cluster-list';
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-label', text.listLabel);
+        group.forEach(function (item) {
+            const marker = item.marker;
+            const id = String(self.getId(marker));
+            const titleText = self.getTitle(marker);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'kuf-map-cluster-member';
+            button.dataset.kufClusterMember = id;
+            button.textContent = titleText;
+            button.title = titleText;
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                self.select(marker, clusterMarker);
+            });
+            list.appendChild(button);
+        });
+        card.appendChild(list);
+        return card;
+    };
+
+    MarkerClusters.prototype.select = function (marker, clusterMarker) {
+        const self = this;
+        this.selecting = true;
+        this.onSelect(marker);
+        this.trackPopupFocus(marker, true);
+        marker.once('popupopen', function () {
+            let popup = null;
+            let popupElement = null;
+            try {
+                popup = marker.getPopup();
+                popupElement = popup && popup.getElement ? popup.getElement() : null;
+            } catch (e) {}
+            if (!popupElement) return;
+            popupElement.tabIndex = -1;
+            popupElement.dataset.kufClusterFocus = 'true';
+            popupElement.setAttribute('role', 'group');
+            const titleElement = popupElement.querySelector('.map-popup-title');
+            if (titleElement) popupElement.setAttribute('aria-label', titleElement.textContent.trim());
+            popupElement.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                event.stopPropagation();
+                marker.closePopup();
+            });
+            window.requestAnimationFrame(function () {
+                if (self.map._popup !== popup || typeof popup.isOpen !== 'function' || !popup.isOpen()) return;
+                // Focus the labelled container, not an action button: the Enter
+                // that chose a cluster member must not activate a newly focused
+                // "details" action. The next intentional Tab enters the content.
+                focusElement(popupElement);
+            });
+        });
+        try { marker.openPopup(); } catch (e) { this.selecting = false; }
+        window.requestAnimationFrame(function () { self.selecting = false; });
+    };
+
+    MarkerClusters.prototype.refresh = function () {
+        this.scheduled = false;
+        const size = this.map.getSize();
+        if (!size || !size.x || !size.y) return;
+        this.reset();
+
+        const self = this;
+        const markers = this.getMarkers().filter(function (marker) {
+            return marker && typeof marker.getLatLng === 'function';
+        });
+        const items = [];
+        markers.forEach(function (marker) {
+            self.showMarker(marker);
+            const element = self.markerElement(marker);
+            if (element) element.dataset.kufSightId = String(self.getId(marker));
+            let point;
+            try { point = self.map.latLngToContainerPoint(marker.getLatLng()); } catch (e) { return; }
+            if (finitePoint(point)) items.push({ marker: marker, point: point });
+        });
+        const groups = this.buildGroups(items);
+        this.groups = groups;
+
+        groups.forEach(function (group) {
+            if (group.length === 1) {
+                self.showMarker(group[0].marker);
+                return;
+            }
+            group.forEach(item => self.hideMarker(item.marker));
+            const anchorPoint = self.anchor(group);
+            const latLng = self.map.containerPointToLatLng(anchorPoint);
+            const count = group.length;
+            const text = self.clusterText(count);
+            const icon = self.L.divIcon({
+                className: 'kuf-map-cluster-wrap',
+                html: '<div class="kuf-map-cluster" aria-hidden="true">' +
+                    '<span class="kuf-map-cluster-count">' + count + '</span>' +
+                    '<span class="kuf-map-cluster-chevron">⌄</span></div>',
+                iconSize: [44, 44],
+                iconAnchor: [22, 22],
+                popupAnchor: [0, -22]
+            });
+            const clusterMarker = self.L.marker(latLng, {
+                icon: icon,
+                keyboard: true,
+                title: text.label,
+                alt: text.label,
+                riseOnHover: true,
+                riseOffset: 1400,
+                zIndexOffset: 1000
+            });
+            clusterMarker._kufClusterIds = group.map(item => String(self.getId(item.marker)));
+            clusterMarker.bindPopup(self.buildPopup(group, clusterMarker), {
+                maxWidth: 350,
+                minWidth: 0,
+                autoPanPadding: [12, 12],
+                className: 'kuf-map-cluster-popup'
+            });
+            clusterMarker.on('popupopen', function () {
+                clusterMarker.setZIndexOffset(1400);
+                self.openClusterMarker = clusterMarker;
+                const popup = clusterMarker.getPopup();
+                const element = popup && popup.getElement();
+                if (element) {
+                    element.tabIndex = -1;
+                    element.dataset.kufClusterFocus = 'true';
+                    element.setAttribute('role', 'group');
+                    element.setAttribute('aria-label', text.title);
+                    element.addEventListener('keydown', function (event) {
+                        if (event.key !== 'Escape') return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        clusterMarker.closePopup();
+                    });
+                }
+                window.requestAnimationFrame(function () {
+                    if (self.map._popup !== popup || typeof popup.isOpen !== 'function' || !popup.isOpen()) return;
+                    focusElement(element);
+                });
+            });
+            clusterMarker.on('popupclose', function () {
+                const popup = clusterMarker.getPopup();
+                const element = popup && popup.getElement();
+                const hadFocus = !!(element && element.contains(document.activeElement));
+                clusterMarker.setZIndexOffset(0);
+                if (self.openClusterMarker === clusterMarker) self.openClusterMarker = null;
+                if (hadFocus && !self.selecting && !self.suppressFocus) {
+                    window.requestAnimationFrame(function () {
+                        const openPopup = self.map._popup;
+                        if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) return;
+                        if (!focusElement(self.markerElement(clusterMarker))) focusElement(self.map.getContainer());
+                    });
+                }
+            });
+            self.layer.addLayer(clusterMarker);
+            const element = self.markerElement(clusterMarker);
+            if (element) {
+                element.dataset.kufClusterIds = clusterMarker._kufClusterIds.join(',');
+                element.setAttribute('aria-label', text.label);
+            }
+        });
+    };
+
+    MarkerClusters.prototype.schedule = function () {
+        if (this.scheduled) return;
+        this.scheduled = true;
+        window.requestAnimationFrame(this.refresh.bind(this));
+    };
+
+    MarkerClusters.prototype.reset = function () {
+        const openCluster = this.openClusterMarker;
+        this.suppressFocus = true;
+        try {
+            // Removing a Leaflet marker does not reliably remove its already
+            // opened popup during a zoom/filter render. Close only a popup owned
+            // by this helper before rebuilding the cluster layer.
+            const openPopup = openCluster && openCluster.getPopup();
+            if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen() && this.map._popup === openPopup) {
+                this.map.closePopup(openPopup);
+            }
+            this.layer.clearLayers();
+        } finally {
+            this.openClusterMarker = null;
+            this.suppressFocus = false;
+        }
+        this.groups = [];
+        this.getMarkers().forEach(this.showMarker.bind(this));
+    };
+
+    MarkerClusters.prototype.destroy = function () {
+        this.map.off('zoomend resize', this.handleMapChange);
+        this.reset();
+        this.map.removeLayer(this.layer);
+    };
+
+    MarkerClusters.prototype.getState = function () {
+        const self = this;
+        return {
+            radius: this.radius,
+            clusterCount: this.groups.filter(group => group.length > 1).length,
+            visibleMarkerCount: this.groups.filter(group => group.length === 1).length,
+            hiddenMarkerCount: this.groups.reduce((sum, group) => sum + (group.length > 1 ? group.length : 0), 0),
+            groups: this.groups.map(function (group) {
+                const anchor = self.anchor(group);
+                return {
+                    ids: group.map(item => String(self.getId(item.marker))),
+                    count: group.length,
+                    clustered: group.length > 1,
+                    anchor: { x: anchor.x, y: anchor.y }
+                };
+            })
+        };
+    };
+
+    window.KufMarkerClusters = {
+        create: function (options) {
+            if (!options || !options.map || !options.L || typeof options.getMarkers !== 'function' ||
+                typeof options.getId !== 'function' || typeof options.getTitle !== 'function') {
+                throw new Error('KufMarkerClusters requires map, L, getMarkers, getId and getTitle');
+            }
+            return new MarkerClusters(options);
+        }
     };
 })();

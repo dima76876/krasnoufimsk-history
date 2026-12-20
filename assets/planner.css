@@ -339,12 +339,12 @@
 
         .season-menu-item:hover {
             background: color-mix(in srgb, var(--main-color) 12%, transparent);
-            color: var(--main-color);
+            color: var(--main-hover);
         }
 
         .season-menu-item.active {
             background: color-mix(in srgb, var(--main-color) 18%, transparent);
-            color: var(--main-color);
+            color: var(--main-hover);
             font-weight: 700;
         }
 
@@ -1159,7 +1159,7 @@
 
         .city-search-item-right {
             font-size: 0.82rem;
-            color: var(--text-muted);
+            color: var(--text-main);
             font-weight: 500;
         }
 
@@ -1770,7 +1770,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
         .setting-btn.active {
             background: color-mix(in srgb, var(--main-color) 14%, var(--bg-card));
             border-color: var(--main-color);
-            color: var(--main-color);
+            color: var(--main-hover);
             box-shadow: 0 4px 10px color-mix(in srgb, var(--main-color) 20%, transparent);
         }
 
@@ -1888,7 +1888,12 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
         }
 
         .custom-select-option.selected .opt-title {
-            color: var(--main-color);
+            color: var(--main-hover);
+        }
+
+        .custom-select-option.selected .opt-price,
+        .custom-select-option:hover .opt-price {
+            color: var(--text-main);
         }
 
         .opt-icon {
@@ -2266,7 +2271,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
 
         .day-badge {
             background: color-mix(in srgb, var(--main-color) 14%, transparent);
-            color: var(--main-color);
+            color: var(--main-hover);
             font-weight: 800;
             font-size: 0.8rem;
             text-transform: uppercase;

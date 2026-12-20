@@ -1721,7 +1721,8 @@ function findNearestRailStation(city) {
             setPlannerAria('.btn-home-pill', 'Вернуться на главный портал города', 'Return to the main city guide');
             setPlannerAria('#btn-season-toggle', 'Выбрать сезонное оформление (дизайн)', 'Choose a seasonal theme');
             setPlannerAria('#btn-back-to-top', 'Вернуться к началу страницы', 'Back to top');
-            setPlannerAria('.mobile-weather-row', 'Открыть подробный прогноз на 7 дней', 'Open the detailed 7-day forecast');
+            // У weather row accessible name формируется из актуальных видимых текста
+            // и температуры; title сохраняет дополнительное пояснение.
             setPlannerAria('#btn-theme-toggle', 'Сменить тему оформления', 'Toggle colour theme');
             setPlannerAria('#mobile-nav-panel', 'Мобильная навигация', 'Mobile navigation');
             setPlannerAria('#city-search-clear-btn', 'Очистить поиск', 'Clear search');
@@ -2061,7 +2062,8 @@ function findNearestRailStation(city) {
             if (mobileBtn && mobilePanel) {
                 mobileBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    mobilePanel.classList.toggle('show');
+                    const isOpen = mobilePanel.classList.toggle('show');
+                    mobileBtn.setAttribute('aria-expanded', String(isOpen));
                 });
             }
 
@@ -2071,7 +2073,7 @@ function findNearestRailStation(city) {
             document.addEventListener('click', (e) => {
                 if (mobilePanel && mobilePanel.classList.contains('show')) {
                     if (!mobilePanel.contains(e.target) && !mobileBtn?.contains(e.target)) {
-                        mobilePanel.classList.remove('show');
+                        closeMobilePanel();
                     }
                 }
                 const wrap = document.getElementById('season-dropdown-wrap');
@@ -2096,14 +2098,19 @@ function findNearestRailStation(city) {
             // Автоматическое закрытие мобильного меню при переходе на экран ПК
             window.addEventListener('resize', () => {
                 if (window.innerWidth > 768 && mobilePanel) {
-                    mobilePanel.classList.remove('show');
+                    closeMobilePanel();
                 }
             });
         }
 
-        function closeMobilePanel() {
+        function closeMobilePanel(restoreFocus = false) {
             const panel = document.getElementById('mobile-nav-panel');
+            const button = document.getElementById('btn-mobile-menu');
             if (panel) panel.classList.remove('show');
+            if (button) {
+                button.setAttribute('aria-expanded', 'false');
+                if (restoreFocus) button.focus({ preventScroll: true });
+            }
         }
         window.closeMobilePanel = closeMobilePanel;
 
@@ -2227,6 +2234,7 @@ function findNearestRailStation(city) {
            ========================================================================= */
         let geoSearchTimer = null;
         let geoAbortController = null;
+        let geoSearchGeneration = 0;
         let currentGeoSearchQuery = '';
         let externalGeoResults = [];
         let isGeoSearching = false;
@@ -2840,19 +2848,19 @@ function findNearestRailStation(city) {
         // Запрос к Open-Meteo Geocoding API (без ключей, бесплатный и надёжный)
         async function fetchExternalCities(query) {
             if (!query || query.trim().length < 2) {
-                if (geoAbortController) {
-                    geoAbortController.abort();
-                    geoAbortController = null;
-                }
+                cancelPendingGeoSearch();
                 externalGeoResults = [];
                 isGeoSearching = false;
                 renderCitySearchDropdown(query);
                 return;
             }
 
-            if (geoAbortController) geoAbortController.abort();
-            geoAbortController = new AbortController();
+            cancelPendingGeoSearch();
+            const generation = geoSearchGeneration;
+            const controller = new AbortController();
+            geoAbortController = controller;
             const currentQuery = query.trim().slice(0, 80);
+            currentGeoSearchQuery = currentQuery;
 
             try {
                 const langParam = (currentLang === 'en') ? 'en' : 'ru';
@@ -2865,9 +2873,10 @@ function findNearestRailStation(city) {
                     throw new Error('Offline and this geocoding query has not been cached');
                 }
                 const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(currentQuery)}&count=6&language=${langParam}&format=json`;
-                const res = await fetch(url, { signal: geoAbortController.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+                const res = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
                 if (!res.ok) throw new Error('Geocoding status ' + res.status);
                 const data = await res.json();
+                if (generation !== geoSearchGeneration) return;
 
                 // Игнорируем ответ, если пользователь уже изменил поисковый запрос
                 const activeInput = document.getElementById('city-search-input');
@@ -2895,14 +2904,17 @@ function findNearestRailStation(city) {
                     saveGeoResults(currentQuery, langParam, externalGeoResults);
                 }
             } catch(err) {
-                if (err.name === 'AbortError') return;
+                if (generation !== geoSearchGeneration || err.name === 'AbortError') return;
                 console.warn('Geocoding search error:', err);
                 externalGeoResults = getCachedGeoResults(currentQuery, currentLang === 'en' ? 'en' : 'ru') || [];
             } finally {
-                const activeInput = document.getElementById('city-search-input');
-                if (!activeInput || activeInput.value.trim() === currentQuery) {
-                    isGeoSearching = false;
-                    renderCitySelectors(currentQuery);
+                if (generation === geoSearchGeneration) {
+                    if (geoAbortController === controller) geoAbortController = null;
+                    const activeInput = document.getElementById('city-search-input');
+                    if (!activeInput || activeInput.value.trim() === currentQuery) {
+                        isGeoSearching = false;
+                        renderCitySelectors(currentQuery);
+                    }
                 }
             }
         }
@@ -2974,7 +2986,7 @@ function findNearestRailStation(city) {
                                 <span>🏙️</span>
                                 <div>
                                     <span>${escapeHtml(displayName)}</span>
-                                    <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">(~${city.distKm} ${kmUnit})</span>
+                                    <span style="font-size:0.8rem; color:var(--text-main); margin-left:6px;">(~${city.distKm} ${kmUnit})</span>
                                 </div>
                             </div>
                             <div class="city-search-item-right">
@@ -3006,7 +3018,7 @@ function findNearestRailStation(city) {
                                 <span>🌍</span>
                                 <div>
                                     <span style="font-weight:600;">${escapeHtml(item.name)}</span>
-                                    <span style="font-size:0.78rem; color:var(--text-muted); margin-left:6px;">(${escapeHtml(regionLabel)})</span>
+                                    <span style="font-size:0.78rem; color:var(--text-main); margin-left:6px;">(${escapeHtml(regionLabel)})</span>
                                 </div>
                             </div>
                             <div class="city-search-item-right">
@@ -3096,6 +3108,17 @@ function findNearestRailStation(city) {
             renderCitySearchDropdown(searchQuery);
         }
 
+        function cancelPendingGeoSearch() {
+            geoSearchGeneration += 1;
+            clearTimeout(geoSearchTimer);
+            geoSearchTimer = null;
+            if (geoAbortController) {
+                geoAbortController.abort();
+                geoAbortController = null;
+            }
+            currentGeoSearchQuery = '';
+        }
+
         function onCitySearchInput(val) {
             val = String(val || '').slice(0, 80);
             const input = document.getElementById('city-search-input');
@@ -3114,7 +3137,7 @@ function findNearestRailStation(city) {
             renderCitySelectors(val);
 
             // Обращение к геокодеру с задержкой 280мс
-            clearTimeout(geoSearchTimer);
+            cancelPendingGeoSearch();
             if (query.length >= 2) {
                 currentGeoSearchQuery = query;
                 isGeoSearching = true;
@@ -3130,11 +3153,11 @@ function findNearestRailStation(city) {
         }
 
         function clearCitySearch() {
+            cancelPendingGeoSearch();
             const input = document.getElementById('city-search-input');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
+            if (input) input.value = '';
+            // Не переносим фокус из clear-кнопки в input: иначе на телефоне
+            // клавиатура и dropdown открываются без нажатия именно в поле поиска.
             const clearBtn = document.getElementById('city-search-clear-btn');
             if (clearBtn) clearBtn.style.display = 'none';
             externalGeoResults = [];
@@ -3143,6 +3166,7 @@ function findNearestRailStation(city) {
         }
 
         function selectCity(cityId, preservedTransportIndex = null) {
+            cancelPendingGeoSearch();
             currentCityId = cityId;
             const city = CITIES_DATA.find(c => c.id === cityId);
             if (preservedTransportIndex !== null && city && Array.isArray(city.options) && preservedTransportIndex >= 0 && preservedTransportIndex < city.options.length) {
@@ -4678,7 +4702,7 @@ function findNearestRailStation(city) {
                         return;
                     }
                     if (e.target.closest('.mobile-weather-row')) {
-                        closeMobilePanel();
+                        closeMobilePanel(true);
                         openWeatherModal();
                         return;
                     }
@@ -4691,7 +4715,7 @@ function findNearestRailStation(city) {
                     const row = e.target.closest('.mobile-weather-row');
                     if (row) {
                         e.preventDefault();
-                        closeMobilePanel();
+                        closeMobilePanel(true);
                         openWeatherModal();
                     }
                 });
@@ -4923,6 +4947,8 @@ function findNearestRailStation(city) {
     const retryButton = document.getElementById('planner-map-retry');
     const mapNote = document.getElementById('planner-map-note');
     const filterBar = document.getElementById('planner-map-filter-bar');
+    const filterToggle = document.getElementById('planner-map-filter-toggle');
+    const filterToggleLabel = document.getElementById('planner-map-filter-toggle-label');
     const closeButton = modal && modal.querySelector('.kuf-viewer-close');
 
     if (!modal || !stage || !mapElement || !loading) return;
@@ -4959,6 +4985,9 @@ function findNearestRailStation(city) {
             close: 'Закрыть карту',
             controls: 'Управление картой',
             filterLabel: 'Фильтры объектов карты',
+            filterToggle: 'Фильтры',
+            filtersShow: 'Показать фильтры',
+            filtersHide: 'Скрыть фильтры',
             filters: { all: 'Все (27)', architecture: 'Архитектура (12)', monuments: 'Памятники (9)', nature: 'Природа (4)', engineering: 'Виадуки и Ж/⁠Д (2)' },
             mapLabel: 'Полноэкранная интерактивная карта достопримечательностей Красноуфимска',
             loadingTitle: 'Готовим карту…',
@@ -4982,6 +5011,9 @@ function findNearestRailStation(city) {
             close: 'Close map',
             controls: 'Map controls',
             filterLabel: 'Map attraction filters',
+            filterToggle: 'Filters',
+            filtersShow: 'Show filters',
+            filtersHide: 'Hide filters',
             filters: { all: 'All (27)', architecture: 'Architecture (12)', monuments: 'Monuments (9)', nature: 'Nature (4)', engineering: 'Viaducts & Rail (2)' },
             mapLabel: 'Full-screen interactive map of Krasnoufimsk attractions',
             loadingTitle: 'Preparing the map…',
@@ -5010,12 +5042,52 @@ function findNearestRailStation(city) {
     let leafletPromise = null;
     let archivePromise = null;
     let markers = new Map();
+    let markerClusters = null;
     let activeMarkerId = null;
     let currentFilter = 'all';
     let requestId = 0;
     let loadingError = false;
-    mapElement.addEventListener('click', handlePlannerMarkerClick, true);
+    let filtersExpanded = false;
+    const mobileFilterQuery = window.matchMedia
+        ? window.matchMedia('(max-width: 760px)')
+        : { matches: window.innerWidth <= 760 };
 
+    function syncFilterToggle() {
+        if (!filterToggle || !filterBar) return;
+        const text = strings();
+        const mobile = mobileFilterQuery.matches;
+        const currentLabel = text.filters[currentFilter] || text.filters.all;
+        filterToggle.hidden = !mobile;
+        filterBar.hidden = mobile && !filtersExpanded;
+        filterToggle.setAttribute('aria-expanded', String(mobile ? filtersExpanded : true));
+        filterToggle.setAttribute('aria-label', text.filterToggle + ': ' + currentLabel);
+        filterToggle.title = filtersExpanded ? text.filtersHide : text.filtersShow;
+        if (filterToggleLabel) filterToggleLabel.textContent = text.filterToggle + ': ' + currentLabel;
+        modal.classList.toggle('planner-map-filters-collapsed', mobile && !filtersExpanded);
+    }
+
+    function setFiltersExpanded(expanded) {
+        filtersExpanded = mobileFilterQuery.matches ? !!expanded : false;
+        syncFilterToggle();
+        if (filtersExpanded && typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(syncFilterRailEdges);
+        }
+    }
+
+    function handleFilterViewportChange() {
+        // После поворота/смены breakpoint мобильная панель снова начинается
+        // свёрнутой; desktop при этом всегда показывает прежнюю сетку.
+        filtersExpanded = false;
+        syncFilterToggle();
+    }
+
+    if (filterToggle && filterBar) {
+        // Без JS hidden у toggle и отсутствие hidden у filterBar сохраняют старую
+        // всегда видимую сетку. Enhance-класс включается только после инициализации.
+        modal.classList.add('planner-map-filters-enhanced');
+        if (mobileFilterQuery.addEventListener) mobileFilterQuery.addEventListener('change', handleFilterViewportChange);
+        else if (mobileFilterQuery.addListener) mobileFilterQuery.addListener(handleFilterViewportChange);
+    }
     function language() {
         return document.documentElement.lang === 'en' ? 'en' : 'ru';
     }
@@ -5078,6 +5150,7 @@ function findNearestRailStation(city) {
                 button.classList.toggle('active', category === currentFilter);
             });
         }
+        syncFilterToggle();
         if (loadingTitle) loadingTitle.textContent = loadingError ? text.errorTitle : text.loadingTitle;
         if (loadingCaption) loadingCaption.textContent = loadingError ? text.errorCaption : text.loadingCaption;
         if (retryButton) retryButton.textContent = text.retry;
@@ -5136,7 +5209,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=231', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=233', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5350,38 +5423,10 @@ function findNearestRailStation(city) {
         });
     }
 
-    function handlePlannerMarkerClick(event) {
-        if (!map || !event || event.detail === 0 || !event.target || !event.target.closest) return;
-        const iconElement = event.target.closest('.leaflet-marker-icon');
-        if (!iconElement) return;
-        const entries = Array.from(markers.values());
-        const hitMarker = entries.find(function(marker) { return marker.getElement() === iconElement; });
-        if (!hitMarker) return;
-        let clickPoint;
-        try { clickPoint = map.mouseEventToContainerPoint(event); } catch (e) { return; }
-        let nearestMarker = null;
-        let nearestDistance = Infinity;
-        entries.forEach(function(marker) {
-            const point = map.latLngToContainerPoint(marker.getLatLng());
-            const dx = point.x - clickPoint.x;
-            const dy = point.y - clickPoint.y;
-            const distance = dx * dx + dy * dy;
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestMarker = marker;
-            }
-        });
-        if (!nearestMarker || nearestMarker === hitMarker) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-        nearestMarker.setZIndexOffset(1400);
-        nearestMarker.openPopup();
-    }
-
     function renderMarkers() {
         if (!map || !markerLayer || !mapData || !window.L) return;
         const preserveId = activeMarkerId;
+        if (markerClusters) markerClusters.reset();
         markerLayer.clearLayers();
         markers = new Map();
         mapData.forEach(function (sight) {
@@ -5419,6 +5464,7 @@ function findNearestRailStation(city) {
             markerLayer.addLayer(marker);
             markers.set(String(sight.id), marker);
         });
+        if (markerClusters) markerClusters.refresh();
         if (preserveId && markers.has(String(preserveId)) && viewer && viewer.isOpen()) {
             window.setTimeout(function () { focusSight(preserveId, false); }, 0);
         }
@@ -5456,6 +5502,7 @@ function findNearestRailStation(city) {
                 button.setAttribute('aria-pressed', String(active));
             });
         }
+        syncFilterToggle();
         if (!map || !markerLayer || !window.L) return;
         try { map.closePopup(); } catch (e) {}
         activeMarkerId = null;
@@ -5528,6 +5575,32 @@ function findNearestRailStation(city) {
         showBasemapNotice(!baseLayer);
         markerLayer = window.L.layerGroup().addTo(map);
         map.on('zoomend', syncPlannerMapMarkerSizes);
+        if (window.KufMarkerClusters) {
+            markerClusters = window.KufMarkerClusters.create({
+                map: map,
+                L: window.L,
+                getMarkers: () => Array.from(markers.values()),
+                getId: marker => marker._kufSightData.id,
+                getTitle: marker => {
+                    const sight = marker._kufSightData;
+                    return (sight.title && (sight.title[language()] || sight.title.ru)) || '';
+                },
+                labels: () => language() === 'en' ? {
+                    clusterLabel: count => `${count} overlapping places — choose an object`,
+                    title: count => `${count} places in this area`,
+                    description: () => 'Choose an object from the list. Every place remains keyboard accessible.',
+                    listLabel: count => `${count} places in this cluster`
+                } : {
+                    clusterLabel: count => `Объектов в группе: ${count}. Открыть список и выбрать объект`,
+                    title: count => `Объектов в этой области: ${count}`,
+                    description: () => 'Выберите объект из списка. Все объекты доступны с клавиатуры.',
+                    listLabel: count => `Объекты в группе: ${count}`
+                },
+                onSelect: marker => { activeMarkerId = String(marker._kufSightData.id); }
+            });
+            map.__kufClusters = markerClusters;
+            mapElement.__kufClusters = markerClusters;
+        }
         renderMarkers();
         fitAll(map, false);
         return map;
@@ -5547,6 +5620,10 @@ function findNearestRailStation(city) {
             }
             return createMap();
         })().catch(function (error) {
+            if (markerClusters) {
+                try { markerClusters.destroy(); } catch (e) {}
+                markerClusters = null;
+            }
             if (map) {
                 try { map.remove(); } catch (e) {}
             }
@@ -5632,6 +5709,7 @@ function findNearestRailStation(city) {
         const mapViewer = createViewer();
         if (!mapViewer) return;
         lastTrigger = trigger || document.activeElement;
+        if (mobileFilterQuery.matches) setFiltersExpanded(false);
         const currentRequest = ++requestId;
         if (map) {
             hideLoading();
@@ -5651,10 +5729,24 @@ function findNearestRailStation(city) {
     }
 
     modal.addEventListener('click', function (event) {
+        const toggleButton = event.target.closest && event.target.closest('#planner-map-filter-toggle');
+        if (toggleButton) {
+            event.preventDefault();
+            setFiltersExpanded(!filtersExpanded);
+            return;
+        }
         const filterButton = event.target.closest && event.target.closest('#planner-map-filter-bar .map-filter-btn[data-cat]');
         if (filterButton) {
             event.preventDefault();
             setMapFilter(filterButton.getAttribute('data-cat'));
+            if (mobileFilterQuery.matches) {
+                // Выбранная кнопка скрывается вместе с панелью, поэтому фокус
+                // явно возвращается на toggle, а не теряется в body.
+                setFiltersExpanded(false);
+                if (filterToggle) {
+                    try { filterToggle.focus({ preventScroll: true }); } catch (e) { filterToggle.focus(); }
+                }
+            }
             return;
         }
         if (event.target.closest && event.target.closest('#planner-map-retry')) {

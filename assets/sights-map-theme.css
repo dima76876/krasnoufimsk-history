@@ -319,6 +319,103 @@ body.dark-mode #planner-sights-map.planner-map-base-unavailable {
     z-index: 9999 !important;
 }
 
+/* Dense geographic points become one explicit, keyboard-accessible choice.
+   Anchors are separated by the shared cluster layout; no pointer guessing or
+   nearest-coordinate redirect is used. */
+.kuf-map-cluster-wrap {
+    border: 0;
+    background: transparent;
+}
+.kuf-map-cluster {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: var(--main-color);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.kuf-map-cluster-count { min-width: 18px; text-align: center; }
+.kuf-map-cluster-chevron { font-size: 13px; line-height: 1; }
+.kuf-map-cluster-wrap:hover .kuf-map-cluster {
+    transform: scale(1.06);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+.kuf-map-cluster-wrap:focus-visible {
+    outline: 3px solid var(--focus-ring, var(--main-color));
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+.kuf-map-cluster-card { width: 318px; }
+.kuf-map-cluster-title { margin-bottom: 6px; }
+.kuf-map-cluster-description { margin-bottom: 10px; }
+.kuf-map-cluster-list {
+    display: grid;
+    gap: 6px;
+    max-height: min(340px, 46vh);
+    padding: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.kuf-map-cluster-member {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-card);
+    border-radius: 10px;
+    background: var(--bg-accent, #eef4f8);
+    color: var(--text-main, #1e293b);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.kuf-map-cluster-member:hover {
+    border-color: var(--main-color);
+    background: color-mix(in srgb, var(--main-color) 10%, var(--bg-card, #ffffff));
+}
+.kuf-map-cluster-member:focus-visible {
+    outline: 3px solid var(--focus-ring, var(--main-color));
+    outline-offset: 2px;
+}
+.kuf-map-cluster-popup .leaflet-popup-close-button {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 20px;
+}
+.leaflet-popup[data-kuf-cluster-focus]:focus-visible {
+    outline: 3px solid var(--focus-ring, var(--main-color));
+    outline-offset: 4px;
+}
+.dark-theme .kuf-map-cluster-member,
+.dark-mode .kuf-map-cluster-member {
+    background: #273449;
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+.dark-theme .kuf-map-cluster-member:hover,
+.dark-mode .kuf-map-cluster-member:hover { background: #334155; }
+@media (prefers-reduced-motion: reduce) {
+    .kuf-map-cluster { transition: none; }
+}
+
 /* Popup and its button use the exact main-page markup/classes and colors. */
 .leaflet-container .leaflet-popup-content-wrapper {
     background: #ffffff;
@@ -1068,4 +1165,58 @@ body.dark-mode #cert-zoom-modal .cert-btn:disabled,
         height: 20px;
         font-size: 0.8rem;
     }
+}
+
+/* Mobile-only collapsible planner filters. Desktop keeps the existing grid;
+   without JS the toggle stays hidden and the filter bar is never hidden. */
+.planner-map-filter-toggle { display: none; }
+@media (max-width: 760px) {
+    .planner-map-viewer.planner-map-filters-enhanced .planner-map-filter-toggle:not([hidden]) {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        align-self: stretch;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        margin: 0;
+        padding: 9px 12px;
+        border: 1px solid color-mix(in srgb, var(--main-color) 30%, rgba(148, 163, 184, 0.42));
+        border-radius: 12px;
+        background: var(--bg-card);
+        color: var(--text-main);
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: left;
+        cursor: pointer;
+    }
+    .planner-map-viewer .planner-map-filter-bar[hidden] { display: none; }
+    .planner-map-filter-toggle-icon,
+    .planner-map-filter-toggle-chevron {
+        flex: 0 0 auto;
+        font-size: 1.1rem;
+        line-height: 1;
+    }
+    .planner-map-filter-toggle-label,
+    #planner-map-filter-toggle-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .planner-map-filter-toggle-chevron { transition: transform 160ms ease; }
+    .planner-map-filter-toggle[aria-expanded="true"] .planner-map-filter-toggle-chevron { transform: rotate(180deg); }
+    .planner-map-filter-toggle:focus-visible {
+        outline: 3px solid var(--main-color);
+        outline-offset: 3px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .planner-map-filter-toggle-chevron { transition: none; }
 }
