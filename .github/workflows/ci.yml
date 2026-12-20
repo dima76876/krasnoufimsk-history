@@ -45,7 +45,7 @@ jobs:
               'sw.js', 'manifest.json', 'sitemap.xml', 'robots.txt', 'CNAME', '404.html', 'README.md',
               'assets/shared.css', 'assets/shared.min.css', 'assets/shared.js', 'assets/shared.min.js',
               'assets/index-data.js', 'assets/index-data.min.js', 'assets/index.js', 'assets/index.min.js',
-              'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/index.css', 'assets/index.min.css', 'assets/index-v228.min.css',
+              'assets/index-quiz.js', 'assets/index-quiz.min.js', 'assets/index.css', 'assets/index.min.css',
               'assets/index-print.css', 'assets/sights-map-theme.css', 'assets/sights-map-theme.min.css',
               'assets/planner.css', 'assets/planner.min.css', 'assets/planner-print.css', 'assets/planner-print.min.css',
               'assets/planner.js', 'assets/planner.min.js',
@@ -58,7 +58,7 @@ jobs:
           for path in required:
               assert os.path.exists(path), f'Missing {path}'
           versioned_index_css = sorted(name for name in os.listdir('assets') if re.fullmatch(r'index-v\d+\.min\.css', name))
-          assert versioned_index_css == ['index-v228.min.css'], f'Keep only the current catalog CSS alias in a clean package: {versioned_index_css}'
+          assert versioned_index_css == [], f'Versioned catalog CSS aliases are redundant: {versioned_index_css}'
 
           removed = [
               'assets/boot.js', 'assets/boot.min.js', 'assets/boot-head.js', 'assets/boot-head.min.js',
@@ -66,7 +66,7 @@ jobs:
               'assets/planner-map.js', 'assets/planner-map.min.js',
               'assets/planner-export.js', 'assets/planner-export.min.js',
               'assets/sights-map-theme.js', 'assets/sights-map-theme.min.js',
-              'assets/fonts.css', 'assets/404.js'
+              'assets/fonts.css', 'assets/404.js', 'assets/index-v228.min.css'
           ]
           for path in removed:
               assert not os.path.exists(path), f'Redundant small module remains: {path}'
@@ -133,14 +133,14 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=228' in index_sources and 'assets/shared.min.js?v=228' in planner_sources
-          assert 'assets/shared.min.css?v=228' in pages['index.html'] and 'assets/shared.min.css?v=228' in pages['planner.html']
-          assert 'assets/index-v228.min.css?v=228' in pages['index.html'] and 'assets/index.min.css?v=228' not in pages['index.html'], 'Index CSS must use a new URL path to bypass old service-worker cache entries'
+          assert 'assets/shared.min.js?v=231' in index_sources and 'assets/shared.min.js?v=231' in planner_sources
+          assert 'assets/shared.min.css?v=231' in pages['index.html'] and 'assets/shared.min.css?v=231' in pages['planner.html']
+          assert 'assets/index.min.css?v=231' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
-          assert 'assets/index-data.min.js?v=228' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=228' in index_sources
-          assert 'assets/planner.min.js?v=228' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index-data.min.js?v=231' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=231' in index_sources
+          assert 'assets/planner.min.js?v=231' in planner_sources, 'Planner must use its consolidated bundle'
           assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
           assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
@@ -150,15 +150,15 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=228' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=228' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=231' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=231' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v228-20261219'" in sw_text
+          assert "const CACHE = 'kuf-history-v231-20261219'" in sw_text
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
-          assert "'/assets/index-v228.min.css'" in sw_text, 'The current versioned catalog stylesheet must be precached by the service worker'
+          assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
           assert 'self.skipWaiting()' in sw_text and 'self.clients.claim()' in sw_text
           assert "cache: 'no-cache'" in sw_text and 'NAVIGATION_TIMEOUT_MS = 3000' in sw_text
           assert "request.mode === 'navigate'" in sw_text and 'networkFirstDocument(request, url, finishBackground)' in sw_text
@@ -166,9 +166,12 @@ jobs:
           assert "'/assets/shared.min.js'" in sw_text and "'/assets/planner.min.js'" in sw_text
           assert 'boot-head.min.js' not in sw_text and 'planner-map.min.js' not in sw_text
           core_block = re.search(r'const CORE\s*=\s*\[(.*?)\];', sw_text, re.S)
+          refreshed_block = re.search(r'const refreshedCoreAssets\s*=\s*new Set\(\[(.*?)\]\);', sw_text, re.S)
           font_block = re.search(r'const FONT_FILES\s*=\s*\[(.*?)\];', sw_text, re.S)
-          assert core_block and font_block, 'Could not parse FONT_FILES or CORE in sw.js'
-          assert 'index-data.min.js' not in core_block.group(1) and 'index-quiz.min.js' not in core_block.group(1), 'Lazy modules must not be precached'
+          assert core_block and refreshed_block and font_block, 'Could not parse FONT_FILES, CORE or refreshedCoreAssets in sw.js'
+          assert "'/assets/index-data.min.js'" in core_block.group(1), 'Eager index data must be precached for first-visit offline'
+          assert "'/assets/index-data.min.js'" in refreshed_block.group(1), 'Eager index data must bypass the old HTTP cache during SW installation'
+          assert 'index-quiz.min.js' not in core_block.group(1), 'The demand-loaded quiz must remain lazy'
           fonts = re.findall(r"'([^']+)'", font_block.group(1))
           core_paths = [path for path in re.findall(r"'(/[^']*)'", core_block.group(1)) if path != '/']
           for path in [f'assets/fonts/{name}' for name in fonts] + [name.lstrip('/') for name in core_paths]:
@@ -183,17 +186,39 @@ jobs:
           assert 'window.KufSightsMapTheme' in shared_text and 'createBaseLayer' in shared_text
           assert "document.documentElement.setAttribute('data-boot-theme', isDark ? 'dark' : 'light')" in shared_text, 'The root theme attribute must follow initial theme application'
           assert "document.documentElement.setAttribute('data-boot-theme', val)" in shared_text, 'The early dark-canvas rule must stop applying when the user switches back to light mode'
+          # Zoom regression: 4000% is a hard relative ceiling. The viewer aligns
+          # Leaflet's absolute maxZoom only enough to make that ceiling reachable,
+          # restores it on close, and still respects an externally lower guard.
+          assert 'function maxScale()' in shared_text and 'map.getMaxZoom()' in shared_text, 'Shared viewer must derive its scale ceiling from the map maxZoom'
+          assert 'var absoluteScale = Math.pow(2, absoluteMaxZoom - baseZoom);' in shared_text, 'Shared viewer must preserve the absolute-to-relative zoom conversion'
+          assert 'return Math.max(min, Math.min(max, absoluteScale));' in shared_text, 'Both the relative and absolute zoom ceilings must be enforced'
+          assert 'Math.max(max, Math.pow(2, absoluteMaxZoom - baseZoom))' not in shared_text, 'The relative 4000% ceiling must not be bypassed'
+          assert 'var clamped = clamp(s, min, maxScale());' in shared_text, 'Map zoom synchronization must use the combined scale ceiling'
+          assert 'function stepZoom(direction) {\n            // setScale применяет общий потолок maxScale()' in shared_text, 'Button, wheel and keyboard zoom must share the same clamp'
+          assert 'return setScale(scale * 2);' not in shared_text and 'return setScale(scale / 2);' not in shared_text, 'Extended steps must not jump beyond the hard ceiling'
+          assert 'function alignMapMaxZoom()' in shared_text and 'var requiredMaxZoom = baseZoom + Math.log2(max);' in shared_text, 'The viewer must convert the linear ceiling to the required Leaflet zoom'
+          assert 'map.setMaxZoom(requiredMaxZoom)' in shared_text and 'm.setMaxZoom(prevMaxZoom)' in shared_text, 'Temporary absolute zoom alignment must be restored on close'
+          assert "map.on('zoom zoomend', syncScaleFromMap)" in shared_text and "m.off('zoom zoomend', syncScaleFromMap)" in shared_text, 'Pinch must be clamped during the gesture, not only after zoomend'
+          assert 'var cancelHome = null;' in shared_text and 'timer = setTimeout(finish, 900);' in shared_text, 'Animated home reset needs cancellable completion'
+          assert shared_text.count("m.off('moveend', finish)") == 2, 'Both finish and cancel must remove the stale moveend listener'
+          with open('assets/shared.min.js', 'r', encoding='utf-8') as f:
+              shared_min_js = f.read()
+          assert shared_min_js.count('getMaxZoom()') >= 2, 'Deployed shared bundle must retain maxScale and map zoom clamping'
+          assert 'Math.pow(2,' in shared_min_js and 'Math.min' in shared_min_js and 'Math.log2' in shared_min_js, 'Deployed shared bundle must retain relative/absolute zoom conversions and clamps'
+          assert shared_min_js.count('setMaxZoom') >= 2 and shared_min_js.count('zoom zoomend') >= 2, 'Deployed shared bundle must retain maxZoom restoration and during-pinch guards'
 
           with open('assets/planner.js', 'r', encoding='utf-8') as f:
               planner_text = f.read()
           assert 'function calculateHaversineKm' in planner_text
           assert 'planner-map-viewer' in planner_text and 'copyToClipboard' in planner_text
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
-          assert 'assets/index-data.min.js?v=228' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'assets/index-data.min.js?v=231' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'withVisibleLabel(raspVisibleText, raspContext)' in planner_text and 'withVisibleLabel(routeVisibleText, routeContext)' in planner_text, 'Planner accessible names must start with their current visible labels'
           assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
           assert 'PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26' in planner_text and 'PLANNER_MAP_DETAIL_MARKER_SIZE = 36' in planner_text
           assert 'riseOnHover: true' in planner_text and 'riseOffset: 1400' in planner_text
           assert 'function handlePlannerMarkerClick' in planner_text
+          assert 'max: 40' in planner_text and 'max: 20' not in planner_text, 'Planner map viewer must enforce the 4000% zoom ceiling'
           assert not any(token in planner_text for token in ['clusterLayer', 'map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
           assert "'.planner-hero'" not in planner_text, 'The first-screen planner hero must not wait for the scroll reveal observer'
           with open('assets/planner.css', 'r', encoding='utf-8') as f:
@@ -205,7 +230,17 @@ jobs:
           with open('assets/index.js', 'r', encoding='utf-8') as f:
               index_text = f.read()
           assert 'catalogCardDeepLink' in index_text and 'syncMap: !catalogCardDeepLink' in index_text
-          assert "assets/index-quiz.min.js?v=228" in index_text, 'Quiz must be loaded through its demand loader'
+          assert 'max: 40' in index_text and 'max: 20' not in index_text, 'Main map viewer must enforce the 4000% zoom ceiling'
+          assert "'.sights-header'" in index_text and "'.sights-menu-selector-bar'" in index_text and "'.sights-map-card'" in index_text, 'Catalog heading, selector and map must participate in scroll reveal'
+          assert 'let scrollRevealObserver = null;' in index_text and index_text.count('scrollRevealObserver.observe(el)') == 1, 'Scroll reveal must reuse one observer for dynamically rendered cards'
+          assert 'Array.from(showcase.classList)' in index_text and 'showcase.className =' not in index_text, 'Changing a sight category must not erase reveal classes'
+          assert "assets/index-quiz.min.js?v=231" in index_text, 'Quiz must be loaded through its demand loader'
+          with open('assets/index-quiz.js', 'r', encoding='utf-8') as f:
+              quiz_text = f.read()
+          assert 'function focusQuizElement(element)' in quiz_text, 'Quiz needs a shared focus-restoration helper'
+          assert 'const hadFocusInside = quizContainer.contains(document.activeElement);' in quiz_text, 'Quiz rendering must not steal focus from outside the quiz'
+          assert 'const restoreFocus = parent.contains(document.activeElement);' in quiz_text, 'Answer feedback must restore focus only after an in-quiz interaction'
+          assert 'class="question-box" data-q="${qNum}" tabindex="-1"' in quiz_text and 'class="question-feedback" id="feedback-${qNum}" tabindex="-1"' in quiz_text, 'Quiz question and feedback must be programmatically focusable'
           assert 'SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 26' in index_text and 'SIGHTS_MAP_DETAIL_MARKER_SIZE = 36' in index_text
           assert 'riseOnHover: true' in index_text and 'riseOffset: 1400' in index_text
           assert not any(token in index_text for token in ['sightsClustersLayer', 'map-marker-cluster', 'syncSightsMapClusters', 'SIGHTS_MAP_CLUSTER_RADIUS'])
@@ -216,6 +251,7 @@ jobs:
           with open('assets/index.css', 'r', encoding='utf-8') as f:
               index_css = f.read()
           assert '.sights-map-zoom-btn[hidden]' in index_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_css
+          assert '.season-btn[data-season="auto"]' in index_css and '.season-btn:focus-visible' in index_css, 'Phone season buttons must use the responsive grid and visible focus state'
           assert '.sights-cat-tab:not(.active):not(:disabled)' in index_css and 'var(--season-bright, var(--main-color))' in index_css
           assert 'border: 1.5px solid color-mix(in srgb, var(--season-bright, var(--main-color)) 70%, #0f172a) !important;' in index_css, 'Dark mobile outline should be less luminous while retaining contrast'
           desktop_filter_css = index_css.split('/* v228:', 1)[0]
@@ -233,19 +269,21 @@ jobs:
               index_min_css = f.read()
           assert '.sights-map-zoom-btn[hidden]' in index_min_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_min_css, 'Built CSS must preserve the fully hidden map-button state'
           assert '@media (max-width:768px)' in index_min_css and '(hover:none) and (pointer:coarse)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)>span:not(.cat-filter-ico)' in index_min_css and 'color-mix(in srgb,var(--main-color) 20%,#fff)' in index_min_css and 'font-weight:700!important' in index_min_css and 'z-index:41!important' in index_min_css and 'opacity:1!important' in index_min_css and 'color-mix(in srgb,var(--season-bright,var(--main-color)) 70%,#0f172a)' in index_min_css, 'Built CSS must force vivid labels and use a softer dark-mode outline on narrow/touch screens'
-          with open('assets/index-v228.min.css', 'r', encoding='utf-8') as f:
-              versioned_index_min_css = f.read()
-          assert versioned_index_min_css == index_min_css, 'Versioned catalog CSS must be identical to the built stylesheet'
           with open('assets/index.min.js', 'r', encoding='utf-8') as f:
               index_min_js = f.read()
           assert 'is-map-loading' in index_min_js and '.hidden=' in index_min_js, 'Built JS must synchronize the map button with the overlay'
+          assert 'max:40' in index_min_js and 'max:20' not in index_min_js, 'Built main map bundle must preserve the 4000% zoom ceiling'
           assert 'map-marker-cluster' not in index_min_js, 'Built main map bundle must not emit numeric marker clusters'
           with open('assets/planner.min.js', 'r', encoding='utf-8') as f:
               planner_min_js = f.read()
           assert not any(token in planner_min_js for token in ['map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
+          assert 'max:40' in planner_min_js and 'max:20' not in planner_min_js, 'Built planner bundle must preserve the 4000% zoom ceiling'
           with open('assets/sights-map-theme.css', 'r', encoding='utf-8') as f:
               map_css = f.read()
           assert '.custom-map-pin--overview' in map_css and 'width: 26px;' in map_css and 'height: 26px;' in map_css
+          assert 'grid-template-columns: repeat(5, minmax(0, 1fr));' in map_css, 'Desktop planner filters must use a five-column grid'
+          assert 'grid-template-columns: 44px minmax(64px, 1fr) 44px 44px 44px;' in map_css, 'Phone map toolbar must have room for a 4000% label'
+          assert '.planner-map-viewer .planner-map-filter-bar .map-filter-btn:first-child' in map_css, 'Phone filters must use the intentional 1 + 2 × 2 layout'
           assert 'width: 36px;' in map_css and 'height: 36px;' in map_css
           assert not any(token in map_css for token in ['map-marker-cluster', 'map-cluster-popup', 'map-cluster-item'])
           with open('assets/sights-map-theme.min.css', 'r', encoding='utf-8') as f:
@@ -267,7 +305,7 @@ jobs:
                   css = f.read()
               assert css.count('{') == css.count('}'), f'{css_file}: unmatched CSS braces'
 
-          for css_file in ['assets/shared.min.css', 'assets/index.min.css', 'assets/index-v228.min.css', 'assets/planner.min.css', 'assets/sights-map-theme.min.css', 'assets/planner-print.min.css']:
+          for css_file in ['assets/shared.min.css', 'assets/index.min.css', 'assets/planner.min.css', 'assets/sights-map-theme.min.css', 'assets/planner-print.min.css']:
               with open(css_file, 'r', encoding='utf-8') as f:
                   css = f.read()
               assert not re.search(r'\bNaN(?:s)?\b', css, re.I), f'{css_file}: invalid NaN CSS token from minification'
