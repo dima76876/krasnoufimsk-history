@@ -133,14 +133,14 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=233' in index_sources and 'assets/shared.min.js?v=233' in planner_sources
-          assert 'assets/shared.min.css?v=233' in pages['index.html'] and 'assets/shared.min.css?v=233' in pages['planner.html']
-          assert 'assets/index.min.css?v=233' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/shared.min.js?v=234' in index_sources and 'assets/shared.min.js?v=234' in planner_sources
+          assert 'assets/shared.min.css?v=234' in pages['index.html'] and 'assets/shared.min.css?v=234' in pages['planner.html']
+          assert 'assets/index.min.css?v=234' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
-          assert 'assets/index-data.min.js?v=233' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=233' in index_sources
-          assert 'assets/planner.min.js?v=233' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index-data.min.js?v=234' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=234' in index_sources
+          assert 'assets/planner.min.js?v=234' in planner_sources, 'Planner must use its consolidated bundle'
           assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
           assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
@@ -150,12 +150,12 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=233' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=233' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=234' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=234' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v233-20261219-full1'" in sw_text, 'Full v233 candidate must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v234-20261221-followup7'" in sw_text, 'Full v234 candidate must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
@@ -180,6 +180,9 @@ jobs:
           with open('assets/shared.js', 'r', encoding='utf-8') as f:
               shared_text = f.read()
           assert 'navigator.serviceWorker.register' in shared_text and 'hidePreloader' in shared_text
+          assert 'KufMarkerClusters' not in shared_text, 'Shared v234 bundle must not contain numeric cluster code'
+          assert '--kuf-viewport-height' in shared_text and "visualViewport.addEventListener('resize', schedule" in shared_text, 'Shared bundle must track the actual visible viewport'
+          assert 'function captureMapSession' in shared_text and 'hasSavedMapView' in shared_text, 'Map view/popup sessions must survive close and reopen until explicit reset'
           assert 'window.kufFocusWhenVisible = function (backdrop, target)' in shared_text, 'Dialog focus must wait for actual backdrop visibility'
           assert 'window.kufFocusWhenVisible(modal, firstFocusable || dialog);' in shared_text, 'Weather dialog must use visibility-aware focus'
           assert 'window.kufFocusWhenVisible(modal, target);' in shared_text, 'Legal dialogs must use visibility-aware focus'
@@ -189,7 +192,15 @@ jobs:
           assert "stage.addEventListener('pointerup', onPointerUp);" in shared_text and "stage.addEventListener('pointercancel', onPointerUp);" in shared_text, 'Touch gesture cleanup must handle up and cancellation'
           assert "if (!opened || mode !== 'image' || !stage || !img || touchPointers.length !== 2) return;" in shared_text, 'Pinch must not take over Leaflet map gestures'
           boot_text = shared_text.split('ОБЩИЕ СКРИПТЫ:', 1)[0]
-          assert 'window.location.reload' not in boot_text and 'controllerchange' not in boot_text
+          # Followup7 deliberately restores update reloads, but only for an
+          # already-controlled HTTPS page and never during typing/a visible dialog.
+          assert "var updateReloadEnabled = window.location.protocol === 'https:';" in boot_text
+          assert 'var hadController = updateReloadEnabled && !!navigator.serviceWorker.controller;' in boot_text
+          assert "navigator.serviceWorker.addEventListener('controllerchange'" in boot_text
+          assert 'if (!hadController) return;' in boot_text and 'if (updateReloadDone || !hadController || !updateReloadEnabled) return;' in boot_text
+          assert 'function isTypingNow()' in boot_text and 'function isModalOpen()' in boot_text
+          assert "if (isTypingNow() || isModalOpen() || document.visibilityState === 'hidden')" in boot_text
+          assert boot_text.count('window.location.reload()') == 1, 'Update bootstrap must contain exactly one guarded reload call'
           assert 'SIGHTS_MAP_FLAVOR_LIGHT' in shared_text and 'SIGHTS_MAP_FLAVOR_DARK' in shared_text
           assert 'window.KufSightsMapTheme' in shared_text and 'createBaseLayer' in shared_text
           assert "document.documentElement.setAttribute('data-boot-theme', isDark ? 'dark' : 'light')" in shared_text, 'The root theme attribute must follow initial theme application'
@@ -233,13 +244,13 @@ jobs:
           assert city_clear and '.focus(' not in city_clear.group(1), 'City clear button must not summon search focus or the soft keyboard'
           assert 'planner-map-viewer' in planner_text and 'copyToClipboard' in planner_text
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
-          assert 'assets/index-data.min.js?v=233' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'assets/index-data.min.js?v=234' in planner_text, 'Planner should fetch map data only when its map opens'
           assert 'withVisibleLabel(raspVisibleText, raspContext)' in planner_text and 'withVisibleLabel(routeVisibleText, routeContext)' in planner_text, 'Planner accessible names must start with their current visible labels'
           assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
           assert 'PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26' in planner_text and 'PLANNER_MAP_DETAIL_MARKER_SIZE = 36' in planner_text
           assert 'riseOnHover: true' in planner_text and 'riseOffset: 1400' in planner_text
-          assert 'window.KufMarkerClusters' in planner_text and 'markerClusters = window.KufMarkerClusters.create({' in planner_text, 'Planner must use the accessible v233 cluster helper'
-          assert 'mapElement.__kufClusters = markerClusters;' in planner_text and "mapElement.addEventListener('click', handlePlannerMarkerClick" not in planner_text, 'Planner cluster integration must replace the legacy nearest-marker click hack'
+          assert 'KufMarkerClusters' not in planner_text and 'markerClusters' not in planner_text, 'Planner v234 must keep individual markers without numeric clusters'
+          assert 'mapElement.__kufMap = leafletMap;' in planner_text and "mapElement.addEventListener('click', handlePlannerMarkerClick" not in planner_text, 'Planner map instance stays inspectable without a nearest-marker click hack'
           assert 'max: 40' in planner_text and 'max: 20' not in planner_text, 'Planner map viewer must enforce the 4000% zoom ceiling'
           assert not any(token in planner_text for token in ['clusterLayer', 'map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
           assert "'.planner-hero'" not in planner_text, 'The first-screen planner hero must not wait for the scroll reveal observer'
@@ -269,7 +280,7 @@ jobs:
           assert "scrollRevealFeaturedObserver = createObserver(0.12, '0px 0px -8% 0px');" in index_text, 'Featured reveal must wait for meaningful visibility instead of firing at the first-screen edge'
           assert '.filter(el => !el.matches(featuredSelector))' in index_text and 'allElements.forEach(el => register(el, scrollRevealObserver));' in index_text and 'featuredElements.forEach(el => register(el, scrollRevealFeaturedObserver));' in index_text, 'Each reveal element must belong to exactly one observer after dynamic renders'
           assert 'Array.from(showcase.classList)' in index_text and 'showcase.className =' not in index_text, 'Changing a sight category must not erase reveal classes'
-          assert "assets/index-quiz.min.js?v=233" in index_text, 'Quiz must be loaded through its demand loader'
+          assert "assets/index-quiz.min.js?v=234" in index_text, 'Quiz must be loaded through its demand loader'
           with open('assets/index-quiz.js', 'r', encoding='utf-8') as f:
               quiz_text = f.read()
           assert 'function focusQuizElement(element)' in quiz_text, 'Quiz needs a shared focus-restoration helper'
@@ -280,7 +291,7 @@ jobs:
           assert 'SIGHTS_MAP_OVERVIEW_MARKER_SIZE = 26' in index_text and 'SIGHTS_MAP_DETAIL_MARKER_SIZE = 36' in index_text
           assert 'riseOnHover: true' in index_text and 'riseOffset: 1400' in index_text
           assert not any(token in index_text for token in ['sightsClustersLayer', 'map-marker-cluster', 'syncSightsMapClusters', 'SIGHTS_MAP_CLUSTER_RADIUS'])
-          assert 'sightsMapClusters = window.KufMarkerClusters.create({' in index_text and 'mapEl.__kufClusters = sightsMapClusters;' in index_text, 'Index must integrate the accessible v233 cluster helper'
+          assert 'KufMarkerClusters' not in index_text and 'sightsMapClusters' not in index_text, 'Index v234 must keep individual markers without numeric clusters'
           assert 'function getSightsMapFitOptions(map, animate)' in index_text and 'paddingBottomRight: [30, expandVisible ? 96 : 56]' in index_text, 'Index map fit must reserve space for the visible expand control'
           assert "frame.classList.toggle('is-map-loading', Boolean(state))" in index_text, 'Fullscreen map button visibility must follow the map load overlay'
           assert 'if (zoomButton) zoomButton.hidden = Boolean(state);' in index_text, 'Zoom button must stay hidden throughout loading/error states'
@@ -328,12 +339,13 @@ jobs:
           assert '.planner-map-viewer .planner-map-filter-bar[hidden]' in map_css and '@media (max-width: 760px)' in map_css, 'Collapsed filter hiding must be mobile-only'
           assert 'width: 36px;' in map_css and 'height: 36px;' in map_css
           assert not any(token in map_css for token in ['map-marker-cluster', 'map-cluster-item'])
-          assert '.kuf-map-cluster-wrap' in map_css and '.kuf-map-cluster-member:focus-visible' in map_css and '.kuf-map-cluster-popup' in map_css, 'Accessible cluster targets, members and popup must retain their styles'
+          assert '.kuf-map-cluster' not in map_css, 'v234 must not ship numeric cluster styles'
+          assert '--kuf-viewport-height' in map_css and 'var(--kuf-viewport-top' in map_css, 'Fixed dialogs must use the measured visible viewport with dvh fallback'
           with open('assets/sights-map-theme.min.css', 'r', encoding='utf-8') as f:
               map_min_css = f.read()
           assert '.planner-map-filter-toggle' in map_min_css and '.planner-map-viewer .planner-map-filter-bar[hidden]' in map_min_css, 'Built map CSS must retain the mobile collapsible filters'
           assert not any(token in map_min_css for token in ['map-marker-cluster', 'map-cluster-item'])
-          assert '.kuf-map-cluster-wrap' in map_min_css and '.kuf-map-cluster-member:focus-visible' in map_min_css and '.kuf-map-cluster-popup' in map_min_css, 'Built CSS must retain accessible cluster styles'
+          assert '.kuf-map-cluster' not in map_min_css and '--kuf-viewport-height' in map_min_css, 'Built CSS must preserve individual markers and visible-viewport sizing'
           assert ':is(#sights-leaflet-map, #planner-sights-map)' in map_css
           assert '#planner-sights-map .leaflet-popup-content a.planner-map-popup-btn' in map_css
           assert 'color: #ffffff !important;' in map_css
