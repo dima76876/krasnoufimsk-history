@@ -135,7 +135,8 @@ jobs:
           error_sources = script_sources(pages['404.html'])
           assert 'assets/shared.min.js?v=234' in index_sources and 'assets/shared.min.js?v=234' in planner_sources
           assert 'assets/shared.min.css?v=234' in pages['index.html'] and 'assets/shared.min.css?v=234' in pages['planner.html']
-          assert 'assets/index.min.css?v=234' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/index.min.css?v=235' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/planner.min.css?v=235' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
           assert 'assets/index-data.min.js?v=234' in index_sources, 'Index page must load catalog data it uses'
@@ -150,12 +151,12 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=234' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=234' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=235' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=235' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v234-20261221-followup7'" in sw_text, 'Full v234 candidate must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v235-followup8-bottom-clearance'" in sw_text, 'Bottom-clearance candidate must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
