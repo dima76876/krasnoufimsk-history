@@ -3565,7 +3565,7 @@ body.dark-mode #planner-sights-map.planner-map-base-unavailable { background: li
     border-radius: 50%;
     animation: plannerMapSpin .8s linear infinite;
 }
-.planner-map-loading-error .planner-map-loading-spinner { display: none; }
+.planner-map-viewer--loading-error .planner-map-loading-spinner { display: none; }
 .planner-map-retry {
     min-height: 42px;
     border: 0;

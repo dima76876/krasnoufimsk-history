@@ -1,4 +1,4 @@
-/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v233). */
+/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v234). */
 
 (function () {
     'use strict';
@@ -24,6 +24,41 @@
         }
         window.requestAnimationFrame(focusWhenVisible);
     };
+
+    /* Фактическая видимая область важнее layout viewport на Android: нижняя
+       панель Chrome и экранная клавиатура уменьшают visualViewport, а fixed-окно
+       не должно оставаться под ними. CSS получает px-переменные и dvh-fallback. */
+    (function () {
+        var root = document.documentElement;
+        var scheduled = false;
+        var lastSignature = '';
+        function update() {
+            scheduled = false;
+            var viewport = window.visualViewport;
+            var height = viewport && isFinite(viewport.height) ? viewport.height : window.innerHeight;
+            var top = viewport && isFinite(viewport.offsetTop) ? viewport.offsetTop : 0;
+            height = Math.max(1, Math.round(height * 100) / 100);
+            top = Math.round(top * 100) / 100;
+            var signature = height + '|' + top;
+            if (signature === lastSignature) return;
+            lastSignature = signature;
+            root.style.setProperty('--kuf-viewport-height', height + 'px');
+            root.style.setProperty('--kuf-viewport-top', top + 'px');
+        }
+        function schedule() {
+            if (scheduled) return;
+            scheduled = true;
+            if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(update);
+            else setTimeout(update, 0);
+        }
+        update();
+        window.addEventListener('resize', schedule, { passive: true });
+        window.addEventListener('orientationchange', schedule, { passive: true });
+        if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+            window.visualViewport.addEventListener('resize', schedule, { passive: true });
+            window.visualViewport.addEventListener('scroll', schedule, { passive: true });
+        }
+    })();
 
     // Shared CSS остаётся async ради первого рендера. Critical reset и positioning
     // skip-link уже inlining в HTML, поэтому поздняя активация не меняет геометрию.
@@ -53,13 +88,103 @@
         } catch (e) {}
     }
 
-    // Регистрация PWA Service Worker. Обновлённый worker сразу получает контроль
-    // через skipWaiting()/clients.claim(), но открытую страницу не перезагружаем:
-    // актуальный HTML будет получен по Network-First при следующей навигации.
+    // Регистрация PWA Service Worker. Проверка обновлений работает и на локальном
+    // HTTP, а автоматическая перезагрузка открытой HTML-страницы — только на HTTPS.
+    // Первый install не перезагружает страницу: для этого нужен прежний controller.
     if ('serviceWorker' in navigator) {
+        var updateReloadEnabled = window.location.protocol === 'https:';
+        var hadController = updateReloadEnabled && !!navigator.serviceWorker.controller;
+        var updateReloadDone = false;
+        var updateReloadPending = false;
+        var updateReloadTimer = null;
+
+        function isTypingNow() {
+            var active = document.activeElement;
+            if (!active) return false;
+            if (active.isContentEditable) return true;
+            return /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+        }
+
+        function isVisibleForUpdate(element) {
+            // Проверяем и предков: у закрытых backdrop visibility:hidden находится
+            // на оболочке, а не обязательно на вложенном [role="dialog"].
+            for (var node = element; node && node.nodeType === 1; node = node.parentElement) {
+                if (node.hidden || node.getAttribute('aria-hidden') === 'true') return false;
+                var style = window.getComputedStyle(node);
+                if (style.display === 'none' || style.visibility !== 'visible') return false;
+            }
+            return element.getClientRects().length > 0;
+        }
+
+        function isModalOpen() {
+            if (document.body.classList.contains('kuf-viewer-open') ||
+                document.documentElement.classList.contains('legal-dialog-open')) return true;
+            var dialogs = document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"], [aria-modal="true"]');
+            for (var i = 0; i < dialogs.length; i++) {
+                try {
+                    if (isVisibleForUpdate(dialogs[i])) return true;
+                } catch (e) {}
+            }
+            return false;
+        }
+
+        function stopUpdateReloadTimer() {
+            if (updateReloadTimer === null) return;
+            window.clearInterval(updateReloadTimer);
+            updateReloadTimer = null;
+        }
+
+        function reloadForUpdate() {
+            if (updateReloadDone || !hadController || !updateReloadEnabled) return;
+            // Повторяем проверку в момент фактического reload, а не только в
+            // controllerchange: за время ожидания пользователь мог открыть окно.
+            if (isTypingNow() || isModalOpen() || document.visibilityState === 'hidden') {
+                updateReloadPending = true;
+                return;
+            }
+            updateReloadDone = true;
+            updateReloadPending = false;
+            stopUpdateReloadTimer();
+            window.location.reload();
+        }
+
+        function watchPendingUpdate() {
+            if (!updateReloadPending || updateReloadDone || updateReloadTimer !== null) return;
+            // Модальные окна не имеют общего события close. Короткий опрос только
+            // пока обновление отложено позволит обновиться после их закрытия.
+            updateReloadTimer = window.setInterval(function () {
+                if (!updateReloadPending || updateReloadDone) {
+                    stopUpdateReloadTimer();
+                    return;
+                }
+                reloadForUpdate();
+            }, 500);
+        }
+
+        if (updateReloadEnabled) {
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (!hadController) return; // первая установка — не перезагружаем
+                reloadForUpdate();
+                watchPendingUpdate();
+            });
+            document.addEventListener('focusout', function () {
+                if (!updateReloadPending) return;
+                window.setTimeout(function () {
+                    reloadForUpdate();
+                    watchPendingUpdate();
+                }, 600);
+            }, true);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState !== 'visible' || !updateReloadPending) return;
+                reloadForUpdate();
+                watchPendingUpdate();
+            });
+        }
+
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
                 var checkForUpdate = function () {
+                    if (updateReloadDone) return;
                     reg.update().catch(function () {});
                 };
                 checkForUpdate();
@@ -1239,8 +1364,10 @@ async function ensurePdfMakeLoaded() {
         var mapSlot = null;
         var baseZoom = 0;
         var baseCenter = null;
-        var restoreZoom = 0;      // камера карты на странице — вернём её при закрытии
-        var restoreCenter = null;
+        var mapSession = null;    // центр/zoom/popup пользователя между открытиями; ↻ сбрасывает явно
+        var initialHomeSettle = false; // повторная подгонка размеров только при первом открытии
+        var intentVersion = 0;    // новые действия пользователя не перезаписываются отложенными open passes
+        var openIntentVersion = 0;
         var prevZoomSnap = 1;
         var prevMaxZoom = null;
         var prevScrollWheelEnabled = false;
@@ -1331,12 +1458,27 @@ async function ensurePdfMakeLoaded() {
                 timer = null;
                 try { m.off('moveend', finish); } catch (e) {}
                 if (cancelHome === cancel) cancelHome = null;
+                // Leaflet may leave a fractional map-pane transform after an
+                // animated fractional zoom. In that state getCenter() derives
+                // a slightly different center from the rounded pixel origin.
+                // Reapply the same home fit once, synchronously, before saving
+                // the base/session; the visible animation itself is unchanged.
+                if (animate) {
+                    syncing = true;
+                    try {
+                        if (typeof opts.fitHome === 'function') opts.fitHome(m, false);
+                        else if (baseCenter) m.setView(baseCenter, baseZoom, { animate: false, reset: true });
+                    } catch (e) {}
+                }
                 baseZoom = m.getZoom();
                 baseCenter = m.getCenter();
                 syncing = true;
                 alignMapMaxZoom();
                 syncing = false;
                 scale = 1;
+                // Явный ↻ (и initial home-fit) становится новой сохранённой
+                // базой. Иначе следующее открытие вернуло бы старый popup/zoom.
+                if (mapSession) mapSession = captureMapSession(m);
                 setLevel();
             };
             var cancel = function () {
@@ -1383,39 +1525,221 @@ async function ensurePdfMakeLoaded() {
             setLevel();
         }
 
+        function guardScheduledHomeAnimation(m) {
+            // fitBounds({animate:true}) в Leaflet 1.9.4 сначала ставит rAF, и
+            // только в нём вызывает _animateZoom. Если intent пришёл в этом окне,
+            // public stop() уже завершил наш reset, но не может отменить тот rAF.
+            // Перехватываем именно следующий старый callback: к моменту его запуска
+            // обработчик нового intent уже отработал, поэтому сохраняем текущие
+            // center/zoom/popup вместо старого home target. Cleanup rAF поставлен
+            // после callback Leaflet и снимает wrapper даже если transition не начался.
+            if (!m || typeof m._animateZoom !== 'function' || typeof m._onZoomTransitionEnd !== 'function') return;
+            if (m._animateZoom._kufScheduledHomeGuard) return;
+            var original = m._animateZoom;
+            var wrapper = function (center, zoom, animate, noUpdate) {
+                if (m._animateZoom === wrapper) m._animateZoom = original;
+                var currentCenter = m.getCenter();
+                var currentZoom = m.getZoom();
+                var currentScale = scale;
+                var previousSyncing = syncing;
+                syncing = true;
+                try {
+                    // Балансируем zoomstart старого callback и сразу завершаем
+                    // no-op transition на уже выбранном пользователем view.
+                    original.call(m, currentCenter, currentZoom, animate, noUpdate);
+                    if (m._animatingZoom) m._onZoomTransitionEnd();
+                } catch (e) {}
+                syncing = previousSyncing;
+                scale = currentScale;
+                setLevel();
+            };
+            wrapper._kufScheduledHomeGuard = true;
+            m._animateZoom = wrapper;
+            var cleanup = function () {
+                if (m._animateZoom === wrapper) m._animateZoom = original;
+            };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(cleanup);
+            else setTimeout(cleanup, 0);
+        }
+
+        function markUserIntent() {
+            intentVersion += 1;
+            // Первый home-fit заканчивается только пока пользователь ещё не
+            // сделал более новое действие внутри уже открытого viewer.
+            if (mode === 'map') {
+                initialHomeSettle = false;
+                if (cancelHome && map) {
+                    var m = map;
+                    var scheduled = !m._animatingZoom;
+                    // В pinned Leaflet 1.9.4 zoom transition завершается через
+                    // приватный callback, а public stop() не снимает
+                    // _animatingZoom. Завершаем старый reset ДО обработчика
+                    // нового действия: его finish больше не может перезаписать
+                    // последующие zoom/popup, а отложенный timeout станет no-op.
+                    if (m._animatingZoom && typeof m._onZoomTransitionEnd === 'function') {
+                        m._onZoomTransitionEnd();
+                    }
+                    // Для pan-only reset используем public stop(); если callback
+                    // всё ещё pending, отдельно снимаем наш moveend/timer guard.
+                    if (cancelHome) {
+                        if (typeof m.stop === 'function') m.stop();
+                        if (cancelHome) cancelHome();
+                    }
+                    syncScaleFromMap();
+                    if (scheduled) guardScheduledHomeAnimation(m);
+                }
+            }
+        }
+
         function refreshMapSize(target) {
             var m = target || map;
             if (!m) return;
-            var bump = function () { try { m.invalidateSize({ pan: false }); } catch (e) {} };
+            var bump = function () {
+                var center = null;
+                var zoom = null;
+                var oldSize = null;
+                try {
+                    center = m.getCenter();
+                    zoom = m.getZoom();
+                    oldSize = m.getSize();
+                    m.invalidateSize({ pan: false });
+                    var newSize = m.getSize();
+                    // invalidateSize clears _lastCenter. With pan:false and a
+                    // changed container size, getCenter() can otherwise derive
+                    // a center shifted by half of the size delta (notably on
+                    // phone orientation change). Restore the exact camera for
+                    // both same-size and changed-size invalidations.
+                    if (center && oldSize && newSize) {
+                        m.setView(center, zoom, { animate: false, reset: true });
+                    }
+                } catch (e) {}
+            };
             bump();
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(bump);
             setTimeout(bump, 120);
             setTimeout(bump, 320);
         }
 
+        function openPopupLayer(m) {
+            var found = null;
+            if (!m || typeof m.eachLayer !== 'function') return null;
+            m.eachLayer(function (layer) {
+                if (found || !layer || typeof layer.isPopupOpen !== 'function') return;
+                try { if (layer.isPopupOpen()) found = layer; } catch (e) {}
+            });
+            return found;
+        }
+
+        function restorePopupLayer(m, layer) {
+            if (!m || !layer || typeof m.hasLayer !== 'function' || !m.hasLayer(layer)) return;
+            var popup = null;
+            var previousAutoPan = null;
+            var changedAutoPan = false;
+            try {
+                if (typeof layer.isPopupOpen === 'function' && layer.isPopupOpen()) return;
+                popup = typeof layer.getPopup === 'function' ? layer.getPopup() : null;
+                // Восстановление карточки не должно само сдвигать сохранённую камеру.
+                if (popup && popup.options) {
+                    previousAutoPan = popup.options.autoPan;
+                    popup.options.autoPan = false;
+                    changedAutoPan = true;
+                }
+                if (typeof layer.openPopup === 'function') layer.openPopup();
+            } catch (e) {}
+            finally {
+                if (changedAutoPan && popup && popup.options) popup.options.autoPan = previousAutoPan;
+            }
+        }
+
+        function captureMapSession(m) {
+            if (!m) return null;
+            var center = m.getCenter();
+            var derivedScale = Math.pow(2, m.getZoom() - baseZoom);
+            if (!isFinite(derivedScale)) derivedScale = scale;
+            return {
+                center: { lat: center.lat, lng: center.lng },
+                zoom: m.getZoom(),
+                baseZoom: baseZoom,
+                baseCenter: baseCenter ? { lat: baseCenter.lat, lng: baseCenter.lng } : { lat: center.lat, lng: center.lng },
+                scale: clamp(derivedScale, min, maxScale()),
+                selectedLayer: openPopupLayer(m),
+                embedded: null
+            };
+        }
+
+        function embeddedViewChanged(m, session) {
+            if (!session || !session.embedded) return true;
+            var center = m.getCenter();
+            var saved = session.embedded.center;
+            return Math.abs(center.lat - saved.lat) > 0.000001 ||
+                Math.abs(center.lng - saved.lng) > 0.000001 ||
+                Math.abs(m.getZoom() - session.embedded.zoom) > 0.000001 ||
+                openPopupLayer(m) !== session.embedded.selectedLayer;
+        }
+
+        function restoreMapView(m, session) {
+            if (!m || !session) return;
+            baseZoom = session.baseZoom;
+            baseCenter = session.baseCenter || session.center;
+            syncing = true;
+            alignMapMaxZoom();
+            try { m.setView(session.center, session.zoom, { animate: false }); } catch (e) {}
+            syncing = false;
+            var derivedScale = Math.pow(2, m.getZoom() - baseZoom);
+            scale = clamp(isFinite(derivedScale) ? derivedScale : session.scale, min, maxScale());
+            setLevel();
+            restorePopupLayer(m, session.selectedLayer);
+        }
+
         function activateMap() {
             map = typeof opts.getMap === 'function' ? opts.getMap() : null;
             if (!map || !stage) return;
+            var hadSession = !!mapSession;
+            initialHomeSettle = !hadSession;
             prevMaxZoom = map.getMaxZoom();
             var el = map.getContainer();
-            // Запоминаем вид встроенной карты, чтобы вернуть его после закрытия.
-            restoreZoom = map.getZoom();
-            restoreCenter = map.getCenter();
-            baseZoom = restoreZoom;
-            baseCenter = restoreCenter;
+            var currentCenter = map.getCenter();
+            var currentZoom = map.getZoom();
+            var currentSelected = openPopupLayer(map);
+
+            // Если после закрытия пользователь уже изменил встроенную карту или
+            // выбрал другой объект, этот новый intent важнее старой сессии.
+            if (mapSession && embeddedViewChanged(map, mapSession)) {
+                mapSession.center = { lat: currentCenter.lat, lng: currentCenter.lng };
+                mapSession.zoom = currentZoom;
+                mapSession.selectedLayer = currentSelected;
+                var currentScale = Math.pow(2, currentZoom - mapSession.baseZoom);
+                mapSession.scale = clamp(isFinite(currentScale) ? currentScale : 1, min, max);
+            }
+            if (hadSession) {
+                baseZoom = mapSession.baseZoom;
+                baseCenter = mapSession.baseCenter || mapSession.center;
+                scale = mapSession.scale;
+            } else {
+                // До первого home-fit нужна временная база; applyHome ниже заменит
+                // её фактическим общим охватом в уже видимом полноэкранном окне.
+                baseZoom = currentZoom;
+                baseCenter = { lat: currentCenter.lat, lng: currentCenter.lng };
+                scale = 1;
+            }
             prevZoomSnap = map.options.zoomSnap;
             try { prevScrollWheelEnabled = !!(map.scrollWheelZoom && map.scrollWheelZoom.enabled()); } catch (e) { prevScrollWheelEnabled = false; }
             mapSlot = document.createComment('kuf-viewer-map-slot');
             if (el.parentNode) el.parentNode.insertBefore(mapSlot, el);
             stage.appendChild(el);
             el.classList.add('kuf-viewer-map');
-            // Дробный зум нужен, чтобы шаг 25 % попадал точно.
             try { map.options.zoomSnap = 0; } catch (e) {}
             try { map.scrollWheelZoom.disable(); } catch (e) {}
             try { map.doubleClickZoom.disable(); } catch (e) {}
             refreshMapSize();
-            // Открываем окно сразу на общем охвате всех объектов.
-            applyHome(false);
+            if (hadSession) {
+                restoreMapView(map, mapSession);
+            } else {
+                // Сохраняем прежний контракт первого открытия: общий вид и 100 %.
+                // Автоматический home больше не вызывается при close/reopen.
+                applyHome(false);
+                mapSession = captureMapSession(map);
+            }
             // zoom нужен во время pinch: одного zoomend недостаточно, Leaflet
             // иначе визуально уходит за предел и откатывается лишь после жеста.
             try { map.on('zoom zoomend', syncScaleFromMap); } catch (e) {}
@@ -1425,11 +1749,11 @@ async function ensurePdfMakeLoaded() {
             if (!map) return;
             if (cancelHome) cancelHome();
             var m = map;
+            var session = captureMapSession(m);
+            mapSession = session;
             var el = m.getContainer();
             try { m.off('zoom zoomend', syncScaleFromMap); } catch (e) {}
             el.classList.remove('kuf-viewer-map');
-            // Временное расширение нужно только внутри viewer; встроенная карта
-            // после закрытия получает свой прежний абсолютный предел обратно.
             if (prevMaxZoom !== null && m.getMaxZoom() !== prevMaxZoom) {
                 try { m.setMaxZoom(prevMaxZoom); } catch (e) {}
             }
@@ -1441,26 +1765,23 @@ async function ensurePdfMakeLoaded() {
             } catch (e) {}
             try { m.doubleClickZoom.enable(); } catch (e) {}
 
-            // Порядок важен: сперва возвращаем контейнер в его рамку на странице
-            // и только потом просим Leaflet пересчитать размеры. Раньше было
-            // наоборот — карта запоминала размеры полноэкранного окна, и после
-            // закрытия уезжала в правый нижний угол.
+            // Сначала возвращаем живой контейнер на страницу. Никакого fitHome:
+            // закрытие — это не команда сброса, поэтому центр/zoom/popup сохраняются.
             if (mapSlot && mapSlot.parentNode) mapSlot.parentNode.replaceChild(el, mapSlot);
             mapSlot = null;
-            map = null;
             refreshMapSize(m);
-
-            // И мягко возвращаем общий охват всех объектов (город + пригород).
-            var home = function () {
-                if (typeof opts.fitHome === 'function') {
-                    try { opts.fitHome(m, true); } catch (e) {}
-                } else if (restoreCenter) {
-                    try { m.setView(restoreCenter, restoreZoom, { animate: true }); } catch (e) {}
-                }
-                refreshMapSize(m);
+            var embeddedZoom = clamp(session.zoom, m.getMinZoom(), m.getMaxZoom());
+            syncing = true;
+            try { m.setView(session.center, embeddedZoom, { animate: false }); } catch (e) {}
+            syncing = false;
+            restorePopupLayer(m, session.selectedLayer);
+            var embeddedCenter = m.getCenter();
+            session.embedded = {
+                center: { lat: embeddedCenter.lat, lng: embeddedCenter.lng },
+                zoom: m.getZoom(),
+                selectedLayer: openPopupLayer(m)
             };
-            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(home);
-            setTimeout(home, 260);
+            map = null;
         }
 
         /* ---------- масштаб ---------- */
@@ -1490,6 +1811,7 @@ async function ensurePdfMakeLoaded() {
             if (opened) return;
             clearGestureState();
             opened = true;
+            openIntentVersion = intentVersion;
             // Куда вернуть фокус после закрытия: явно переданный элемент
             // (кнопка «Увеличить», лист диплома, карта) или то, что было в фокусе.
             returnFocus = focusBack || document.activeElement;
@@ -1500,19 +1822,42 @@ async function ensurePdfMakeLoaded() {
             document.body.classList.add('kuf-viewer-open');
             if (mode === 'map') activateMap();
             var first = function () {
-                // Пока пользователь ещё ничего не нажал, добиваем вписывание после
-                // того, как окно получило окончательные размеры.
-                if (mode === 'map' && scale === 1) applyHome(false);
-                setScale(1);
-                // Именно кнопка «✕»: у затемнённого фона тоже есть data-viewer-close,
-                // но div без tabindex фокус не принимает.
-                var closeBtn = modal.querySelector('.kuf-viewer-close') || modal.querySelector('[data-viewer-close]');
-                if (closeBtn && closeBtn.focus) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+                // A close may happen before the rAF/60ms passes. They must not
+                // mutate a closed viewer or steal focus back into it.
+                if (!opened) return;
+                var untouched = intentVersion === openIntentVersion;
+                if (mode === 'map') {
+                    if (initialHomeSettle && untouched) {
+                        // Только первое открытие без более нового user intent
+                        // добивает home-fit после окончательной раскладки.
+                        applyHome(false);
+                    } else {
+                        // Reopen и явное действие пользователя сохраняют текущие
+                        // центр, zoom и popup; size bump восстановит их точно.
+                        refreshMapSize();
+                        setLevel();
+                    }
+                } else if (untouched) {
+                    // Повторная подгонка image fit нужна только пока масштаб
+                    // не был явно изменён после открытия.
+                    setScale(1);
+                }
+                if (untouched) {
+                    // Не забираем фокус у кнопки/маркера, с которым пользователь
+                    // уже начал работать во время scheduled layout passes.
+                    var closeBtn = modal.querySelector('.kuf-viewer-close') || modal.querySelector('[data-viewer-close]');
+                    if (closeBtn && closeBtn.focus) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+                }
                 if (typeof opts.onOpen === 'function') opts.onOpen();
             };
             first();
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(first);
-            setTimeout(first, 60);
+            setTimeout(function () {
+                first();
+                // Close the initial-home window with the final scheduled layout
+                // pass itself, not an independent camera-stabilization timer.
+                if (mode === 'map') initialHomeSettle = false;
+            }, 60);
         }
 
         function close() {
@@ -1544,12 +1889,14 @@ async function ensurePdfMakeLoaded() {
         // Колесо мыши внутри окна: страница под ним не прокручивается.
         function onWheel(e) {
             if (!opened) return;
+            markUserIntent();
             e.preventDefault();
             stepZoom(e.deltaY < 0 ? 1 : -1);
         }
 
         function onKeydown(e) {
             if (!opened) return;
+            markUserIntent();
             if (e.key === 'Escape') { close(); return; }
             if (e.key === '+' || e.key === '=') { e.preventDefault(); stepZoom(1); return; }
             if (e.key === '-' || e.key === '_') { e.preventDefault(); stepZoom(-1); return; }
@@ -1725,6 +2072,11 @@ async function ensurePdfMakeLoaded() {
             }
         }
 
+        // Capture real intent before Leaflet/button handlers. click дополняет
+        // pointerdown для keyboard/assistive-tech и программного HTMLElement.click().
+        modal.addEventListener('pointerdown', markUserIntent, true);
+        modal.addEventListener('click', markUserIntent, true);
+
         // Кнопки и фон внутри окна.
         modal.addEventListener('click', function (e) {
             var t = e.target;
@@ -1768,16 +2120,21 @@ async function ensurePdfMakeLoaded() {
         }, { passive: false });
         document.addEventListener('keydown', onKeydown);
         window.addEventListener('resize', onResize);
+        if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+            window.visualViewport.addEventListener('resize', onResize, { passive: true });
+            window.visualViewport.addEventListener('scroll', onResize, { passive: true });
+        }
 
         return {
             modal: modal,
             mode: mode,
             open: open,
             close: close,
-            reset: reset,
-            setScale: setScale,
+            reset: function () { markUserIntent(); return reset(); },
+            setScale: function (next) { markUserIntent(); return setScale(next); },
             getScale: function () { return scale; },
             isOpen: function () { return opened; },
+            hasSavedMapView: function () { return !!mapSession; },
             syncCursor: syncCursor
         };
     }
@@ -2161,434 +2518,5 @@ async function ensurePdfMakeLoaded() {
         createBaseLayer: createBaseLayer,
         light: SIGHTS_MAP_FLAVOR_LIGHT,
         dark: SIGHTS_MAP_FLAVOR_DARK
-    };
-})();
-
-/* Accessible, deterministic clusters for overlapping attraction markers.
-   The original Leaflet markers stay registered, so their existing popup and
-   analytics events continue to work. Clustered icons are removed from the
-   pointer/keyboard/axe trees; a 44px cluster button opens a native-button list
-   in which every object can be selected explicitly. */
-(function () {
-    'use strict';
-
-    function finitePoint(point) {
-        return point && Number.isFinite(point.x) && Number.isFinite(point.y);
-    }
-
-    function distanceSquared(a, b) {
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        return dx * dx + dy * dy;
-    }
-
-    function focusElement(element) {
-        if (!element || !element.isConnected || element.disabled || element.getAttribute('aria-hidden') === 'true') return false;
-        const style = window.getComputedStyle(element);
-        if (style.display === 'none' || style.visibility === 'hidden') return false;
-        try { element.focus({ preventScroll: true }); }
-        catch (e) { try { element.focus(); } catch (e2) {} }
-        return document.activeElement === element;
-    }
-
-    function MarkerClusters(options) {
-        this.map = options.map;
-        this.L = options.L;
-        this.getMarkers = options.getMarkers;
-        this.getId = options.getId;
-        this.getTitle = options.getTitle;
-        this.labels = options.labels || function () { return {}; };
-        this.onSelect = options.onSelect || function () {};
-        this.radius = Math.max(52, Number(options.radius) || 56);
-        this.layer = this.L.layerGroup().addTo(this.map);
-        this.groups = [];
-        this.scheduled = false;
-        this.selecting = false;
-        this.suppressFocus = false;
-        this.openClusterMarker = null;
-        this.handleMapChange = this.schedule.bind(this);
-        this.map.on('zoomend resize', this.handleMapChange);
-    }
-
-    MarkerClusters.prototype.markerElement = function (marker) {
-        try { return marker && marker.getElement ? marker.getElement() : null; }
-        catch (e) { return null; }
-    };
-
-    MarkerClusters.prototype.showMarker = function (marker) {
-        const element = this.markerElement(marker);
-        if (!element) return;
-        element.style.removeProperty('display');
-        element.style.removeProperty('pointer-events');
-        element.removeAttribute('aria-hidden');
-        element.setAttribute('tabindex', '0');
-        element.setAttribute('role', 'button');
-    };
-
-    MarkerClusters.prototype.hideMarker = function (marker) {
-        const element = this.markerElement(marker);
-        if (!element) return;
-        let popup = null;
-        let popupElement = null;
-        try {
-            popup = marker.getPopup && marker.getPopup();
-            popupElement = popup && popup.getElement ? popup.getElement() : null;
-        } catch (e) {}
-        if (popup && typeof popup.isOpen === 'function' && popup.isOpen()) {
-            const hadFocus = document.activeElement === element || !!(popupElement && popupElement.contains(document.activeElement));
-            if (hadFocus) this.trackPopupFocus(marker, true);
-            this.map.closePopup(popup);
-        }
-        element.style.setProperty('display', 'none', 'important');
-        element.style.setProperty('pointer-events', 'none', 'important');
-        element.setAttribute('aria-hidden', 'true');
-        element.setAttribute('tabindex', '-1');
-    };
-
-    MarkerClusters.prototype.scheduleFocusReturn = function (marker) {
-        const self = this;
-        window.requestAnimationFrame(function () {
-            // Never pull focus back after the user has opened another popup or
-            // moved to an unrelated control. Leaflet may fire popupclose after
-            // the focused node was removed, leaving focus on body/the map.
-            const openPopup = self.map._popup;
-            if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) return;
-            const active = document.activeElement;
-            let popupElement = null;
-            try {
-                const popup = marker.getPopup && marker.getPopup();
-                popupElement = popup && popup.getElement ? popup.getElement() : null;
-            } catch (e) {}
-            const transientFocus = !active || active === document.body || active === document.documentElement ||
-                active === self.map.getContainer() || !!(popupElement && popupElement.contains(active));
-            if (!transientFocus) return;
-            const id = String(self.getId(marker));
-            const clusterElement = Array.from(self.map.getContainer().querySelectorAll('.kuf-map-cluster-wrap[data-kuf-cluster-ids]')).find(function (element) {
-                return (element.dataset.kufClusterIds || '').split(',').includes(id);
-            });
-            if (!focusElement(clusterElement) && !focusElement(self.markerElement(marker))) {
-                focusElement(self.map.getContainer());
-            }
-        });
-    };
-
-    MarkerClusters.prototype.trackPopupFocus = function (marker, forceReturn) {
-        if (marker._kufClusterFocusHandler) return;
-        const self = this;
-        const handler = function () {
-            marker.off('popupclose', handler);
-            marker._kufClusterFocusHandler = null;
-            let popupElement = null;
-            try {
-                const popup = marker.getPopup && marker.getPopup();
-                popupElement = popup && popup.getElement ? popup.getElement() : null;
-            } catch (e) {}
-            if (forceReturn || !!(popupElement && popupElement.contains(document.activeElement))) {
-                self.scheduleFocusReturn(marker);
-            }
-        };
-        marker._kufClusterFocusHandler = handler;
-        marker.on('popupclose', handler);
-    };
-
-    MarkerClusters.prototype.anchor = function (group) {
-        const x = group.reduce((sum, item) => sum + item.point.x, 0) / group.length;
-        const y = group.reduce((sum, item) => sum + item.point.y, 0) / group.length;
-        return this.L.point(x, y);
-    };
-
-    MarkerClusters.prototype.buildGroups = function (items) {
-        const remaining = items.slice();
-        const groups = [];
-        const radiusSquared = this.radius * this.radius;
-        while (remaining.length) {
-            const group = [remaining.shift()];
-            let changed = true;
-            while (changed) {
-                changed = false;
-                for (let i = remaining.length - 1; i >= 0; i--) {
-                    const candidate = remaining[i];
-                    if (group.some(member => distanceSquared(member.point, candidate.point) <= radiusSquared)) {
-                        group.push(candidate);
-                        remaining.splice(i, 1);
-                        changed = true;
-                    }
-                }
-            }
-            groups.push(group);
-        }
-
-        // A centroid can be closer to a neighbouring group than its members were.
-        // Merge until every *displayed* anchor has enough separation as well.
-        let merged = true;
-        while (merged) {
-            merged = false;
-            for (let i = 0; i < groups.length && !merged; i++) {
-                for (let j = i + 1; j < groups.length; j++) {
-                    if (distanceSquared(this.anchor(groups[i]), this.anchor(groups[j])) < radiusSquared) {
-                        groups[i] = groups[i].concat(groups[j]);
-                        groups.splice(j, 1);
-                        merged = true;
-                        break;
-                    }
-                }
-            }
-        }
-        return groups;
-    };
-
-    MarkerClusters.prototype.clusterText = function (count) {
-        const labels = this.labels() || {};
-        return {
-            label: labels.clusterLabel ? labels.clusterLabel(count) : `${count} places — choose an object`,
-            title: labels.title ? labels.title(count) : `${count} places in this area`,
-            description: labels.description ? labels.description(count) : 'Choose an object from the list.',
-            listLabel: labels.listLabel ? labels.listLabel(count) : 'Objects in this cluster'
-        };
-    };
-
-    MarkerClusters.prototype.buildPopup = function (group, clusterMarker) {
-        const self = this;
-        const count = group.length;
-        const text = this.clusterText(count);
-        const card = document.createElement('div');
-        card.className = 'map-popup-card kuf-map-cluster-card';
-        // A member activates a different popup. Do not let that same click
-        // bubble to the map and immediately close the newly opened object.
-        this.L.DomEvent.disableClickPropagation(card);
-        this.L.DomEvent.disableScrollPropagation(card);
-
-        const title = document.createElement('div');
-        title.className = 'map-popup-title kuf-map-cluster-title';
-        title.textContent = text.title;
-        card.appendChild(title);
-
-        const description = document.createElement('div');
-        description.className = 'map-popup-desc kuf-map-cluster-description';
-        description.textContent = text.description;
-        card.appendChild(description);
-
-        const list = document.createElement('div');
-        list.className = 'kuf-map-cluster-list';
-        list.setAttribute('role', 'group');
-        list.setAttribute('aria-label', text.listLabel);
-        group.forEach(function (item) {
-            const marker = item.marker;
-            const id = String(self.getId(marker));
-            const titleText = self.getTitle(marker);
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'kuf-map-cluster-member';
-            button.dataset.kufClusterMember = id;
-            button.textContent = titleText;
-            button.title = titleText;
-            button.addEventListener('click', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                self.select(marker, clusterMarker);
-            });
-            list.appendChild(button);
-        });
-        card.appendChild(list);
-        return card;
-    };
-
-    MarkerClusters.prototype.select = function (marker, clusterMarker) {
-        const self = this;
-        this.selecting = true;
-        this.onSelect(marker);
-        this.trackPopupFocus(marker, true);
-        marker.once('popupopen', function () {
-            let popup = null;
-            let popupElement = null;
-            try {
-                popup = marker.getPopup();
-                popupElement = popup && popup.getElement ? popup.getElement() : null;
-            } catch (e) {}
-            if (!popupElement) return;
-            popupElement.tabIndex = -1;
-            popupElement.dataset.kufClusterFocus = 'true';
-            popupElement.setAttribute('role', 'group');
-            const titleElement = popupElement.querySelector('.map-popup-title');
-            if (titleElement) popupElement.setAttribute('aria-label', titleElement.textContent.trim());
-            popupElement.addEventListener('keydown', function (event) {
-                if (event.key !== 'Escape') return;
-                event.preventDefault();
-                event.stopPropagation();
-                marker.closePopup();
-            });
-            window.requestAnimationFrame(function () {
-                if (self.map._popup !== popup || typeof popup.isOpen !== 'function' || !popup.isOpen()) return;
-                // Focus the labelled container, not an action button: the Enter
-                // that chose a cluster member must not activate a newly focused
-                // "details" action. The next intentional Tab enters the content.
-                focusElement(popupElement);
-            });
-        });
-        try { marker.openPopup(); } catch (e) { this.selecting = false; }
-        window.requestAnimationFrame(function () { self.selecting = false; });
-    };
-
-    MarkerClusters.prototype.refresh = function () {
-        this.scheduled = false;
-        const size = this.map.getSize();
-        if (!size || !size.x || !size.y) return;
-        this.reset();
-
-        const self = this;
-        const markers = this.getMarkers().filter(function (marker) {
-            return marker && typeof marker.getLatLng === 'function';
-        });
-        const items = [];
-        markers.forEach(function (marker) {
-            self.showMarker(marker);
-            const element = self.markerElement(marker);
-            if (element) element.dataset.kufSightId = String(self.getId(marker));
-            let point;
-            try { point = self.map.latLngToContainerPoint(marker.getLatLng()); } catch (e) { return; }
-            if (finitePoint(point)) items.push({ marker: marker, point: point });
-        });
-        const groups = this.buildGroups(items);
-        this.groups = groups;
-
-        groups.forEach(function (group) {
-            if (group.length === 1) {
-                self.showMarker(group[0].marker);
-                return;
-            }
-            group.forEach(item => self.hideMarker(item.marker));
-            const anchorPoint = self.anchor(group);
-            const latLng = self.map.containerPointToLatLng(anchorPoint);
-            const count = group.length;
-            const text = self.clusterText(count);
-            const icon = self.L.divIcon({
-                className: 'kuf-map-cluster-wrap',
-                html: '<div class="kuf-map-cluster" aria-hidden="true">' +
-                    '<span class="kuf-map-cluster-count">' + count + '</span>' +
-                    '<span class="kuf-map-cluster-chevron">⌄</span></div>',
-                iconSize: [44, 44],
-                iconAnchor: [22, 22],
-                popupAnchor: [0, -22]
-            });
-            const clusterMarker = self.L.marker(latLng, {
-                icon: icon,
-                keyboard: true,
-                title: text.label,
-                alt: text.label,
-                riseOnHover: true,
-                riseOffset: 1400,
-                zIndexOffset: 1000
-            });
-            clusterMarker._kufClusterIds = group.map(item => String(self.getId(item.marker)));
-            clusterMarker.bindPopup(self.buildPopup(group, clusterMarker), {
-                maxWidth: 350,
-                minWidth: 0,
-                autoPanPadding: [12, 12],
-                className: 'kuf-map-cluster-popup'
-            });
-            clusterMarker.on('popupopen', function () {
-                clusterMarker.setZIndexOffset(1400);
-                self.openClusterMarker = clusterMarker;
-                const popup = clusterMarker.getPopup();
-                const element = popup && popup.getElement();
-                if (element) {
-                    element.tabIndex = -1;
-                    element.dataset.kufClusterFocus = 'true';
-                    element.setAttribute('role', 'group');
-                    element.setAttribute('aria-label', text.title);
-                    element.addEventListener('keydown', function (event) {
-                        if (event.key !== 'Escape') return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        clusterMarker.closePopup();
-                    });
-                }
-                window.requestAnimationFrame(function () {
-                    if (self.map._popup !== popup || typeof popup.isOpen !== 'function' || !popup.isOpen()) return;
-                    focusElement(element);
-                });
-            });
-            clusterMarker.on('popupclose', function () {
-                const popup = clusterMarker.getPopup();
-                const element = popup && popup.getElement();
-                const hadFocus = !!(element && element.contains(document.activeElement));
-                clusterMarker.setZIndexOffset(0);
-                if (self.openClusterMarker === clusterMarker) self.openClusterMarker = null;
-                if (hadFocus && !self.selecting && !self.suppressFocus) {
-                    window.requestAnimationFrame(function () {
-                        const openPopup = self.map._popup;
-                        if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) return;
-                        if (!focusElement(self.markerElement(clusterMarker))) focusElement(self.map.getContainer());
-                    });
-                }
-            });
-            self.layer.addLayer(clusterMarker);
-            const element = self.markerElement(clusterMarker);
-            if (element) {
-                element.dataset.kufClusterIds = clusterMarker._kufClusterIds.join(',');
-                element.setAttribute('aria-label', text.label);
-            }
-        });
-    };
-
-    MarkerClusters.prototype.schedule = function () {
-        if (this.scheduled) return;
-        this.scheduled = true;
-        window.requestAnimationFrame(this.refresh.bind(this));
-    };
-
-    MarkerClusters.prototype.reset = function () {
-        const openCluster = this.openClusterMarker;
-        this.suppressFocus = true;
-        try {
-            // Removing a Leaflet marker does not reliably remove its already
-            // opened popup during a zoom/filter render. Close only a popup owned
-            // by this helper before rebuilding the cluster layer.
-            const openPopup = openCluster && openCluster.getPopup();
-            if (openPopup && typeof openPopup.isOpen === 'function' && openPopup.isOpen() && this.map._popup === openPopup) {
-                this.map.closePopup(openPopup);
-            }
-            this.layer.clearLayers();
-        } finally {
-            this.openClusterMarker = null;
-            this.suppressFocus = false;
-        }
-        this.groups = [];
-        this.getMarkers().forEach(this.showMarker.bind(this));
-    };
-
-    MarkerClusters.prototype.destroy = function () {
-        this.map.off('zoomend resize', this.handleMapChange);
-        this.reset();
-        this.map.removeLayer(this.layer);
-    };
-
-    MarkerClusters.prototype.getState = function () {
-        const self = this;
-        return {
-            radius: this.radius,
-            clusterCount: this.groups.filter(group => group.length > 1).length,
-            visibleMarkerCount: this.groups.filter(group => group.length === 1).length,
-            hiddenMarkerCount: this.groups.reduce((sum, group) => sum + (group.length > 1 ? group.length : 0), 0),
-            groups: this.groups.map(function (group) {
-                const anchor = self.anchor(group);
-                return {
-                    ids: group.map(item => String(self.getId(item.marker))),
-                    count: group.length,
-                    clustered: group.length > 1,
-                    anchor: { x: anchor.x, y: anchor.y }
-                };
-            })
-        };
-    };
-
-    window.KufMarkerClusters = {
-        create: function (options) {
-            if (!options || !options.map || !options.L || typeof options.getMarkers !== 'function' ||
-                typeof options.getId !== 'function' || typeof options.getTitle !== 'function') {
-                throw new Error('KufMarkerClusters requires map, L, getMarkers, getId and getTitle');
-            }
-            return new MarkerClusters(options);
-        }
     };
 })();

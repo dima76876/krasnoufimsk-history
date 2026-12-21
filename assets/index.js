@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=233';
+        s.src = 'assets/index-quiz.min.js?v=234';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -1753,7 +1753,6 @@
         // Как только посетитель сам двинул карту, авто-вписывание больше не повторяем.
         let sightsUserMoved = false;
         let sightsMarkersMap = {};
-        let sightsMapClusters = null;
         let currentMapFilter = 'all';
         /* v217: id объекта, который карта должна показать вместо общего охвата.
            Заполняется при переходе из планировщика (?sight=…), очищается, когда
@@ -2260,32 +2259,6 @@
                 // кнопками +/−, клавиатурой или жестом на сенсорном экране.
 
                 sightsMarkersLayer = L.layerGroup().addTo(sightsMap);
-                if (window.KufMarkerClusters) {
-                    sightsMapClusters = window.KufMarkerClusters.create({
-                        map: sightsMap,
-                        L: L,
-                        getMarkers: () => Object.values(sightsMarkersMap),
-                        getId: marker => marker._kufSightData.id,
-                        getTitle: marker => marker._kufSightData.title[currentLang] || '',
-                        labels: () => currentLang === 'en' ? {
-                            clusterLabel: count => `${count} overlapping places — choose an object`,
-                            title: count => `${count} places in this area`,
-                            description: () => 'Choose an object from the list. Every place remains keyboard accessible.',
-                            listLabel: count => `${count} places in this cluster`
-                        } : {
-                            clusterLabel: count => `Объектов в группе: ${count}. Открыть список и выбрать объект`,
-                            title: count => `Объектов в этой области: ${count}`,
-                            description: () => 'Выберите объект из списка. Все объекты доступны с клавиатуры.',
-                            listLabel: count => `Объекты в группе: ${count}`
-                        },
-                        onSelect: marker => {
-                            const sight = marker._kufSightData;
-                            if (sight && typeof trackMapExplore === 'function') trackMapExplore(sight.id);
-                        }
-                    });
-                    sightsMap.__kufClusters = sightsMapClusters;
-                    mapEl.__kufClusters = sightsMapClusters;
-                }
                 renderSightsMapMarkers(currentMapFilter);
                 // Первый вид — не центр с фиксированным зумом, а охват всех меток...
                 // ...но только если в адресе не передан конкретный объект (v217).
@@ -2392,13 +2365,14 @@
                 if (!marker || marker._kufMarkerSize === size) return;
                 marker.setIcon(createSightsMapMarkerIcon(marker._kufSightData, size));
                 marker._kufMarkerSize = size;
+                const element = marker.getElement();
+                if (element) element.dataset.kufSightId = String(marker._kufSightData.id);
             });
         }
 
         function renderSightsMapMarkers(category) {
             if (!sightsMap || !sightsMarkersLayer) return;
             category = category || currentMapFilter || 'all';
-            if (sightsMapClusters) sightsMapClusters.reset();
             sightsMarkersLayer.clearLayers();
             sightsMarkersMap = {};
 
@@ -2455,9 +2429,10 @@
                     if (typeof trackMapExplore === 'function') trackMapExplore(s.id);
                 });
                 sightsMarkersLayer.addLayer(marker);
+                const markerElement = marker.getElement();
+                if (markerElement) markerElement.dataset.kufSightId = String(s.id);
                 sightsMarkersMap[s.id] = marker;
             });
-            if (sightsMapClusters) sightsMapClusters.refresh();
         }
 
         function getSightsMapFitOptions(map, animate) {
@@ -2472,6 +2447,10 @@
                 paddingBottomRight: [30, expandVisible ? 96 : 56],
                 maxZoom: 15,
                 animate: !!animate,
+                // A same-zoom fit can otherwise become panBy(0), leaving the
+                // rounded center after invalidateSize. Force Leaflet's exact
+                // synchronous reset for home fits; animated fits keep their path.
+                reset: !animate,
                 duration: animate ? 0.45 : 0
             };
         }
@@ -2587,11 +2566,21 @@
         }
 
         window.focusSightFromMap = function(id) {
+            const wasFullscreen = !!(sightsMapViewer && sightsMapViewer.isOpen());
+            // Каталог должен открыться после закрытия fullscreen viewer, а не под ним.
+            if (wasFullscreen) sightsMapViewer.close();
             if (typeof selectSight === 'function') {
                 selectSight(id, false);
             }
             // Keep the section heading, selector and selected card together below the sticky header.
             scrollToCatalogSection(getScrollBehavior());
+            if (wasFullscreen) {
+                // Не оставляем keyboard focus на карте, которая теперь ниже viewport.
+                const trigger = document.getElementById('sights-custom-trigger');
+                if (trigger) {
+                    try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
+                }
+            }
         };
 
         function syncSightsMapWithSight(id) {
@@ -3482,6 +3471,9 @@ function getSightsMapViewer() {
 function openSightsMapViewer(returnFocus) {
     const viewer = getSightsMapViewer();
     if (!viewer) return;
+    // Явное открытие — пользовательский intent: отложенные initial-fit таймеры
+    // не должны потом перезаписать сохранённый вид даже при очень быстром клике.
+    if (typeof sightsUserMoved !== 'undefined') sightsUserMoved = true;
     // Карта могла ещё не подняться (ленивая инициализация) — сначала дожидаемся её.
     ensureSightsMap().then(() => {
         if (!currentSightsMap()) return;   // без рабочей карты окно не открываем

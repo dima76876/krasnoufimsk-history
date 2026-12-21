@@ -5042,10 +5042,10 @@ function findNearestRailStation(city) {
     let leafletPromise = null;
     let archivePromise = null;
     let markers = new Map();
-    let markerClusters = null;
     let activeMarkerId = null;
     let currentFilter = 'all';
     let requestId = 0;
+    let focusRequestId = 0;
     let loadingError = false;
     let filtersExpanded = false;
     const mobileFilterQuery = window.matchMedia
@@ -5209,7 +5209,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=233', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=234', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5420,13 +5420,14 @@ function findNearestRailStation(city) {
             if (!marker || marker._kufMarkerSize === size) return;
             marker.setIcon(plannerMarkerIcon(marker._kufSightData, size));
             marker._kufMarkerSize = size;
+            const element = marker.getElement();
+            if (element) element.dataset.kufSightId = String(marker._kufSightData.id);
         });
     }
 
     function renderMarkers() {
         if (!map || !markerLayer || !mapData || !window.L) return;
         const preserveId = activeMarkerId;
-        if (markerClusters) markerClusters.reset();
         markerLayer.clearLayers();
         markers = new Map();
         mapData.forEach(function (sight) {
@@ -5462,11 +5463,16 @@ function findNearestRailStation(city) {
                 if (activeMarkerId === String(sight.id)) activeMarkerId = null;
             });
             markerLayer.addLayer(marker);
+            const markerElement = marker.getElement();
+            if (markerElement) markerElement.dataset.kufSightId = String(sight.id);
             markers.set(String(sight.id), marker);
         });
-        if (markerClusters) markerClusters.refresh();
         if (preserveId && markers.has(String(preserveId)) && viewer && viewer.isOpen()) {
-            window.setTimeout(function () { focusSight(preserveId, false); }, 0);
+            const currentRequest = requestId;
+            window.setTimeout(function () {
+                if (currentRequest !== requestId || modal.hidden || !viewer || !viewer.isOpen() || activeMarkerId !== String(preserveId)) return;
+                focusSight(preserveId, false);
+            }, 0);
         }
     }
 
@@ -5487,6 +5493,8 @@ function findNearestRailStation(city) {
             paddingBottomRight: [30, 30],
             maxZoom: 15,
             animate: !!animate,
+            // Avoid a same-zoom panBy(0) rounding the home center after resize.
+            reset: !animate,
             duration: animate ? 0.45 : 0
         });
         return true;
@@ -5521,6 +5529,8 @@ function findNearestRailStation(city) {
     }
 
     function focusSight(id, animate) {
+        const currentFocus = ++focusRequestId;
+        const currentRequest = requestId;
         if (!map) return false;
         if (!markers.has(String(id)) && currentFilter !== 'all') setMapFilter('all');
         if (!markers.has(String(id))) return false;
@@ -5528,7 +5538,8 @@ function findNearestRailStation(city) {
         const latLng = marker.getLatLng();
         let opened = false;
         const openPopup = function () {
-            if (opened || !viewer || !viewer.isOpen()) return;
+            // A previous sight's timer/moveend must not open inside a newer viewer session.
+            if (opened || currentFocus !== focusRequestId || currentRequest !== requestId || modal.hidden || !viewer || !viewer.isOpen()) return;
             opened = true;
             try { marker.openPopup(); } catch (e) {}
         };
@@ -5552,6 +5563,13 @@ function findNearestRailStation(city) {
         }
     }
 
+    function scheduleFocusSight(id, currentRequest, mapViewer) {
+        window.setTimeout(function () {
+            if (currentRequest !== requestId || modal.hidden || !mapViewer || !mapViewer.isOpen()) return;
+            focusSight(id, false);
+        }, 90);
+    }
+
     function createMap() {
         const leafletMap = window.L.map(mapElement, {
             center: HOME_CENTER,
@@ -5567,6 +5585,7 @@ function findNearestRailStation(city) {
         });
         leafletMap.attributionControl.setPrefix(false);
         map = leafletMap;
+        mapElement.__kufMap = leafletMap;
         baseLayer = makeBaseLayer();
         if (baseLayer) {
             try { baseLayer.addTo(map); }
@@ -5575,32 +5594,6 @@ function findNearestRailStation(city) {
         showBasemapNotice(!baseLayer);
         markerLayer = window.L.layerGroup().addTo(map);
         map.on('zoomend', syncPlannerMapMarkerSizes);
-        if (window.KufMarkerClusters) {
-            markerClusters = window.KufMarkerClusters.create({
-                map: map,
-                L: window.L,
-                getMarkers: () => Array.from(markers.values()),
-                getId: marker => marker._kufSightData.id,
-                getTitle: marker => {
-                    const sight = marker._kufSightData;
-                    return (sight.title && (sight.title[language()] || sight.title.ru)) || '';
-                },
-                labels: () => language() === 'en' ? {
-                    clusterLabel: count => `${count} overlapping places — choose an object`,
-                    title: count => `${count} places in this area`,
-                    description: () => 'Choose an object from the list. Every place remains keyboard accessible.',
-                    listLabel: count => `${count} places in this cluster`
-                } : {
-                    clusterLabel: count => `Объектов в группе: ${count}. Открыть список и выбрать объект`,
-                    title: count => `Объектов в этой области: ${count}`,
-                    description: () => 'Выберите объект из списка. Все объекты доступны с клавиатуры.',
-                    listLabel: count => `Объекты в группе: ${count}`
-                },
-                onSelect: marker => { activeMarkerId = String(marker._kufSightData.id); }
-            });
-            map.__kufClusters = markerClusters;
-            mapElement.__kufClusters = markerClusters;
-        }
         renderMarkers();
         fitAll(map, false);
         return map;
@@ -5620,10 +5613,6 @@ function findNearestRailStation(city) {
             }
             return createMap();
         })().catch(function (error) {
-            if (markerClusters) {
-                try { markerClusters.destroy(); } catch (e) {}
-                markerClusters = null;
-            }
             if (map) {
                 try { map.remove(); } catch (e) {}
             }
@@ -5652,11 +5641,17 @@ function findNearestRailStation(city) {
             stepLarge: 0.5,
             stepLargeFrom: 4,
             getMap: function () { return map; },
-            fitHome: function (mapInstance, animate) { fitAll(mapInstance, animate); }
+            fitHome: function (mapInstance, animate) { fitAll(mapInstance, animate); },
+            onClose: function () {
+                requestId++;
+                focusRequestId++;
+            }
         });
         return viewer;
     }
 
+    // Состояние modal не должно повторять класс индикатора .planner-map-loading:
+    // его CSS позиционирует индикатор absolute и иначе уводит fixed-modal за viewport.
     function showLoading() {
         loadingError = false;
         updateLanguage();
@@ -5664,8 +5659,8 @@ function findNearestRailStation(city) {
         retryButton.hidden = true;
         modal.hidden = false;
         modal.setAttribute('aria-busy', 'true');
-        modal.classList.add('planner-map-loading');
-        modal.classList.remove('planner-map-loading-error');
+        modal.classList.add('planner-map-viewer--loading');
+        modal.classList.remove('planner-map-viewer--loading-error');
         document.body.classList.add('kuf-viewer-open');
         if (closeButton) {
             try { closeButton.focus({ preventScroll: true }); } catch (e) { closeButton.focus(); }
@@ -5674,7 +5669,7 @@ function findNearestRailStation(city) {
 
     function hideLoading() {
         loading.hidden = true;
-        modal.classList.remove('planner-map-loading', 'planner-map-loading-error');
+        modal.classList.remove('planner-map-viewer--loading', 'planner-map-viewer--loading-error');
         modal.removeAttribute('aria-busy');
     }
 
@@ -5685,7 +5680,7 @@ function findNearestRailStation(city) {
         updateLanguage();
         loading.hidden = false;
         retryButton.hidden = false;
-        modal.classList.add('planner-map-loading-error');
+        modal.classList.add('planner-map-viewer--loading-error');
         if (retryButton) {
             try { retryButton.focus({ preventScroll: true }); } catch (e) { retryButton.focus(); }
         }
@@ -5694,9 +5689,10 @@ function findNearestRailStation(city) {
     function closeWhileLoading() {
         if (viewer && viewer.isOpen()) return;
         requestId++;
+        focusRequestId++;
         modal.hidden = true;
         modal.removeAttribute('aria-busy');
-        modal.classList.remove('planner-map-loading', 'planner-map-loading-error');
+        modal.classList.remove('planner-map-viewer--loading', 'planner-map-viewer--loading-error');
         loading.hidden = true;
         document.body.classList.remove('kuf-viewer-open');
         if (lastTrigger && document.contains(lastTrigger)) {
@@ -5713,8 +5709,9 @@ function findNearestRailStation(city) {
         const currentRequest = ++requestId;
         if (map) {
             hideLoading();
+            const restoreSameSelection = id && activeMarkerId === String(id) && mapViewer.hasSavedMapView();
             mapViewer.open(lastTrigger);
-            if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+            if (id && !restoreSameSelection) scheduleFocusSight(id, currentRequest, mapViewer);
             return;
         }
         showLoading();
@@ -5722,7 +5719,7 @@ function findNearestRailStation(city) {
             if (currentRequest !== requestId || modal.hidden) return;
             hideLoading();
             mapViewer.open(lastTrigger);
-            if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+            if (id) scheduleFocusSight(id, currentRequest, mapViewer);
         }).catch(function (error) {
             showLoadingError(error, currentRequest);
         });
@@ -5762,13 +5759,13 @@ function findNearestRailStation(city) {
                 if (mapViewer) {
                     mapViewer.open(lastTrigger);
                     const id = lastTrigger && lastTrigger.dataset ? lastTrigger.dataset.plannerMapSight : '';
-                    if (id) window.setTimeout(function () { focusSight(id, false); }, 90);
+                    if (id) scheduleFocusSight(id, currentRequest, mapViewer);
                 }
             }).catch(function (error) { showLoadingError(error, currentRequest); });
             return;
         }
         if (event.target.closest && event.target.closest('[data-viewer-close]') &&
-            modal.classList.contains('planner-map-loading') && !(viewer && viewer.isOpen())) {
+            modal.classList.contains('planner-map-viewer--loading') && !(viewer && viewer.isOpen())) {
             closeWhileLoading();
         }
     });
