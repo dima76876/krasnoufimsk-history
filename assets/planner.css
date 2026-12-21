@@ -3674,3 +3674,33 @@ body.dark-mode .mobile-seasons-grid .season-chip-btn:not(.active) {
 @media (prefers-reduced-motion: reduce) {
     .mobile-seasons-grid .season-chip-btn { transition: none; }
 }
+
+/* v234 followup8: the Planner forecast keeps its distinct 480px breakpoint.
+   Cap the panel by the measured visible height and reserve the bottom safe area
+   so the last forecast content and refresh footer cannot sit under browser UI. */
+.weather-modal-backdrop {
+    top: var(--kuf-viewport-top, 0px);
+    bottom: auto;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--kuf-viewport-height, 100dvh);
+    max-height: var(--kuf-viewport-height, 100dvh);
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+.weather-modal-header,
+.weather-modal-footer { flex-shrink: 0; }
+.weather-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.weather-modal-window {
+    max-height: min(90dvh, calc(var(--kuf-viewport-height, 100dvh) - 16px - max(16px, env(safe-area-inset-bottom, 0px))));
+}
+@media (max-width: 480px) {
+    .weather-modal-backdrop {
+        padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    }
+    .weather-modal-window {
+        max-height: min(94dvh, calc(var(--kuf-viewport-height, 100dvh) - 10px - max(10px, env(safe-area-inset-bottom, 0px))));
+    }
+}
