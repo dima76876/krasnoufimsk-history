@@ -1509,6 +1509,7 @@ function findNearestRailStation(city) {
                 citySearchPlaceholder: 'Поиск города отправления (например: Москва, Новосибирск, Казань...)',
                 cityNotFoundMsg: 'Город не найден. Выберите город из списка ниже или очистите поиск:',
                 btnShareTrip: 'Поделиться сметой и ссылкой',
+                btnShareTripFallback: 'Скопировать краткую смету и ссылку',
                 btnDownloadPlannerPdf: 'Скачать план и смету (PDF)',
                 legendTransport: 'Дорога',
                 legendHotel: 'Жильё',
@@ -1530,12 +1531,13 @@ function findNearestRailStation(city) {
                 labelTripDate: '📆 Дата поездки:',
                 tripDateNote: 'Без даты показаны базовые ориентиры. Выберите дату для расчёта сезонной поправки (транспорт ±3–10% и отель −5%…+10%). Реальные тарифы уточняйте при бронировании.',
                 shareCopiedToast: 'Смета и план поездки скопированы в буфер обмена!',
+                shareSuccessToast: 'Системное «Поделиться» завершено.',
                 popularCitiesHeader: 'Города-миллионники России (быстрый выбор):',
                 otherCitiesHintTitle: 'Другие города можно найти через поиск',
                 otherCitiesHintDesc: 'Введите название города или посёлка в поле выше — поиск предложит найденные варианты. Для произвольного пункта калькулятор покажет оценку автомобильной дороги и не будет выдумывать рейсы.',
                 otherCitiesRefineHint: '💡 Не нашли нужный пункт? Уточните написание города в строке поиска',
                 plannerTzNote: '🕒 Местное время в Красноуфимске: Екатеринбург (МСК+2 / UTC+5)',
-                btnCopySummary: 'Скопировать смету',
+                btnCopySummary: 'Скопировать полную смету',
                 btnPrintPlanner: 'Печать памятки',
                 btnResetPlanner: '↺ Сбросить расчёт',
                 summaryCopiedToast: 'Полная смета и программа скопированы!',
@@ -1620,6 +1622,7 @@ function findNearestRailStation(city) {
                 citySearchPlaceholder: 'Search departure city (e.g. Moscow, Novosibirsk, Kazan...)',
                 cityNotFoundMsg: 'City not found. Choose a city from suggestions below or clear search:',
                 btnShareTrip: 'Share Budget & Link',
+                btnShareTripFallback: 'Copy short estimate & link',
                 btnDownloadPlannerPdf: 'Download Plan & Budget (PDF)',
                 legendTransport: 'Travel',
                 legendHotel: 'Stay',
@@ -1641,12 +1644,13 @@ function findNearestRailStation(city) {
                 labelTripDate: '📆 Trip date:',
                 tripDateNote: 'Without a date, base estimates are shown. Select a date for a seasonal estimate (±3–10% on fares and −5% to +10% on hotels). Check actual rates before booking.',
                 shareCopiedToast: 'Trip itinerary and budget copied to clipboard!',
+                shareSuccessToast: 'System share completed.',
                 popularCitiesHeader: 'Russian million-plus cities (quick select):',
                 otherCitiesHintTitle: 'Other cities can be found via search',
                 otherCitiesHintDesc: 'Type a city or town name into the search bar above to see matching places. For an arbitrary place, the calculator shows a road-distance estimate only and does not invent services.',
                 otherCitiesRefineHint: '💡 Looking for another location? Try refining the city name above',
                 plannerTzNote: '🕒 Local time in Krasnoufimsk: Yekaterinburg (MSK+2 / UTC+5)',
-                btnCopySummary: 'Copy summary',
+                btnCopySummary: 'Copy full estimate',
                 btnPrintPlanner: 'Print guide',
                 btnResetPlanner: '↺ Reset estimate',
                 summaryCopiedToast: 'Full estimate and itinerary copied!',
@@ -1696,6 +1700,12 @@ function findNearestRailStation(city) {
                 langBtn.setAttribute('aria-label', (currentLang === 'ru') ? 'Переключить на английский' : 'Switch to Russian');
                 langBtn.setAttribute('title', (currentLang === 'ru') ? 'Переключить на английский' : 'Switch to Russian');
             }
+
+            // Web Share is not available in every browser or on file://. Never label
+            // its clipboard fallback as a completed native share; distinguish the
+            // short share payload from the full estimate copied by the next button.
+            const shareLabel = document.querySelector('#btn-share-trip [data-lang]');
+            if (shareLabel) shareLabel.setAttribute('data-lang', typeof navigator.share === 'function' ? 'btnShareTrip' : 'btnShareTripFallback');
 
             // Переводим все элементы с data-lang
             document.querySelectorAll('[data-lang]').forEach(el => {
@@ -5581,7 +5591,11 @@ function findNearestRailStation(city) {
             scrollWheelZoom: false,
             zoomSnap: 0,
             zoomDelta: 1,
-            attributionControl: true
+            attributionControl: true,
+            // Planner's only visible map is the modal viewer; KufViewer already
+            // resizes/restores it. Leaflet's window listener otherwise invalidates
+            // this permanently hidden host and moves its camera behind the modal.
+            trackResize: false
         });
         leafletMap.attributionControl.setPrefix(false);
         map = leafletMap;
@@ -5634,6 +5648,12 @@ function findNearestRailStation(city) {
             stage: 'planner-map-stage',
             level: 'planner-map-viewer-level',
             mode: 'map',
+            // The offscreen Planner host stays hidden between viewer sessions.
+            // Shared KufViewer uses this only to defer hidden restoration work.
+            isMapHidden: function (mapInstance) {
+                var el = mapInstance && typeof mapInstance.getContainer === 'function' ? mapInstance.getContainer() : null;
+                return !!(el && el.closest('#planner-map-host[aria-hidden="true"]'));
+            },
             min: 0.5,
             // Жёсткий максимальный линейный масштаб полноэкранной карты — 4000 %.
             max: 40,
@@ -5864,7 +5884,7 @@ function collectPlannerExportData() {
     };
 }
 
-function shareTripPlan() {
+async function shareTripPlan() {
     const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
     const d = collectPlannerExportData();
     const currentYear = new Date().getFullYear();
@@ -5888,12 +5908,32 @@ function shareTripPlan() {
         ? `💰 Total estimate: ${d.totalBudget} (${d.perPerson})\n\n`
         : `💰 Примерный бюджет: ${d.totalBudget} (${d.perPerson})\n\n`;
 
-    text += d.isEn
+    const linkText = d.isEn
         ? `🔗 Open this trip preset: ${d.shareUrl}`
         : `🔗 Открыть эту смету и маршрут: ${d.shareUrl}`;
-
+    const fallbackText = text + linkText;
     const toastMsg = dict.shareCopiedToast || (d.isEn ? 'Trip itinerary & link copied to clipboard!' : 'Смета и ссылка скопированы в буфер обмена!');
-    copyToClipboard(text, toastMsg);
+
+    if (typeof navigator.share === 'function') {
+        try {
+            // Keep the URL in its native field instead of duplicating it in text.
+            // The call is made synchronously from the click handler before await,
+            // preserving the browser's transient user activation requirement.
+            await navigator.share({
+                title: d.isEn ? 'Krasnoufimsk trip plan' : 'План поездки в Красноуфимск',
+                text: text.trim(),
+                url: d.shareUrl
+            });
+            showToast(dict.shareSuccessToast || (d.isEn ? 'System share completed.' : 'Системное «Поделиться» завершено.'));
+        } catch (error) {
+            // Cancellation is not failure and must not unexpectedly overwrite the
+            // clipboard. Other share failures get an explicit, honestly labelled copy.
+            if (error && error.name === 'AbortError') return;
+            copyToClipboard(fallbackText, toastMsg);
+        }
+        return;
+    }
+    copyToClipboard(fallbackText, toastMsg);
 }
 
 function copyPlannerSummary() {

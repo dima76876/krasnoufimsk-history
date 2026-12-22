@@ -1544,7 +1544,12 @@ function wireCertPreviewUi() {
    САЛЮТ КОНФЕТТИ (NATIVE CANVAS CONFETTI ENGINE)
    Легковесный, автономный салют с 3D-вращением и благородной уральской палитрой.
    ========================================================================== */
+let activeConfetti = null;
 function launchConfetti(opts = {}) {
+    if (activeConfetti) {
+        activeConfetti();
+        activeConfetti = null;
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const count = opts.count || 90;
     const colors = opts.colors || ['#f59e0b', '#fbbf24', '#10b981', '#06b6d4', '#3b82f6', '#ec4899', '#ffffff'];
@@ -1601,9 +1606,19 @@ function launchConfetti(opts = {}) {
     }
 
     let animationId = null;
+    let stopped = false;
+    const stop = () => {
+        if (stopped) return;
+        stopped = true;
+        if (animationId !== null) cancelAnimationFrame(animationId);
+        animationId = null;
+        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        if (activeConfetti === stop) activeConfetti = null;
+    };
     const startTime = performance.now();
 
     function frame(now) {
+        if (stopped) return;
         ctx.clearRect(0, 0, w, h);
         let alive = 0;
 
@@ -1638,15 +1653,14 @@ function launchConfetti(opts = {}) {
             ctx.restore();
         }
 
-        if (alive > 0 && (now - startTime) < 4000) {
+        if (!stopped && alive > 0 && (now - startTime) < 4000) {
             animationId = requestAnimationFrame(frame);
         } else {
-            if (canvas && canvas.parentNode) {
-                canvas.parentNode.removeChild(canvas);
-            }
+            stop();
         }
     }
 
+    activeConfetti = stop;
     animationId = requestAnimationFrame(frame);
 }
 window.launchConfetti = launchConfetti;

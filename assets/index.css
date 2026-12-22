@@ -3068,8 +3068,9 @@
             position: absolute;
             inset: 0;
             background: rgba(15, 23, 42, 0.62);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            /* v238 experiment: avoid full-screen backdrop readback during map animation. */
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
 
         .kuf-viewer-shell {
@@ -9779,4 +9780,15 @@ body.dark-theme .season-btn:not(.active),
     .weather-modal-window {
         max-height: min(94dvh, calc(var(--kuf-viewport-height, 100dvh) - 10px - max(10px, env(safe-area-inset-bottom, 0px))));
     }
+}
+
+
+/* v239 experiment: Leaflet popups must not hit-test during either opacity direction.
+   The entering class is removed on transitionend (250 ms fallback); leaving is
+   cleared by DOM removal or the next open. Fully open popup controls stay usable. */
+.leaflet-fade-anim .leaflet-popup.kuf-popup-entering,
+.leaflet-fade-anim .leaflet-popup.kuf-popup-entering *,
+.leaflet-fade-anim .leaflet-popup.kuf-popup-leaving,
+.leaflet-fade-anim .leaflet-popup.kuf-popup-leaving * {
+    pointer-events: none !important;
 }

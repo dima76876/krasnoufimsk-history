@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-21) */
-const CACHE = 'kuf-history-v235-followup8-bottom-clearance';
+const CACHE = 'kuf-history-v244-share-center1';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const FONT_FILES = [

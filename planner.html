@@ -171,8 +171,8 @@
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=234" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=234" defer></script>
+    <script src="assets/shared.min.js?v=244" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=244" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -879,12 +879,12 @@
                 </a>
                 <button type="button" class="btn-budget-secondary" id="btn-share-trip" style="width:100%; margin-top:4px;">
                     <svg class="planner-ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-                    <span data-lang="btnShareTrip">Поделиться сметой и ссылкой</span>
+                    <span data-lang="btnShareTripFallback">Скопировать краткую смету и ссылку</span>
                 </button>
                 <div class="budget-actions-row">
                     <button type="button" class="btn-budget-secondary" id="btn-copy-summary">
                         <span aria-hidden="true">📋</span>
-                        <span data-lang="btnCopySummary">Скопировать смету</span>
+                        <span data-lang="btnCopySummary">Скопировать полную смету</span>
                     </button>
                     <button type="button" class="btn-budget-secondary" id="btn-print-planner">
                         <span aria-hidden="true">🖨️</span>

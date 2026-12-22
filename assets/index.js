@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=234';
+        s.src = 'assets/index-quiz.min.js?v=238';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -378,8 +378,13 @@
             // Динамический пересчет возраста Красноуфимска
             updateCityAge();
 
+            // The initial DOMContentLoaded branch below owns catalog construction:
+            // staged for an ordinary visit, synchronous for a deep link. Do not
+            // build the same timeline/selectors/card in setLanguage and then again
+            // in that branch. Explicit RU/EN switches keep the original full path.
+            const shouldRenderCatalog = !(options && options.skipCatalogRender);
             // Обновляем теги в кнопках ленты времени
-            document.querySelectorAll('.time-btn').forEach((btn, idx) => {
+            if (shouldRenderCatalog) document.querySelectorAll('.time-btn').forEach((btn, idx) => {
                 const tagSpan = btn.querySelector('.tag');
                 if (tagSpan && eventsData[idx]) {
                     tagSpan.textContent = eventsData[idx].tag[lang];
@@ -397,12 +402,12 @@
             if (document.body.classList.contains('season-summer')) currentSeason = 'summer';
             updateSeasonText(currentSeason);
             // Обновление интерактивного каталога достопримечательностей
-            if (typeof renderSightsSelector === 'function') renderSightsSelector(currentSightCategory);
-            if (typeof selectSight === 'function') selectSight(currentSightId);
-            if (typeof buildTimelineNav === 'function') buildTimelineNav();
-            openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
-            if (typeof renderNavSightsDropdown === 'function') renderNavSightsDropdown();
-            if (typeof updateSightsDropdownMenu === 'function') updateSightsDropdownMenu();
+            if (shouldRenderCatalog && typeof renderSightsSelector === 'function') renderSightsSelector(currentSightCategory);
+            if (shouldRenderCatalog && typeof selectSight === 'function') selectSight(currentSightId);
+            if (shouldRenderCatalog && typeof buildTimelineNav === 'function') buildTimelineNav();
+            if (shouldRenderCatalog) openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
+            if (shouldRenderCatalog && typeof renderNavSightsDropdown === 'function') renderNavSightsDropdown();
+            if (shouldRenderCatalog && typeof updateSightsDropdownMenu === 'function') updateSightsDropdownMenu();
             if (typeof refreshSightsBaseLayer === 'function') refreshSightsBaseLayer();
             if (typeof renderSightsMapMarkers === 'function' && typeof sightsMap !== 'undefined' && sightsMap) {
                 renderSightsMapMarkers(typeof currentMapFilter !== 'undefined' ? currentMapFilter : 'all');
@@ -2234,13 +2239,55 @@
                 sightsMap.on('dragstart', () => { sightsUserMoved = true; });
                 mapEl.addEventListener('pointerdown', () => { sightsUserMoved = true; }, { passive: true });
                 mapEl.addEventListener('touchstart', () => { sightsUserMoved = true; }, { passive: true });
-                sightsMap.on('popupopen', () => {
+                // Leaflet keeps a popup in the DOM for a 200 ms opacity fade.
+                // During fade-in its inline target is already opacity: 1 while the
+                // computed opacity can still be 0, so an invisible popup would
+                // otherwise intercept marker clicks. Disable the whole subtree only
+                // during the actual transition; restore entering popups on transitionend.
+                const popupPointerStates = new WeakMap();
+                const clearPopupPointerState = el => {
+                    const state = popupPointerStates.get(el);
+                    if (!state) return;
+                    if (state.timer !== null) clearTimeout(state.timer);
+                    if (state.onTransitionEnd) el.removeEventListener('transitionend', state.onTransitionEnd);
+                    el.classList.remove(state.className);
+                    popupPointerStates.delete(el);
+                };
+                const disablePopupPointerDuringTransition = (popup, className) => {
+                    if (!sightsMap._fadeAnimated || !popup || typeof popup.getElement !== 'function') return;
+                    const el = popup.getElement();
+                    if (!el) return;
+                    clearPopupPointerState(el);
+                    el.classList.add(className);
+                    const state = { className, timer: null, onTransitionEnd: null };
+                    popupPointerStates.set(el, state);
+                    // A leaving element is removed by Leaflet. Its class is cleared
+                    // if the same popup reopens; no timer can re-enable a fading-out popup.
+                    if (className === 'kuf-popup-leaving') return;
+                    const finish = () => {
+                        if (popupPointerStates.get(el) !== state) return;
+                        if (state.timer !== null) clearTimeout(state.timer);
+                        if (state.onTransitionEnd) el.removeEventListener('transitionend', state.onTransitionEnd);
+                        el.classList.remove(className);
+                        popupPointerStates.delete(el);
+                    };
+                    state.onTransitionEnd = event => {
+                        if (event.target === el && event.propertyName === 'opacity') finish();
+                    };
+                    el.addEventListener('transitionend', state.onTransitionEnd);
+                    state.timer = setTimeout(finish, 250);
+                };
+                sightsMap.on('popupopen', event => {
                     // Marker/cluster selection is user intent too. Pending initial
                     // fit timers must not close the chosen popup and yank the view.
                     sightsUserMoved = true;
                     mapEl.classList.add('sight-popup-open');
+                    disablePopupPointerDuringTransition(event.popup, 'kuf-popup-entering');
                 });
-                sightsMap.on('popupclose', () => mapEl.classList.remove('sight-popup-open'));
+                sightsMap.on('popupclose', event => {
+                    mapEl.classList.remove('sight-popup-open');
+                    disablePopupPointerDuringTransition(event.popup, 'kuf-popup-leaving');
+                });
 
                 // Полностью локальный векторный PMTiles-пакет территории всех 27 объектов.
                 // Данные до zoom 15; при большем зуме Leaflet/Protomaps масштабирует
@@ -3000,7 +3047,7 @@
 
             // Язык ставим сразу: он нужен для правильного первого экрана.
             // Инициализация языка (автоматически рассчитывает возраст города)
-            setLanguage(currentLang);
+            setLanguage(currentLang, { skipCatalogRender: true });
 
             // Каталог (21 эпоха + 27 объектов + выпадающие списки) строим отдельными
             // короткими задачами: раньше всё это шло одним тактом ~0,45 с и давало
@@ -3494,11 +3541,18 @@ function openSightsMapViewer(returnFocus) {
     // попапу или элементу управления, после перетаскивания, на тач-экранах
     // (там касание — это панорамирование) и если в этот момент открыта карточка
     // объекта: первый клик просто закрывает её.
-    let downX = 0, downY = 0, moved = false, popupWasOpen = false;
+    function isInteractiveMapTarget(target) {
+        return !!(target && target.closest && target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-control, button, a'));
+    }
+    let downX = 0, downY = 0, moved = false, popupWasOpen = false, downOnMapBackground = false;
 
     mapEl.addEventListener('pointerdown', (e) => {
         downX = e.clientX; downY = e.clientY; moved = false;
         popupWasOpen = mapEl.classList.contains('sight-popup-open');
+        // A marker/popup can move out from under the pointer before click.
+        // Remember the gesture origin so that such a click cannot be reclassified
+        // as an intentional map-background fullscreen request.
+        downOnMapBackground = !isInteractiveMapTarget(e.target);
     }, true);
 
     mapEl.addEventListener('pointermove', (e) => {
@@ -3506,10 +3560,12 @@ function openSightsMapViewer(returnFocus) {
     }, true);
 
     mapEl.addEventListener('click', (e) => {
-        if (!currentSightsMap() || moved || popupWasOpen) { popupWasOpen = false; return; }
+        var startedOnMapBackground = downOnMapBackground;
+        downOnMapBackground = false;
+        if (!currentSightsMap() || moved || popupWasOpen || !startedOnMapBackground) { popupWasOpen = false; return; }
         if (e.button && e.button !== 0) return;
         if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-        if (e.target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-control, button, a')) return;
+        if (isInteractiveMapTarget(e.target)) return;
         openSightsMapViewer(mapEl);
     });
 })();

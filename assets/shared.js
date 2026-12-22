@@ -1,4 +1,4 @@
-/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v234). */
+/* Общий бандл сайта: bootstrap/PWA, интерфейс, модальные окна и тема карт (v237). */
 
 (function () {
     'use strict';
@@ -1373,6 +1373,9 @@ async function ensurePdfMakeLoaded() {
         var prevScrollWheelEnabled = false;
         var syncing = false;      // защита от рекурсии в обработчиках zoom/zoomend
         var cancelHome = null;    // отмена незавершённого animated reset
+        var mapSizeGeneration = 0;
+        var mapSizeRaf = null;
+        var mapSizeTimers = [];
         var drag = null;
         var touchPointers = [];
         var pinch = null;
@@ -1591,10 +1594,32 @@ async function ensurePdfMakeLoaded() {
             }
         }
 
-        function refreshMapSize(target) {
+        function hiddenMapRestoreDeferred(m) {
+            if (typeof opts.isMapHidden !== 'function') return false;
+            try { return !!opts.isMapHidden(m); } catch (e) { return false; }
+        }
+
+        function cancelScheduledMapSize() {
+            mapSizeGeneration += 1;
+            if (mapSizeRaf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(mapSizeRaf);
+            mapSizeRaf = null;
+            mapSizeTimers.forEach(function (timer) { clearTimeout(timer); });
+            mapSizeTimers = [];
+        }
+
+        function refreshMapSize(target, skipImmediateCameraReset) {
+            // A new layout intent supersedes every older delayed pass. This is
+            // essential on index, whose embedded map is visible after close and
+            // therefore cannot rely on hiddenMapRestoreDeferred alone.
+            cancelScheduledMapSize();
+            var generation = mapSizeGeneration;
             var m = target || map;
             if (!m) return;
-            var bump = function () {
+            var bump = function (skipCameraReset) {
+                if (generation !== mapSizeGeneration) return;
+                // A hidden Planner host does not need layout, camera or tile work.
+                // This also covers size bumps scheduled before a close/reopen.
+                if (hiddenMapRestoreDeferred(m)) return;
                 var center = null;
                 var zoom = null;
                 var oldSize = null;
@@ -1602,6 +1627,14 @@ async function ensurePdfMakeLoaded() {
                     center = m.getCenter();
                     zoom = m.getZoom();
                     oldSize = m.getSize();
+                    var container = m.getContainer();
+                    var width = container ? container.clientWidth || 0 : oldSize.x;
+                    var height = container ? container.clientHeight || 0 : oldSize.y;
+                    // invalidateSize clears Leaflet's cached center even when
+                    // nothing changed. The following reset then invalidates and
+                    // recreates every Protomaps tile. Avoid that tile thrashing
+                    // when the actual container geometry is unchanged.
+                    if (oldSize && oldSize.x === width && oldSize.y === height) return;
                     m.invalidateSize({ pan: false });
                     var newSize = m.getSize();
                     // invalidateSize clears _lastCenter. With pan:false and a
@@ -1609,15 +1642,21 @@ async function ensurePdfMakeLoaded() {
                     // a center shifted by half of the size delta (notably on
                     // phone orientation change). Restore the exact camera for
                     // both same-size and changed-size invalidations.
-                    if (center && oldSize && newSize) {
+                    if (center && oldSize && newSize && !skipCameraReset) {
                         m.setView(center, zoom, { animate: false, reset: true });
                     }
                 } catch (e) {}
             };
-            bump();
-            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(bump);
-            setTimeout(bump, 120);
-            setTimeout(bump, 320);
+            bump(!!skipImmediateCameraReset);
+            if (generation !== mapSizeGeneration) return;
+            if (typeof requestAnimationFrame === 'function') {
+                mapSizeRaf = requestAnimationFrame(function () {
+                    if (generation === mapSizeGeneration) mapSizeRaf = null;
+                    bump(false);
+                });
+            }
+            mapSizeTimers.push(setTimeout(function () { bump(false); }, 120));
+            mapSizeTimers.push(setTimeout(function () { bump(false); }, 320));
         }
 
         function openPopupLayer(m) {
@@ -1731,7 +1770,7 @@ async function ensurePdfMakeLoaded() {
             try { map.options.zoomSnap = 0; } catch (e) {}
             try { map.scrollWheelZoom.disable(); } catch (e) {}
             try { map.doubleClickZoom.disable(); } catch (e) {}
-            refreshMapSize();
+            refreshMapSize(null, hadSession);
             if (hadSession) {
                 restoreMapView(map, mapSession);
             } else {
@@ -1747,6 +1786,9 @@ async function ensurePdfMakeLoaded() {
 
         function deactivateMap() {
             if (!map) return;
+            // Also cancels pending work when a hidden Planner close defers all
+            // new restoration and therefore does not call refreshMapSize below.
+            cancelScheduledMapSize();
             if (cancelHome) cancelHome();
             var m = map;
             var session = captureMapSession(m);
@@ -1769,12 +1811,19 @@ async function ensurePdfMakeLoaded() {
             // закрытие — это не команда сброса, поэтому центр/zoom/popup сохраняются.
             if (mapSlot && mapSlot.parentNode) mapSlot.parentNode.replaceChild(el, mapSlot);
             mapSlot = null;
-            refreshMapSize(m);
-            var embeddedZoom = clamp(session.zoom, m.getMinZoom(), m.getMaxZoom());
-            syncing = true;
-            try { m.setView(session.center, embeddedZoom, { animate: false }); } catch (e) {}
-            syncing = false;
-            restorePopupLayer(m, session.selectedLayer);
+            // Planner keeps its embedded host hidden until the next activation.
+            // Defer hidden resize/camera/popup restoration instead of invalidating
+            // Protomaps at the saved high zoom during close. Pending size bumps
+            // use the same callback and become no-ops while the host is hidden.
+            var deferHiddenRestore = hiddenMapRestoreDeferred(m);
+            if (!deferHiddenRestore) {
+                refreshMapSize(m, true);
+                var embeddedZoom = clamp(session.zoom, m.getMinZoom(), m.getMaxZoom());
+                syncing = true;
+                try { m.setView(session.center, embeddedZoom, { animate: false }); } catch (e) {}
+                syncing = false;
+                restorePopupLayer(m, session.selectedLayer);
+            }
             var embeddedCenter = m.getCenter();
             session.embedded = {
                 center: { lat: embeddedCenter.lat, lng: embeddedCenter.lng },
@@ -1785,9 +1834,43 @@ async function ensurePdfMakeLoaded() {
         }
 
         /* ---------- масштаб ---------- */
+        function captureImageCenter() {
+            if (mode !== 'image' || !stage || !img) return null;
+            var sr = stage.getBoundingClientRect();
+            var ir = img.getBoundingClientRect();
+            if (!ir.width || !ir.height) return null;
+            var x = ((sr.left + sr.width / 2) - ir.left) / ir.width;
+            var y = ((sr.top + sr.height / 2) - ir.top) / ir.height;
+            var offsetX = (ir.left + ir.width / 2) - (sr.left + sr.width / 2);
+            var offsetY = (ir.top + ir.height / 2) - (sr.top + sr.height / 2);
+            // Rounded image widths and integer scroll positions can otherwise
+            // accumulate a visible drift over repeated button presses. Snap only
+            // an already centered view; an intentional pan beyond 2 px is kept.
+            if (Math.abs(offsetX) <= 2) x = 0.5;
+            if (Math.abs(offsetY) <= 2) y = 0.5;
+            return { x: clamp(x, 0, 1), y: clamp(y, 0, 1) };
+        }
+
+        function restoreImageCenter(anchor) {
+            if (!anchor || !stage || !img) return;
+            var sr = stage.getBoundingClientRect();
+            var ir = img.getBoundingClientRect();
+            var currentX = ir.left + anchor.x * ir.width;
+            var currentY = ir.top + anchor.y * ir.height;
+            // Reading geometry after applyImage forces layout, so these deltas
+            // include flex margin:auto and the browser's new scroll extent.
+            stage.scrollLeft += currentX - (sr.left + sr.width / 2);
+            stage.scrollTop += currentY - (sr.top + sr.height / 2);
+        }
+
         function setScale(next) {
+            var imageCenter = mode === 'image' ? captureImageCenter() : null;
             scale = clamp(typeof next === 'number' ? next : 1, min, maxScale());
-            if (mode === 'map') applyMap(); else applyImage();
+            if (mode === 'map') applyMap();
+            else {
+                applyImage();
+                restoreImageCenter(imageCenter);
+            }
             setLevel();
             if (mode === 'image') {
                 // Ширина только что изменилась — браузер не всегда успевает
