@@ -125,6 +125,12 @@ jobs:
           header_csp = next((line for line in headers.splitlines() if line.strip().startswith('Content-Security-Policy:')), '')
           assert bootstrap_hash in header_csp, 'Platform CSP header does not authorize the inline bootstrap hash'
           assert inline_404_hash in header_csp, 'Platform CSP header does not authorize the inlined 404 controller'
+          assert 'function restartTimer()' in inline_404_body and 'left = 15;' in inline_404_body, 'Theme/language activation must restart the 404 countdown at 15'
+          assert inline_404_body.count('restartTimer();') == 3, 'Initial start plus theme and language activation must each restart exactly once'
+          assert "document.addEventListener('pointerdown', stopTimer);" in inline_404_body and "document.addEventListener('keydown', stopTimer);" in inline_404_body, 'Other input must still be able to stop a restarted countdown'
+          assert "document.addEventListener('pointerdown', stopTimer, { once: true });" not in inline_404_body and "document.addEventListener('keydown', stopTimer, { once: true });" not in inline_404_body, 'One-shot listeners must not disable stopping after a restart'
+          assert 'function goHome() { window.location.replace(prefix + returnTarget); }' in inline_404_body, '404 redirect target behavior must remain unchanged'
+          assert "cdLine.appendChild(span);" in inline_404_body and "span.id = 'countdown';" in inline_404_body, 'Countdown rendering and language accessibility structure must remain intact' 
           assert "'unsafe-inline'" not in re.search(r'script-src\s+([^;]+)', header_csp).group(1)
 
           def script_sources(html):
@@ -133,15 +139,15 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=234' in index_sources and 'assets/shared.min.js?v=234' in planner_sources
+          assert 'assets/shared.min.js?v=244' in index_sources and 'assets/shared.min.js?v=244' in planner_sources
           assert 'assets/shared.min.css?v=234' in pages['index.html'] and 'assets/shared.min.css?v=234' in pages['planner.html']
-          assert 'assets/index.min.css?v=235' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/index.min.css?v=239' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
           assert 'assets/planner.min.css?v=235' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
           assert 'assets/index-data.min.js?v=234' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=234' in index_sources
-          assert 'assets/planner.min.js?v=234' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index.min.js?v=243' in index_sources
+          assert 'assets/planner.min.js?v=244' in planner_sources, 'Planner must use its consolidated bundle'
           assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
           assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
@@ -156,7 +162,7 @@ jobs:
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v235-followup8-bottom-clearance'" in sw_text, 'Bottom-clearance candidate must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v244-share-center1'" in sw_text, 'Share/center candidate must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
@@ -184,6 +190,13 @@ jobs:
           assert 'KufMarkerClusters' not in shared_text, 'Shared v234 bundle must not contain numeric cluster code'
           assert '--kuf-viewport-height' in shared_text and "visualViewport.addEventListener('resize', schedule" in shared_text, 'Shared bundle must track the actual visible viewport'
           assert 'function captureMapSession' in shared_text and 'hasSavedMapView' in shared_text, 'Map view/popup sessions must survive close and reopen until explicit reset'
+          assert 'var width = container ? container.clientWidth || 0 : oldSize.x;' in shared_text and 'var height = container ? container.clientHeight || 0 : oldSize.y;' in shared_text, 'Map size sync must compare actual container geometry'
+          assert 'if (oldSize && oldSize.x === width && oldSize.y === height) return;' in shared_text, 'Unchanged map geometry must not invalidate and recreate tiles'
+          assert 'var mapSizeGeneration = 0;' in shared_text and 'function cancelScheduledMapSize()' in shared_text and 'cancelAnimationFrame(mapSizeRaf)' in shared_text and 'mapSizeTimers.forEach' in shared_text, 'Stale map-size rAF and timers must be cancelled'
+          assert 'function refreshMapSize(target, skipImmediateCameraReset)' in shared_text and 'bump(!!skipImmediateCameraReset)' in shared_text and shared_text.count('bump(false);') == 3, 'Only the proven duplicate immediate camera reset may be skipped'
+          assert 'refreshMapSize(null, hadSession)' in shared_text and 'refreshMapSize(m, true)' in shared_text and 'cancelScheduledMapSize();' in shared_text, 'Reopen and close must restore exactly once after invalidation'
+          assert 'function hiddenMapRestoreDeferred' in shared_text and 'if (hiddenMapRestoreDeferred(m)) return;' in shared_text, 'Hidden map size bumps must be deferred'
+          assert 'var deferHiddenRestore = hiddenMapRestoreDeferred(m);' in shared_text and 'if (!deferHiddenRestore) {' in shared_text, 'Hidden close restoration must be optional and explicit'
           assert 'window.kufFocusWhenVisible = function (backdrop, target)' in shared_text, 'Dialog focus must wait for actual backdrop visibility'
           assert 'window.kufFocusWhenVisible(modal, firstFocusable || dialog);' in shared_text, 'Weather dialog must use visibility-aware focus'
           assert 'window.kufFocusWhenVisible(modal, target);' in shared_text, 'Legal dialogs must use visibility-aware focus'
@@ -223,7 +236,10 @@ jobs:
           assert shared_text.count("m.off('moveend', finish)") == 2, 'Both finish and cancel must remove the stale moveend listener'
           with open('assets/shared.min.js', 'r', encoding='utf-8') as f:
               shared_min_js = f.read()
+          assert 'clientWidth||0' in shared_min_js and 'clientHeight||0' in shared_min_js, 'Deployed shared bundle must retain actual container geometry reads'
+          assert 'invalidateSize({pan:!1})' in shared_min_js and 'cancelAnimationFrame' in shared_min_js and 'clearTimeout' in shared_min_js, 'Deployed shared bundle must retain geometry invalidation and scheduled-pass cancellation'
           assert shared_min_js.count('getMaxZoom()') >= 2, 'Deployed shared bundle must retain maxScale and map zoom clamping'
+          assert 'isMapHidden' in shared_min_js, 'Deployed shared bundle must retain the hidden-map callback'
           assert 'Math.pow(2,' in shared_min_js and 'Math.min' in shared_min_js and 'Math.log2' in shared_min_js, 'Deployed shared bundle must retain relative/absolute zoom conversions and clamps'
           assert shared_min_js.count('setMaxZoom') >= 2 and shared_min_js.count('zoom zoomend') >= 2, 'Deployed shared bundle must retain maxZoom restoration and during-pinch guards'
           assert 'kuf-viewer-stage--image' in shared_min_js and 'is-pinching' in shared_min_js and 'setPointerCapture' in shared_min_js, 'Built shared bundle must retain image-only touch gesture handling'
@@ -244,6 +260,12 @@ jobs:
           city_clear = re.search(r'function clearCitySearch\(\) \{(.*?)\n        \}', planner_text, re.S)
           assert city_clear and '.focus(' not in city_clear.group(1), 'City clear button must not summon search focus or the soft keyboard'
           assert 'planner-map-viewer' in planner_text and 'copyToClipboard' in planner_text
+          assert 'async function shareTripPlan()' in planner_text and 'await navigator.share({' in planner_text and 'url: d.shareUrl' in planner_text, 'Share must use the native payload and dedicated URL field'
+          assert "error.name === 'AbortError'" in planner_text and 'copyToClipboard(fallbackText, toastMsg);' in planner_text, 'Cancellation must not copy; other failures and missing Web Share need explicit fallback'
+          assert "typeof navigator.share === 'function' ? 'btnShareTrip' : 'btnShareTripFallback'" in planner_text and planner_text.count('btnShareTripFallback:') == 2, 'Fallback label must be honest in RU and EN'
+          assert 'function captureImageCenter()' in shared_text and 'function restoreImageCenter(anchor)' in shared_text and 'var imageCenter = mode === \'image\' ? captureImageCenter() : null;' in shared_text, 'Only image zoom may capture and restore the stage-center anchor'
+          assert 'stage.scrollLeft += currentX - (sr.left + sr.width / 2);' in shared_text and 'stage.scrollTop += currentY - (sr.top + sr.height / 2);' in shared_text, 'Image zoom must compensate actual post-layout geometry'
+          assert 'if (Math.abs(offsetX) <= 2) x = 0.5;' in shared_text and 'if (Math.abs(offsetY) <= 2) y = 0.5;' in shared_text, 'Subpixel rounding must not accumulate while intentional pan remains preserved'
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
           assert 'assets/index-data.min.js?v=234' in planner_text, 'Planner should fetch map data only when its map opens'
           assert 'withVisibleLabel(raspVisibleText, raspContext)' in planner_text and 'withVisibleLabel(routeVisibleText, routeContext)' in planner_text, 'Planner accessible names must start with their current visible labels'
@@ -252,6 +274,8 @@ jobs:
           assert 'riseOnHover: true' in planner_text and 'riseOffset: 1400' in planner_text
           assert 'KufMarkerClusters' not in planner_text and 'markerClusters' not in planner_text, 'Planner v234 must keep individual markers without numeric clusters'
           assert 'mapElement.__kufMap = leafletMap;' in planner_text and "mapElement.addEventListener('click', handlePlannerMarkerClick" not in planner_text, 'Planner map instance stays inspectable without a nearest-marker click hack'
+          assert 'isMapHidden: function (mapInstance)' in planner_text and "el.closest('#planner-map-host[aria-hidden=\"true\"]')" in planner_text, 'Planner must identify its permanently hidden embedded host'
+          assert 'trackResize: false' in planner_text, 'Leaflet must not invalidate the permanently hidden Planner host; visible viewer resize is owned by KufViewer'
           assert 'max: 40' in planner_text and 'max: 20' not in planner_text, 'Planner map viewer must enforce the 4000% zoom ceiling'
           assert not any(token in planner_text for token in ['clusterLayer', 'map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
           assert "'.planner-hero'" not in planner_text, 'The first-screen planner hero must not wait for the scroll reveal observer'
@@ -275,15 +299,21 @@ jobs:
           assert "setAria('.passport-done-btn'" not in index_text and "setAria('.sources-done-btn'" not in index_text, 'Done buttons must keep their visible text as the accessible name'
           assert 'data-i18n="passportDone" aria-label=' not in pages['index.html'], 'Passport Done must not override its visible accessible name'
           assert 'max: 40' in index_text and 'max: 20' not in index_text, 'Main map viewer must enforce the 4000% zoom ceiling'
+          assert 'function isInteractiveMapTarget(target)' in index_text and 'downOnMapBackground = !isInteractiveMapTarget(e.target);' in index_text, 'Map click intent must capture the actual pointerdown origin'
+          assert 'var startedOnMapBackground = downOnMapBackground;' in index_text and 'downOnMapBackground = false;' in index_text and '|| !startedOnMapBackground' in index_text, 'Marker-down/background-up must not open fullscreen; intentional background origin must remain supported'
+          assert 'const shouldRenderCatalog = !(options && options.skipCatalogRender);' in index_text and 'setLanguage(currentLang, { skipCatalogRender: true });' in index_text, 'Initial setLanguage must leave catalog construction to its staged/deep-link branch'
+          assert index_text.count('shouldRenderCatalog &&') == 5 and 'if (shouldRenderCatalog) openEvent' in index_text and 'if (shouldRenderCatalog) document.querySelectorAll' in index_text, 'Only initial catalog rendering is skipped; explicit language switches retain every render call'
+          assert 'function () { buildTimelineNav(); }' in index_text and 'function () { selectSight(initialSightId' in index_text and 'buildTimelineNav();\n                openEvent' in index_text, 'The existing staged and deep-link branches must still construct the catalog'
           assert "'.sights-header'" in index_text and "'.sights-menu-selector-bar'" in index_text and "'.sights-map-card'" in index_text, 'Catalog heading, selector and map must participate in scroll reveal'
           assert 'let scrollRevealObserver = null;' in index_text and 'let scrollRevealFeaturedObserver = null;' in index_text, 'Generic and featured scroll reveal must use separate reusable observers'
           assert "const featuredSelector = '.intro-card, .timeline-section, .events-container';" in index_text, 'Intro, timeline and events container must have a perceptible featured reveal'
           assert "scrollRevealFeaturedObserver = createObserver(0.12, '0px 0px -8% 0px');" in index_text, 'Featured reveal must wait for meaningful visibility instead of firing at the first-screen edge'
           assert '.filter(el => !el.matches(featuredSelector))' in index_text and 'allElements.forEach(el => register(el, scrollRevealObserver));' in index_text and 'featuredElements.forEach(el => register(el, scrollRevealFeaturedObserver));' in index_text, 'Each reveal element must belong to exactly one observer after dynamic renders'
           assert 'Array.from(showcase.classList)' in index_text and 'showcase.className =' not in index_text, 'Changing a sight category must not erase reveal classes'
-          assert "assets/index-quiz.min.js?v=234" in index_text, 'Quiz must be loaded through its demand loader'
+          assert "assets/index-quiz.min.js?v=238" in index_text, 'Quiz must be loaded through its demand loader'
           with open('assets/index-quiz.js', 'r', encoding='utf-8') as f:
               quiz_text = f.read()
+          assert 'let activeConfetti = null;' in quiz_text and 'activeConfetti = stop;' in quiz_text and 'cancelAnimationFrame(animationId)' in quiz_text and 'if (stopped) return;' in quiz_text, 'Only one confetti animation loop may remain active'
           assert 'function focusQuizElement(element)' in quiz_text, 'Quiz needs a shared focus-restoration helper'
           assert 'aria-label="${dict.quizBackToLevelsHint' not in quiz_text and 'title="${dict.quizBackToLevelsHint' in quiz_text, 'Quiz back button must use its visible label as accessible name and retain the hint as title'
           assert 'const hadFocusInside = quizContainer.contains(document.activeElement);' in quiz_text, 'Quiz rendering must not steal focus from outside the quiz'
@@ -301,6 +331,8 @@ jobs:
           with open('assets/index.css', 'r', encoding='utf-8') as f:
               index_css = f.read()
           assert '.sights-map-zoom-btn[hidden]' in index_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_css
+          assert 'backdrop-filter: none;' in index_css.split('.kuf-viewer-backdrop {', 1)[1].split('}', 1)[0] and '.leaflet-popup.kuf-popup-entering *' in index_css and '.leaflet-popup.kuf-popup-leaving *' in index_css, 'Render experiment must disable viewer blur and transition-popup hit testing'
+          assert "disablePopupPointerDuringTransition(event.popup, 'kuf-popup-entering')" in index_text and "disablePopupPointerDuringTransition(event.popup, 'kuf-popup-leaving')" in index_text and "event.propertyName === 'opacity'" in index_text, 'Popup hit-testing must follow both opacity transition directions'
           assert '.kuf-viewer-stage--image' in index_css and 'touch-action: none;' in index_css, 'Image stage must allow custom diagonal pan and two-pointer pinch'
           assert '.season-btn[data-season="auto"]' in index_css and '.season-btn:focus-visible' in index_css, 'Phone season buttons must use the responsive grid and visible focus state'
           assert '.sights-cat-tab:not(.active):not(:disabled)' in index_css and 'var(--season-bright, var(--main-color))' in index_css
@@ -319,6 +351,7 @@ jobs:
           with open('assets/index.min.css', 'r', encoding='utf-8') as f:
               index_min_css = f.read()
           assert '.sights-map-zoom-btn[hidden]' in index_min_css and '.sights-leaflet-frame.is-map-loading .sights-map-zoom-btn' in index_min_css, 'Built CSS must preserve the fully hidden map-button state'
+          assert '.kuf-viewer-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.62);backdrop-filter:none;-webkit-backdrop-filter:none}' in index_min_css and '.leaflet-popup.kuf-popup-entering *' in index_min_css and '.leaflet-popup.kuf-popup-leaving *' in index_min_css, 'Built CSS must contain the scoped render experiment'
           assert '.kuf-viewer-stage--image' in index_min_css and 'touch-action:none' in index_min_css, 'Built CSS must preserve image touch gesture ownership'
           assert '@media (max-width:768px)' in index_min_css and '(hover:none) and (pointer:coarse)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)' in index_min_css and '#sights-cat-filter-tabs .sights-cat-tab:not(.active):not(:disabled)>span:not(.cat-filter-ico)' in index_min_css and 'color-mix(in srgb,var(--main-color) 20%,#fff)' in index_min_css and 'font-weight:700!important' in index_min_css and 'z-index:41!important' in index_min_css and 'opacity:1!important' in index_min_css and 'color-mix(in srgb,var(--season-bright,var(--main-color)) 70%,#0f172a)' in index_min_css, 'Built CSS must force vivid labels and use a softer dark-mode outline on narrow/touch screens'
           with open('assets/index.min.js', 'r', encoding='utf-8') as f:
@@ -330,6 +363,7 @@ jobs:
               planner_min_js = f.read()
           assert not any(token in planner_min_js for token in ['map-marker-cluster', 'syncPlannerMapClusters', 'PLANNER_MAP_CLUSTER_RADIUS'])
           assert 'max:40' in planner_min_js and 'max:20' not in planner_min_js, 'Built planner bundle must preserve the 4000% zoom ceiling'
+          assert 'isMapHidden' in planner_min_js, 'Built planner bundle must retain the hidden-host callback'
           with open('assets/sights-map-theme.css', 'r', encoding='utf-8') as f:
               map_css = f.read()
           assert '.custom-map-pin--overview' in map_css and 'width: 26px;' in map_css and 'height: 26px;' in map_css
