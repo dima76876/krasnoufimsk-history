@@ -17,7 +17,7 @@
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA=' 'sha256-6myg3lmUDY/uNxnCJWkEO/ylCw5K6hzWaCmZaU+hf6E='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
 
 # --- Статика с версионированием (?v=231 в HTML): годовой immutable-кеш ---
 # CSS/JS получают ?v=... в HTML; при замене файлов с долгим кешем

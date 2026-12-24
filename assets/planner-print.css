@@ -17,6 +17,10 @@ body > *:not(#planner-print-sheet) {
 }
 
 body {
+    /* Открытое окно погоды закрепляет страницу со сдвигом вверх, и лист выходил пустым */
+    position: static !important;
+    width: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
     font-size: 9pt;
@@ -314,6 +318,10 @@ body {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 3px 14px !important;
+}
+
+/* Заголовок «Чек-лист» переносится на новую страницу вместе со списком. */
+.p-print-checklist-block {
     break-inside: avoid;
     page-break-inside: avoid;
 }
@@ -355,4 +363,9 @@ body {
     font-size: 6.9pt !important;
     color: #64748b !important;
     font-style: italic !important;
+}
+
+/* Тёмная тема: без этого поля листа печатались чёрной рамкой, если включена «Фоновая графика» */
+@media print {
+    html, body { color-scheme: light !important; background: #fff !important; }
 }

@@ -276,7 +276,7 @@ const AIRPORT_HUBS = [
     ['CUN', 'Канкун', 'Cancun', 21.0365, -86.8771],
     ['BOG', 'Богота', 'Bogota', 4.7016, -74.1469],
     ['LIM', 'Лима', 'Lima', -12.0219, -77.1143],
-    ['GRU', 'Сан-Паулу (Гуарульюс)', 'Sao Paulo (GRU)', -23.4356, -46.4731],
+    ['GRU', 'Сан-Паулу (Гуарульос)', 'Sao Paulo (GRU)', -23.4356, -46.4731],
     ['GIG', 'Рио-де-Жанейро', 'Rio de Janeiro', -22.8099, -43.2506],
     ['EZE', 'Буэнос-Айрес (Эсейса)', 'Buenos Aires (EZE)', -34.8222, -58.5358],
     ['SCL', 'Сантьяго', 'Santiago', -33.3930, -70.7858]
@@ -288,7 +288,6 @@ function findNearestAirport(city) {
         const entry = AIRPORTS[city.id];
         const distKm = calculateHaversineKm(city.lat, city.lon, entry[2], entry[3]);
         return {
-            iata: '',
             nameRu: entry[0],
             nameEn: entry[1],
             distKm,
@@ -306,7 +305,6 @@ function findNearestAirport(city) {
         const d = calculateHaversineKm(lat, lon, h[3], h[4]);
         if (!best || d < best.distKm) {
             best = {
-                iata: h[0],
                 nameRu: `${h[1]} (${h[0]})`,
                 nameEn: `${h[2]} (${h[0]})`,
                 distKm: d
@@ -1042,33 +1040,42 @@ function findNearestRailStation(city) {
             };
         }
 
+        // Средняя цена АИ-95 в Свердловской области: 74,83 ₽/л (Росстат, 8–14 декабря 2026 г.).
+        const FUEL_PRICE_RUB = 75;
+
+        // Расход 8,5 л на 100 км; разброс −20 % / +25 %, округление до 50 ₽.
+        function estimateFuelFares(km) {
+            const cost = Math.round(km * 0.085 * FUEL_PRICE_RUB / 50) * 50;
+            return {
+                priceOneWay: cost,
+                priceMin: Math.round(cost * .8 / 50) * 50,
+                priceMax: Math.round(cost * 1.25 / 50) * 50
+            };
+        }
+
         function makeEstimatedCarOption(city) {
             const km = city.distKm;
-            const fuel = km * 0.085;
-            const cost = Math.round(fuel * 62 / 50) * 50;
             return {
                 type: 'car', icon: '🚗',
                 title: { ru: 'На автомобиле', en: 'By car' },
                 badge: { ru: 'Предварительная оценка', en: 'Preliminary estimate' },
                 time: { ru: 'проверьте маршрут в навигаторе', en: 'check the route in a navigator' },
-                priceOneWay: cost, priceMin: Math.round(cost * .8 / 50) * 50, priceMax: Math.round(cost * 1.25 / 50) * 50,
+                ...estimateFuelFares(km),
                 priceUnit: 'perVehicle', vehicleCapacity: 5,
                 desc: {
-                    ru: `Примерное расстояние по дороге: ${km} км. Топливо рассчитано для одного автомобиля из 8,5 л на 100 км и 62 ₽ за литр; платные дороги, ночёвки и остановки не учтены. Фактический путь и расходы проверьте перед поездкой.`,
-                    en: `Approximate road distance: ${km} km. Fuel estimate for one car uses 8.5 L per 100 km and 62 RUB per litre; tolls, overnight stays and stops are excluded. Check the actual route and expenses before travelling.`
+                    ru: `Примерное расстояние по дороге: ${km} км. Топливо рассчитано для одного автомобиля из 8,5 л на 100 км и ${FUEL_PRICE_RUB} ₽ за литр; платные дороги, ночёвки и остановки не учтены. Фактический путь и расходы проверьте перед поездкой.`,
+                    en: `Approximate road distance: ${km} km. Fuel estimate for one car uses 8.5 L per 100 km and ${FUEL_PRICE_RUB} RUB per litre; tolls, overnight stays and stops are excluded. Check the actual route and expenses before travelling.`
                 }
             };
         }
 
+        // Расстояния до городов: OSRM, по дорогам между центрами, проверено 2026-12-07.
         CITIES_DATA.forEach(city => {
             if (city.id === 'rostov' || city.id === 'voronezh') city.options = city.options.filter(opt => !opt.type.startsWith('plane'));
             if (!city.options.some(opt => opt.type === 'car')) city.options.push(makeEstimatedCarOption(city));
             // Для близких уральских соседей (< 420 км) перелёт через Екатеринбург не имеет смысла — оставляем наземный транспорт.
             if (city.distKm >= 420 && !city.options.some(opt => opt.type === 'plane_train')) city.options.push(makeFlightOption(city));
-            city.checkedAt = '2026-12-07';
-            city.distanceSource = 'OSRM road-route estimate between city centres; checked 2026-12-07';
             city.options.forEach(opt => {
-                opt.checkedAt = '2026-12-07';
                 if (opt.type === 'plane_train') {
                     const candidate = makeFlightOption(city);
                     Object.assign(opt, candidate);
@@ -1080,7 +1087,8 @@ function findNearestRailStation(city) {
                 }
                 opt.priceUnit = opt.priceUnit || (opt.type === 'car' ? 'perVehicle' : 'perPerson');
                 if (opt.type === 'car' && !opt.vehicleCapacity) opt.vehicleCapacity = 5;
-                opt.source = opt.type === 'car' ? 'OSRM road estimate; fuel/tolls vary' : 'Carrier or schedule aggregator — verify exact travel date';
+                // Стоимость топлива всех городов считается от одной цены за литр.
+                if (opt.type === 'car') Object.assign(opt, estimateFuelFares(city.distKm));
             });
         });
         const ITINERARY_PROGRAMS = {
@@ -1735,6 +1743,11 @@ function findNearestRailStation(city) {
             // и температуры; title сохраняет дополнительное пояснение.
             setPlannerAria('#btn-theme-toggle', 'Сменить тему оформления', 'Toggle colour theme');
             setPlannerAria('#mobile-nav-panel', 'Мобильная навигация', 'Mobile navigation');
+            const mobileWeatherRow = document.querySelector('.mobile-weather-row');
+            if (mobileWeatherRow) mobileWeatherRow.setAttribute('title', currentLang === 'en' ? 'Open the detailed 7-day forecast' : 'Открыть подробный прогноз на 7 дней');
+            setPlannerAria('#city-search-dropdown', 'Города отправления', 'Departure cities');
+            setPlannerAria('#hotel-select', 'Проживание', 'Accommodation');
+            setPlannerAria('#food-select', 'Питание', 'Meals');
             setPlannerAria('#city-search-clear-btn', 'Очистить поиск', 'Clear search');
             setPlannerAria('#btn-close-weather', 'Закрыть окно погоды', 'Close weather dialog');
             // E2 (WCAG 2.5.3): доступное имя должно содержать видимый текст (логотип, «EN», температура)
@@ -2093,7 +2106,7 @@ function findNearestRailStation(city) {
                 const citySearchWrap = document.querySelector('.city-search-container');
                 const cityDropdown = document.getElementById('city-search-dropdown');
                 if (citySearchWrap && cityDropdown && !citySearchWrap.contains(e.target)) {
-                    cityDropdown.classList.remove('show');
+                    leaveCitySearch();
                 }
                 const hotelWrap = document.getElementById('hotel-custom-wrap');
                 if (hotelWrap && !hotelWrap.contains(e.target) && closeCustomSelect('hotel', false)) {
@@ -2122,7 +2135,6 @@ function findNearestRailStation(city) {
                 if (restoreFocus) button.focus({ preventScroll: true });
             }
         }
-        window.closeMobilePanel = closeMobilePanel;
 
 
 
@@ -2230,8 +2242,9 @@ function findNearestRailStation(city) {
             if (cityDropdown && cityDropdown.classList.contains('show')) {
                 const searchInput = document.getElementById('city-search-input');
                 const insideSearch = !!(searchInput && (document.activeElement === searchInput || cityDropdown.contains(document.activeElement)));
-                cityDropdown.classList.remove('show');
+                leaveCitySearch();
                 if (insideSearch && document.activeElement !== searchInput) searchInput.focus();
+                if (insideSearch) searchInput.select();
             }
             const hotelClosed = closeCustomSelect('hotel', true);
             const foodClosed = closeCustomSelect('food', true);
@@ -2245,11 +2258,15 @@ function findNearestRailStation(city) {
         let geoSearchTimer = null;
         let geoAbortController = null;
         let geoSearchGeneration = 0;
-        let currentGeoSearchQuery = '';
         let externalGeoResults = [];
         let isGeoSearching = false;
+        let geoSearchFailed = false;          // сервис поиска недоступен: это не «город не найден»
+        let geoDestinationMatched = false;    // в запросе сам Красноуфимск, то есть пункт назначения
+        let cityOptionCursor = -1;            // строка списка, выбранная стрелками
 
-        const GEOCODING_CACHE_KEY = 'kuf_geocoding_cache_v1';
+        // v2: в прежнем кэше ответы сохранены без городов-тёзок.
+        const GEOCODING_CACHE_KEY = 'kuf_geocoding_cache_v2';
+        try { localStorage.removeItem('kuf_geocoding_cache_v1'); } catch (err) { /* хранилище недоступно */ }
         const GEOCODING_CACHE_LIMIT = 40;
         const GEOCODING_CACHE_MAX_AGE = 90 * 24 * 60 * 60 * 1000;
 
@@ -2279,8 +2296,20 @@ function findNearestRailStation(city) {
                 longitude,
                 country: String(item.country || '').slice(0, 160),
                 country_code: String(item.country_code || '').trim().toUpperCase().slice(0, 4),
-                admin1: String(item.admin1 || '').slice(0, 160)
+                // Сервис пишет «Мурманская Область»; по-русски слово «область» со строчной.
+                admin1: String(item.admin1 || '').slice(0, 160).replace(/ (Область|Край|Район)$/, word => word.toLowerCase())
             };
+        }
+
+        // Город уже есть в списке. Одного названия мало: Ревда есть в Свердловской и
+        // Мурманской областях, поэтому тёзок сравниваем по номеру или по расстоянию.
+        function isCityAlreadyListed(item) {
+            const name = item.name.toLowerCase();
+            return CITIES_DATA.some(c => {
+                if (c.isDynamic) return c.id === 'geo_' + item.id;
+                return ((c.name.ru || '').toLowerCase() === name || (c.name.en || '').toLowerCase() === name)
+                    && calculateHaversineKm(item.latitude, item.longitude, c.lat, c.lon) <= 40;
+            });
         }
 
         function getCachedGeoResults(query, lang) {
@@ -2289,16 +2318,9 @@ function findNearestRailStation(city) {
             if (!entry || !Array.isArray(entry.results)) return null;
             const timestamp = Number(entry.timestamp);
             if (!Number.isFinite(timestamp) || timestamp > Date.now() + 5 * 60 * 1000 || timestamp < Date.now() - GEOCODING_CACHE_MAX_AGE) return null;
-            const existingNames = new Set(
-                CITIES_DATA.flatMap(c => [
-                    (c.name.ru || '').toLowerCase(),
-                    (c.name.en || '').toLowerCase(),
-                    String(c.id || '').toLowerCase()
-                ])
-            );
             return entry.results
                 .map(normalizeGeoResult)
-                .filter(item => item && !existingNames.has(item.name.toLowerCase()))
+                .filter(item => item && !isCityAlreadyListed(item))
                 .slice(0, 6);
         }
 
@@ -2526,7 +2548,7 @@ function findNearestRailStation(city) {
         function buildDynamicRoadCarOption(city, status, roadKm, durationMin) {
             const km = Math.max(15, Math.round(roadKm || estimateDynamicRoadKm(city.straightKm)));
             const fuelLiters = (km / 100) * 8.5;
-            const fuelPrice = 62;
+            const fuelPrice = FUEL_PRICE_RUB;
             const carPrice = Math.round(fuelLiters * fuelPrice);
             const carPriceMin = Math.max(50, Math.round(carPrice * 0.8 / 50) * 50);
             const carPriceMax = Math.max(carPriceMin, Math.round(carPrice * 1.25 / 50) * 50);
@@ -2648,12 +2670,10 @@ function findNearestRailStation(city) {
 
             if (result.status === 'no_road') {
                 city.distKm = city.straightKm;
-                city.distanceKind = 'straight-only';
                 city.roadDurationMin = null;
                 city.options = [makeFlightOption(city, 'koltsovo'), makeFlightOption(city, 'alt_hub')];
             } else if (result.status === 'ferry') {
                 city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
-                city.distanceKind = 'osrm-ferry';
                 city.roadDurationMin = result.durationMin || null;
                 city.options = [
                     makeFlightOption(city, 'koltsovo'),
@@ -2662,7 +2682,6 @@ function findNearestRailStation(city) {
                 ];
             } else if (result.status === 'ferry_river') {
                 city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
-                city.distanceKind = 'osrm-ferry-river';
                 city.roadDurationMin = result.durationMin || null;
                 city.options = [
                     makeFlightOption(city, 'koltsovo'),
@@ -2671,7 +2690,6 @@ function findNearestRailStation(city) {
                 ];
             } else if (result.status === 'ok') {
                 city.distKm = result.roadKm || estimateDynamicRoadKm(city.straightKm);
-                city.distanceKind = 'osrm-road';
                 city.roadDurationMin = result.durationMin || null;
                 const opts = [
                     buildDynamicRoadCarOption(city, 'ok', city.distKm, city.roadDurationMin),
@@ -2681,7 +2699,6 @@ function findNearestRailStation(city) {
                 city.options = opts;
             } else {
                 city.distKm = estimateDynamicRoadKm(city.straightKm);
-                city.distanceKind = 'road-estimate';
                 city.roadDurationMin = null;
                 const opts = [
                     buildDynamicRoadCarOption(city, result.status || 'unverified', city.distKm, null),
@@ -2826,7 +2843,6 @@ function findNearestRailStation(city) {
                 country_code: geoItem.country_code || '',
                 distKm: roadKm,
                 straightKm: straightKm,
-                distanceKind: 'road-estimate',
                 lat: lat,
                 lon: lon,
                 isPopular: false,
@@ -2855,12 +2871,36 @@ function findNearestRailStation(city) {
             return city;
         }
 
+        function resetGeoSearchFlags() {
+            geoSearchFailed = false;
+            geoDestinationMatched = false;
+        }
+
+        // Красноуфимск является пунктом назначения: как город отправления он дал бы
+        // смету «Красноуфимск → Красноуфимск». Порог 3 км от центра отсекает только сам город.
+        function excludeDestination(list) {
+            const items = Array.isArray(list) ? list : [];
+            const others = items.filter(item => calculateHaversineKm(item.latitude, item.longitude) > 3);
+            geoDestinationMatched = others.length < items.length;
+            return others;
+        }
+
+        // Для уже проверенного маршрута показываем точное расстояние, иначе оценку с пометкой.
+        function getGeoItemDistanceLabel(item) {
+            const kmUnit = (currentLang === 'en') ? 'km' : 'км';
+            const road = getCachedOsrmRoad(item.id);
+            if (road && road.status === 'ok' && road.roadKm) return `~${Math.round(road.roadKm)} ${kmUnit}`;
+            const dist = estimateDynamicRoadKm(calculateHaversineKm(item.latitude, item.longitude));
+            return `~${dist} ${kmUnit} (${(currentLang === 'en') ? 'est.' : 'оценка'})`;
+        }
+
         // Запрос к Open-Meteo Geocoding API (без ключей, бесплатный и надёжный)
         async function fetchExternalCities(query) {
             if (!query || query.trim().length < 2) {
                 cancelPendingGeoSearch();
                 externalGeoResults = [];
                 isGeoSearching = false;
+                resetGeoSearchFlags();
                 renderCitySearchDropdown(query);
                 return;
             }
@@ -2870,14 +2910,14 @@ function findNearestRailStation(city) {
             const controller = new AbortController();
             geoAbortController = controller;
             const currentQuery = query.trim().slice(0, 80);
-            currentGeoSearchQuery = currentQuery;
+            resetGeoSearchFlags();
 
             try {
                 const langParam = (currentLang === 'en') ? 'en' : 'ru';
                 if (navigator.onLine === false) {
                     const offlineCached = getCachedGeoResults(currentQuery, langParam);
                     if (offlineCached) {
-                        externalGeoResults = offlineCached;
+                        externalGeoResults = excludeDestination(offlineCached);
                         return;
                     }
                     throw new Error('Offline and this geocoding query has not been cached');
@@ -2895,20 +2935,15 @@ function findNearestRailStation(city) {
                 }
 
                 if (data && data.results && Array.isArray(data.results)) {
+                    // Сервис находит и аэропорты; оставляем населённые пункты (коды PPL…).
+                    const settlements = data.results.filter(r => r && /^PPL/.test(r.feature_code || 'PPL'));
+                    saveGeoResults(currentQuery, langParam, settlements);
                     // Исключаем те, которые уже есть в CITIES_DATA
-                    const existingNames = new Set(
-                        CITIES_DATA.flatMap(c => [
-                            (c.name.ru || '').toLowerCase(),
-                            (c.name.en || '').toLowerCase(),
-                            c.id.toLowerCase()
-                        ])
-                    );
-
-                    externalGeoResults = data.results
+                    const foundCities = settlements
                         .map(normalizeGeoResult)
-                        .filter(item => item && !existingNames.has(item.name.toLowerCase()))
+                        .filter(item => item && !isCityAlreadyListed(item))
                         .slice(0, 6);
-                    saveGeoResults(currentQuery, langParam, externalGeoResults);
+                    externalGeoResults = excludeDestination(foundCities);
                 } else {
                     externalGeoResults = [];
                     saveGeoResults(currentQuery, langParam, externalGeoResults);
@@ -2916,7 +2951,9 @@ function findNearestRailStation(city) {
             } catch(err) {
                 if (generation !== geoSearchGeneration || err.name === 'AbortError') return;
                 console.warn('Geocoding search error:', err);
-                externalGeoResults = getCachedGeoResults(currentQuery, currentLang === 'en' ? 'en' : 'ru') || [];
+                const cachedCities = getCachedGeoResults(currentQuery, currentLang === 'en' ? 'en' : 'ru');
+                geoSearchFailed = !cachedCities;
+                externalGeoResults = excludeDestination(cachedCities || []);
             } finally {
                 if (generation === geoSearchGeneration) {
                     if (geoAbortController === controller) geoAbortController = null;
@@ -2950,7 +2987,7 @@ function findNearestRailStation(city) {
             if (dropdown) {
                 const input = document.getElementById('city-search-input');
                 renderCitySearchDropdown(input ? input.value : '');
-                dropdown.classList.add('show');
+                setCityDropdownOpen(true);
             }
         }
 
@@ -2967,7 +3004,7 @@ function findNearestRailStation(city) {
             // Если поле пустое — выводим заголовок популярных направлений
             if (!query) {
                 html += `
-                    <div class="city-search-dropdown-header">
+                    <div class="city-search-dropdown-header" role="presentation">
                         <span>📌</span>
                         <span>${dict.popularCitiesHeader || 'Популярные города отправления (быстрый выбор):'}</span>
                     </div>
@@ -2989,14 +3026,16 @@ function findNearestRailStation(city) {
 
                 if (matches) {
                     count++;
+                    // У городов из поиска показываем и область: названия повторяются.
+                    const region = city.isDynamic ? ((city.regionByLang && city.regionByLang[currentLang]) || city.region || '') : '';
                     const modesIcons = Array.from(new Set(city.options.map(o => o.icon.split('+')[0]))).join(' ');
                     html += `
-                        <div class="city-search-dropdown-item ${isSelected ? 'active' : ''}" data-city-id="${escapeHtml(city.id)}" data-city-action="select">
+                        <div class="city-search-dropdown-item ${isSelected ? 'active' : ''}" role="option" aria-selected="${isSelected}" data-city-id="${escapeHtml(city.id)}" data-city-action="select">
                             <div class="city-search-item-left">
                                 <span>🏙️</span>
                                 <div>
                                     <span>${escapeHtml(displayName)}</span>
-                                    <span style="font-size:0.8rem; color:var(--text-main); margin-left:6px;">(~${city.distKm} ${kmUnit})</span>
+                                    <span style="font-size:0.8rem; color:var(--text-main); margin-left:6px;">(${region ? escapeHtml(region) + ', ' : ''}~${city.distKm} ${kmUnit})</span>
                                 </div>
                             </div>
                             <div class="city-search-item-right">
@@ -3010,20 +3049,19 @@ function findNearestRailStation(city) {
             // 2. Если идет поиск по геокодеру — выводим индикатор
             if (isGeoSearching) {
                 html += `
-                    <div class="city-search-loading">
+                    <div class="city-search-loading" role="presentation">
                         <span class="city-search-loading-spinner"></span>
                         <span>${dict.searchingCities || 'Поиск городов...'}</span>
                     </div>
                 `;
             } else if (externalGeoResults.length > 0) {
                 // 3. Выводим найденные города из Geocoding API
-                html += `<div class="city-search-divider">${dict.geoSearchDivider || '🌍 Найденные города и населённые пункты:'}</div>`;
+                html += `<div class="city-search-divider" role="presentation">${dict.geoSearchDivider || '🌍 Найденные города и населённые пункты:'}</div>`;
                 externalGeoResults.forEach(item => {
                     count++;
-                    const dist = estimateDynamicRoadKm(calculateHaversineKm(item.latitude, item.longitude));
                     const regionLabel = item.admin1 ? `${item.admin1}, ${item.country}` : item.country;
                     html += `
-                        <div class="city-search-dropdown-item" data-city-id="geo_${item.id}" data-city-action="dynamic">
+                        <div class="city-search-dropdown-item" role="option" aria-selected="false" data-city-id="geo_${item.id}" data-city-action="dynamic">
                             <div class="city-search-item-left">
                                 <span>🌍</span>
                                 <div>
@@ -3032,7 +3070,7 @@ function findNearestRailStation(city) {
                                 </div>
                             </div>
                             <div class="city-search-item-right">
-                                <span>~${dist} ${kmUnit}</span>
+                                <span>${getGeoItemDistanceLabel(item)}</span>
                             </div>
                         </div>
                     `;
@@ -3040,13 +3078,13 @@ function findNearestRailStation(city) {
             }
 
             if (count === 0 && !isGeoSearching) {
-                html = `<div style="padding:14px; text-align:center; color:var(--text-muted); font-size:0.88rem;">${(currentLang === 'en' ? 'No cities found. Try typing another city name.' : 'Город не найден. Попробуйте ввести другое название.')}</div>`;
+                html = `<div role="presentation" style="padding:14px; text-align:center; color:var(--text-muted); font-size:0.88rem;">${escapeHtml(getCityNotFoundText())}</div>`;
             }
 
             // 4. Постоянная плашка-подсказка внизу выпадающего списка
             if (!query) {
                 html += `
-                    <div class="city-search-dropdown-footer">
+                    <div class="city-search-dropdown-footer" role="presentation">
                         <div class="city-search-footer-icon">🔍</div>
                         <div class="city-search-footer-text">
                             <div class="city-search-footer-title">${dict.otherCitiesHintTitle || 'Другие города можно найти через поиск:'}</div>
@@ -3056,20 +3094,135 @@ function findNearestRailStation(city) {
                 `;
             } else {
                 html += `
-                    <div class="city-search-dropdown-footer-small">
+                    <div class="city-search-dropdown-footer-small" role="presentation">
                         <span>${dict.otherCitiesRefineHint || '💡 Не нашли нужный пункт? Уточните написание города в строке поиска'}</span>
                     </div>
                 `;
             }
 
             dropdown.innerHTML = html;
-            dropdown.querySelectorAll('[data-city-action]').forEach(item => {
-                item.addEventListener('click', () => {
-                    const id = item.getAttribute('data-city-id');
-                    if (item.getAttribute('data-city-action') === 'dynamic') selectDynamicCity(id);
-                    else selectCity(id);
-                });
+            dropdown.querySelectorAll('[data-city-action]').forEach((item, idx) => {
+                item.id = `city-option-${idx}`;
+                item.addEventListener('click', () => chooseCityOption(item));
             });
+            setCityOptionCursor(-1);
+        }
+
+        function getCityNotFoundText() {
+            const en = currentLang === 'en';
+            if (geoDestinationMatched) {
+                return en ? 'Krasnoufimsk is your destination. Enter the town you are travelling from.' : 'Красноуфимск — пункт назначения. Введите город, из которого вы едете.';
+            }
+            if (geoSearchFailed) {
+                return en ? 'City search is unavailable: no connection to the service. Choose a city from the list or try again later.' : 'Поиск городов недоступен: нет связи с сервисом. Выберите город из списка или повторите позже.';
+            }
+            return en ? 'No cities found. Try typing another city name.' : 'Город не найден. Попробуйте ввести другое название.';
+        }
+
+        function chooseCityOption(item) {
+            const id = item.getAttribute('data-city-id');
+            if (item.getAttribute('data-city-action') === 'dynamic') selectDynamicCity(id);
+            else selectCity(id);
+        }
+
+        function setCityDropdownOpen(open) {
+            const dropdown = document.getElementById('city-search-dropdown');
+            const input = document.getElementById('city-search-input');
+            if (dropdown) dropdown.classList.toggle('show', open);
+            if (input) input.setAttribute('aria-expanded', String(open));
+            if (!open) setCityOptionCursor(-1);
+        }
+
+        // Поиск закрыли без выбора. Возвращаем в поле город, для которого показан расчёт,
+        // иначе там остаётся недописанный запрос («Рев»), а смета считается для другого города.
+        function leaveCitySearch() {
+            setCityDropdownOpen(false);
+            const input = document.getElementById('city-search-input');
+            const city = CITIES_DATA.find(c => c.id === currentCityId);
+            if (!input || !city) return;
+            const name = city.name[currentLang] || city.name.ru;
+            if (input.value === name) return;
+            cancelPendingGeoSearch();
+            externalGeoResults = [];
+            isGeoSearching = false;
+            resetGeoSearchFlags();
+            input.value = name;
+            const clearBtn = document.getElementById('city-search-clear-btn');
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+            renderCitySelectors();
+        }
+
+        function setCityOptionCursor(idx) {
+            const input = document.getElementById('city-search-input');
+            const options = document.querySelectorAll('#city-search-dropdown [data-city-action]');
+            cityOptionCursor = (idx >= 0 && idx < options.length) ? idx : -1;
+            options.forEach((item, i) => item.classList.toggle('is-kbd', i === cityOptionCursor));
+            if (cityOptionCursor < 0) {
+                if (input) input.removeAttribute('aria-activedescendant');
+                return;
+            }
+            if (input) input.setAttribute('aria-activedescendant', options[cityOptionCursor].id);
+            options[cityOptionCursor].scrollIntoView({ block: 'nearest' });
+        }
+
+        // Стрелки выбирают строку списка, Enter подтверждает её. Без стрелок Enter
+        // срабатывает, только когда выбор однозначен: в списке одна строка либо
+        // введено полное название города из основного списка («Казань»).
+        function onCitySearchKeydown(e) {
+            const dropdown = document.getElementById('city-search-dropdown');
+            if (!dropdown || e.isComposing) return;
+            if (e.key === 'Tab') {
+                leaveCitySearch();
+                return;
+            }
+            const isOpen = dropdown.classList.contains('show');
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!isOpen) {
+                    showCitySearchDropdown();
+                    return;
+                }
+                const total = dropdown.querySelectorAll('[data-city-action]').length;
+                if (!total) return;
+                const next = e.key === 'ArrowDown'
+                    ? cityOptionCursor + 1
+                    : (cityOptionCursor < 0 ? total - 1 : cityOptionCursor - 1);
+                setCityOptionCursor((next + total) % total);
+            } else if (e.key === 'Enter' && isOpen) {
+                const options = dropdown.querySelectorAll('[data-city-action]');
+                const target = cityOptionCursor >= 0
+                    ? options[cityOptionCursor]
+                    : ((options.length === 1 && !isGeoSearching) ? options[0] : findExactCityOption(options, e.target.value));
+                if (!target) return;
+                e.preventDefault();
+                chooseCityOption(target);
+            }
+        }
+
+        function findExactCityOption(options, value) {
+            const query = String(value || '').trim().toLowerCase();
+            const city = CITIES_DATA.find(c => !c.isDynamic
+                && ((c.name.ru || '').toLowerCase() === query || (c.name.en || '').toLowerCase() === query));
+            return (city && Array.from(options).find(item => item.getAttribute('data-city-id') === city.id)) || null;
+        }
+
+        // В поле уже стоит выбранный город или прежний запрос. Выделяем его, чтобы новый
+        // текст заменил старый, а не приписался к нему («ЕкатеринбургРевда»).
+        function onCitySearchFocus() {
+            showCitySearchDropdown();
+            const input = document.getElementById('city-search-input');
+            if (input && input.value) input.select();
+        }
+
+        // Возвращает фокус на ту же кнопку после перерисовки её контейнера.
+        function keepFocusOnRender(container, attr, render) {
+            const active = document.activeElement;
+            const holder = active && container.contains(active) ? active.closest(`[${attr}]`) : null;
+            const key = holder ? holder.getAttribute(attr) : null;
+            render();
+            if (key === null) return;
+            const next = Array.from(container.querySelectorAll(`[${attr}]`)).find(el => el.getAttribute(attr) === key);
+            if (next) next.focus({ preventScroll: true });
         }
 
         function renderCitySelectors(searchQuery = '') {
@@ -3106,13 +3259,19 @@ function findNearestRailStation(city) {
                 }
             });
 
-            chipsBox.innerHTML = chipsHtml;
+            keepFocusOnRender(chipsBox, 'data-city', () => { chipsBox.innerHTML = chipsHtml; });
             chipsBox.querySelectorAll('[data-city]').forEach(chip => {
                 chip.addEventListener('click', () => selectCity(chip.getAttribute('data-city')));
             });
 
             if (notFoundEl) {
                 notFoundEl.style.display = (query && matchCount === 0 && externalGeoResults.length === 0 && !isGeoSearching) ? 'flex' : 'none';
+                const notFoundText = notFoundEl.querySelector('[data-lang="cityNotFoundMsg"]');
+                if (notFoundText) {
+                    notFoundText.textContent = (geoSearchFailed || geoDestinationMatched)
+                        ? getCityNotFoundText()
+                        : (i18nPlanner[currentLang] || i18nPlanner.ru).cityNotFoundMsg;
+                }
             }
 
             renderCitySearchDropdown(searchQuery);
@@ -3126,7 +3285,6 @@ function findNearestRailStation(city) {
                 geoAbortController.abort();
                 geoAbortController = null;
             }
-            currentGeoSearchQuery = '';
         }
 
         function onCitySearchInput(val) {
@@ -3137,8 +3295,8 @@ function findNearestRailStation(city) {
             if (clearBtn) {
                 clearBtn.style.display = (val && val.trim().length > 0) ? 'inline-flex' : 'none';
             }
-            const dropdown = document.getElementById('city-search-dropdown');
-            if (dropdown) dropdown.classList.add('show');
+            setCityDropdownOpen(true);
+            resetGeoSearchFlags();
 
             // Не показываем сообщение об отсутствии города, пока идёт новый поиск.
             const query = (val || '').trim();
@@ -3149,7 +3307,6 @@ function findNearestRailStation(city) {
             // Обращение к геокодеру с задержкой 280мс
             cancelPendingGeoSearch();
             if (query.length >= 2) {
-                currentGeoSearchQuery = query;
                 isGeoSearching = true;
                 renderCitySearchDropdown(query);
                 geoSearchTimer = setTimeout(() => {
@@ -3172,6 +3329,7 @@ function findNearestRailStation(city) {
             if (clearBtn) clearBtn.style.display = 'none';
             externalGeoResults = [];
             isGeoSearching = false;
+            resetGeoSearchFlags();
             renderCitySelectors('');
         }
 
@@ -3191,8 +3349,7 @@ function findNearestRailStation(city) {
             const clearBtn = document.getElementById('city-search-clear-btn');
             if (clearBtn) clearBtn.style.display = input && input.value ? 'inline-flex' : 'none';
 
-            const dropdown = document.getElementById('city-search-dropdown');
-            if (dropdown) dropdown.classList.remove('show');
+            setCityDropdownOpen(false);
 
             renderCitySelectors();
             updateCityView(cityId);
@@ -3463,7 +3620,7 @@ function findNearestRailStation(city) {
                 `;
             });
 
-            grid.innerHTML = html;
+            keepFocusOnRender(grid, 'data-transport-idx', () => { grid.innerHTML = html; });
         }
 
         function selectTransport(idx) {
@@ -3842,13 +3999,13 @@ function findNearestRailStation(city) {
             if (trigger) trigger.focus();
         }
 
-        function chooseHotel(val, el) {
+        function chooseHotel(val) {
             const parsed = parseInt(val, 10);
             hotelCostPerNight = Number.isFinite(parsed) ? parsed : 2800;
             selectCustomOptionByVal('hotel', hotelCostPerNight);
         }
 
-        function chooseFood(val, el) {
+        function chooseFood(val) {
             const parsed = parseInt(val, 10);
             foodCostPerDayPerPerson = Number.isFinite(parsed) ? parsed : 950;
             selectCustomOptionByVal('food', foodCostPerDayPerPerson);
@@ -3970,14 +4127,24 @@ function findNearestRailStation(city) {
             }
         }
 
+        // Округляем доли так, чтобы в сумме всегда было 100 %: недостающие единицы
+        // получают статьи с наибольшим дробным остатком.
+        function splitToWholePercents(parts, total) {
+            const keys = Object.keys(parts);
+            const result = {};
+            keys.forEach(key => { result[key] = total > 0 ? Math.floor((parts[key] / total) * 100) : 0; });
+            if (!(total > 0)) return result;
+            const rest = 100 - keys.reduce((sum, key) => sum + result[key], 0);
+            keys.slice()
+                .sort((a, b) => ((parts[b] / total) * 100 - result[b]) - ((parts[a] / total) * 100 - result[a]))
+                .slice(0, rest)
+                .forEach(key => { result[key] += 1; });
+            return result;
+        }
+
         function updateBudgetBreakdownBar({ transport, hotel, food, culture, hasFare }) {
             const total = transport + hotel + food + culture;
-            const rawPcts = total > 0 ? {
-                transport: Math.round((transport / total) * 100),
-                hotel: Math.round((hotel / total) * 100),
-                food: Math.round((food / total) * 100),
-                culture: Math.round((culture / total) * 100)
-            } : { transport: 0, hotel: 0, food: 0, culture: 0 };
+            const rawPcts = splitToWholePercents({ transport, hotel, food, culture }, total);
             latestBudgetShares = { transport, hotel, food, culture, rawPcts, hasFare };
 
             const segMap = {
@@ -4620,7 +4787,7 @@ function findNearestRailStation(city) {
                 `;
             });
 
-            container.innerHTML = html;
+            keepFocusOnRender(container, 'data-checklist-id', () => { container.innerHTML = html; });
 
             if (badge) {
                 const suffix = (currentLang === 'en') ? 'packed' : 'собрано';
@@ -4732,9 +4899,25 @@ function findNearestRailStation(city) {
             }
 
             // Поиск города отправления
-            on('city-search-input', 'focus', showCitySearchDropdown);
+            const cityInput = on('city-search-input', 'focus', onCitySearchFocus);
             on('city-search-input', 'input', (e) => onCitySearchInput(e.target.value));
-            on('city-search-clear-btn', 'click', clearCitySearch);
+            on('city-search-input', 'keydown', onCitySearchKeydown);
+            if (cityInput) {
+                // Отпускание мыши после первого клика снимает выделение, поэтому именно
+                // этот клик не даём обработать; следующие ставят курсор как обычно.
+                let firstClick = false;
+                cityInput.addEventListener('mousedown', () => { firstClick = document.activeElement !== cityInput; });
+                cityInput.addEventListener('mouseup', (e) => {
+                    if (firstClick && cityInput.selectionStart !== cityInput.selectionEnd) e.preventDefault();
+                    firstClick = false;
+                });
+            }
+            on('city-search-clear-btn', 'click', (e) => {
+                clearCitySearch();
+                // detail === 0: нажатие с клавиатуры. Кнопка скрылась, и без этого фокус
+                // уходит в начало страницы. При касании клавиатура телефона не открывается.
+                if (e.detail === 0 && cityInput) cityInput.focus();
+            });
 
             // Карточки транспорта (клик и клавиатура)
             const transportGrid = document.getElementById('transport-cards-grid');
@@ -4784,14 +4967,14 @@ function findNearestRailStation(city) {
             if (hotelMenu) {
                 hotelMenu.addEventListener('click', (e) => {
                     const opt = e.target.closest('.custom-select-option[data-val]');
-                    if (opt) chooseHotel(parseInt(opt.dataset.val, 10), opt);
+                    if (opt) chooseHotel(parseInt(opt.dataset.val, 10));
                 });
                 hotelMenu.addEventListener('keydown', (e) => {
                     if (!isActivateKey(e)) return;
                     const opt = e.target.closest('.custom-select-option[data-val]');
                     if (opt) {
                         e.preventDefault();
-                        chooseHotel(parseInt(opt.dataset.val, 10), opt);
+                        chooseHotel(parseInt(opt.dataset.val, 10));
                     }
                 });
             }
@@ -4802,14 +4985,14 @@ function findNearestRailStation(city) {
             if (foodMenu) {
                 foodMenu.addEventListener('click', (e) => {
                     const opt = e.target.closest('.custom-select-option[data-val]');
-                    if (opt) chooseFood(parseInt(opt.dataset.val, 10), opt);
+                    if (opt) chooseFood(parseInt(opt.dataset.val, 10));
                 });
                 foodMenu.addEventListener('keydown', (e) => {
                     if (!isActivateKey(e)) return;
                     const opt = e.target.closest('.custom-select-option[data-val]');
                     if (opt) {
                         e.preventDefault();
-                        chooseFood(parseInt(opt.dataset.val, 10), opt);
+                        chooseFood(parseInt(opt.dataset.val, 10));
                     }
                 });
             }
@@ -5219,7 +5402,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=234', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=239', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5240,7 +5423,7 @@ function findNearestRailStation(city) {
             link.href = new URL('vendor/leaflet.css', document.baseURI).href;
             link.dataset.plannerMapLeafletCss = 'true';
             link.onload = resolve;
-            link.onerror = function () { reject(new Error('Leaflet styles failed to load')); };
+            link.onerror = function () { link.remove(); reject(new Error('Leaflet styles failed to load')); };
             document.head.appendChild(link);
             window.setTimeout(resolve, 4000);
         });
@@ -5345,6 +5528,13 @@ function findNearestRailStation(city) {
         } catch (e) {
             showBasemapNotice(true);
         }
+    }
+
+    // Подложка не загрузилась (не было связи): пробуем снова при следующем открытии
+    // карты и когда связь появляется. Раньше помогала только перезагрузка страницы.
+    function retryBaseLayer() {
+        if (!map || baseLayer) return;
+        loadArchive().then(function () { if (!baseLayer) refreshBaseLayer(); }).catch(function () {});
     }
 
     function createPopup(sight) {
@@ -5510,7 +5700,7 @@ function findNearestRailStation(city) {
         return true;
     }
 
-    function setMapFilter(category) {
+    function setMapFilter(category, keepView) {
         const valid = ['all', 'architecture', 'monuments', 'nature', 'engineering'];
         currentFilter = valid.indexOf(category) !== -1 ? category : 'all';
         if (filterBar) {
@@ -5525,6 +5715,7 @@ function findNearestRailStation(city) {
         try { map.closePopup(); } catch (e) {}
         activeMarkerId = null;
         renderMarkers();
+        if (keepView) return;
         const points = Array.from(markers.values()).map(function (marker) {
             const point = marker.getLatLng();
             return [point.lat, point.lng];
@@ -5661,7 +5852,11 @@ function findNearestRailStation(city) {
             stepLarge: 0.5,
             stepLargeFrom: 4,
             getMap: function () { return map; },
-            fitHome: function (mapInstance, animate) { fitAll(mapInstance, animate); },
+            fitHome: function (mapInstance, animate) {
+                // Кнопка называется «Показать все объекты», поэтому снимаем и фильтр.
+                if (animate && currentFilter !== 'all') setMapFilter('all', true);
+                fitAll(mapInstance, animate);
+            },
             onClose: function () {
                 requestId++;
                 focusRequestId++;
@@ -5731,6 +5926,7 @@ function findNearestRailStation(city) {
             hideLoading();
             const restoreSameSelection = id && activeMarkerId === String(id) && mapViewer.hasSavedMapView();
             mapViewer.open(lastTrigger);
+            retryBaseLayer();
             if (id && !restoreSameSelection) scheduleFocusSight(id, currentRequest, mapViewer);
             return;
         }
@@ -5825,6 +6021,7 @@ function findNearestRailStation(city) {
 
     window.addEventListener('kuf:language-change', updateLanguage);
     window.addEventListener('kuf:theme-change', refreshBaseLayer);
+    window.addEventListener('online', retryBaseLayer);
     updateLanguage();
     createViewer();
 })();
@@ -5858,7 +6055,6 @@ function collectPlannerExportData() {
         pal: getPdfSeasonPalette(),
         city,
         cityName,
-        transportOpt,
         transportTitleRaw,
         transportTimeRaw,
         transportTitle: stripEmojiForPdf(transportTitleRaw),
@@ -5870,9 +6066,7 @@ function collectPlannerExportData() {
         rowFood: document.getElementById('row-food-val')?.textContent || '',
         rowMuseums: document.getElementById('row-museums-val')?.textContent || '',
         rowSouv: document.getElementById('row-souvenirs-val')?.textContent || '',
-        airportTextRaw: document.getElementById('city-airport-text')?.textContent || '',
         airportText: stripEmojiForPdf(document.getElementById('city-airport-text')?.textContent || ''),
-        railTextRaw: document.getElementById('city-rail-text')?.textContent || '',
         railText: stripEmojiForPdf(document.getElementById('city-rail-text')?.textContent || ''),
         dateChipVal: tripDate ? formatTripDateDisplay(tripDate) : (isEn ? 'Flexible date' : 'Дата не задана'),
         tzShort: isEn ? 'Local time: UTC+5 (MSK+2)' : 'Местное время: МСК+2 (UTC+5)',
@@ -5884,13 +6078,17 @@ function collectPlannerExportData() {
     };
 }
 
+function tripDaysWordEn() {
+    return tripDays === 1 ? 'day' : 'days';
+}
+
 async function shareTripPlan() {
     const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
     const d = collectPlannerExportData();
     const currentYear = new Date().getFullYear();
     let text = d.isEn
         ? `🧭 TRIP PLAN TO KRASNOUFIMSK (${currentYear})\n\n`
-        : `🧭 ПЛАН ПОЕЗКИ В КРАСНОУФИМСК (${currentYear})\n\n`;
+        : `🧭 ПЛАН ПОЕЗДКИ В КРАСНОУФИМСК (${currentYear})\n\n`;
 
     text += d.isEn
         ? `📍 Departure: ${d.cityName} (~${d.city.distKm} km)\n`
@@ -5901,8 +6099,8 @@ async function shareTripPlan() {
         : `🔀 Транспорт: ${d.transportTitleRaw} (${d.transportTimeRaw})\n`;
 
     text += d.isEn
-        ? `📅 Duration: ${tripDays} days${tripDate ? ` from ${tripDate}` : ''} • Travelers: ${tripPersons} pers.\n`
-        : `📅 Длительность: ${tripDays} дн.${tripDate ? ` с ${tripDate}` : ''} • Путешественников: ${tripPersons} чел.\n`;
+        ? `📅 Duration: ${tripDays} ${tripDaysWordEn()}${tripDate ? ` from ${formatTripDateDisplay(tripDate)}` : ''} • Travelers: ${tripPersons} pers.\n`
+        : `📅 Длительность: ${tripDays} дн.${tripDate ? ` с ${formatTripDateDisplay(tripDate)}` : ''} • Путешественников: ${tripPersons} чел.\n`;
 
     text += d.isEn
         ? `💰 Total estimate: ${d.totalBudget} (${d.perPerson})\n\n`
@@ -5945,7 +6143,7 @@ function copyPlannerSummary() {
     if (d.airportText) lines.push(`${d.isEn ? 'Airport' : 'Аэропорт'}: ${d.airportText}`);
     if (d.railText) lines.push(`${d.isEn ? 'Rail station' : 'Вокзал'}: ${d.railText}`);
     lines.push(`${d.isEn ? 'Transport' : 'Транспорт'}: ${d.transportTitleRaw} (${d.transportTimeRaw})`);
-    lines.push(`${d.isEn ? 'Parameters' : 'Параметры'}: ${tripDays} ${d.isEn ? 'days' : 'дн.'}, ${tripPersons} ${d.isEn ? 'pers.' : 'чел.'} • ${d.dateChipVal} • ${d.tzShort}`);
+    lines.push(`${d.isEn ? 'Parameters' : 'Параметры'}: ${tripDays} ${d.isEn ? tripDaysWordEn() : 'дн.'}, ${tripPersons} ${d.isEn ? 'pers.' : 'чел.'} • ${d.dateChipVal} • ${d.tzShort}`);
     lines.push('');
     lines.push(d.isEn ? '💰 BUDGET BREAKDOWN:' : '💰 СМЕТА РАСХОДОВ:');
     lines.push(`• ${d.isEn ? 'Transport (round-trip)' : 'Дорога (туда-обратно)'}: ${d.rowTrans}`);
@@ -6023,7 +6221,7 @@ function renderPlannerPrintSheet() {
             <div>
                 <div class="p-print-eyebrow">${esc(d.isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRIP ESTIMATE & MEMO' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • СМЕТА И ПАМЯТКА ПОЕЗДКИ')}</div>
                 <h1 class="p-print-title">${esc(d.isEn ? `Trip Plan from ${d.cityName} to Krasnoufimsk` : `Маршрут и смета: ${d.cityName} → Красноуфимск`)}</h1>
-                <div class="p-print-meta">${esc(d.isEn ? 'Distance' : 'Расстояние')}: ~${esc(d.city.distKm)} ${esc(d.isEn ? 'km' : 'км')} • ${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} • ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')} • ${esc(d.dateChipVal)} • ${esc(d.tzShort)}</div>
+                <div class="p-print-meta">${esc(d.isEn ? 'Distance' : 'Расстояние')}: ~${esc(d.city.distKm)} ${esc(d.isEn ? 'km' : 'км')} • ${esc(tripDays)} ${esc(d.isEn ? tripDaysWordEn() : 'дн.')} • ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')} • ${esc(d.dateChipVal)} • ${esc(d.tzShort)}</div>
                 ${hubsParts.length ? `<div class="p-print-hubs">${esc(hubsParts.join('  |  '))}</div>` : ''}
             </div>
             <div class="p-print-qr-col">
@@ -6041,7 +6239,7 @@ function renderPlannerPrintSheet() {
             </div>
             <div class="p-print-kpi-card">
                 <div class="p-print-kpi-label">${esc(d.isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ')}</div>
-                <div class="p-print-kpi-val">${esc(tripDays)} ${esc(d.isEn ? 'days' : 'дн.')} / ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')}</div>
+                <div class="p-print-kpi-val">${esc(tripDays)} ${esc(d.isEn ? tripDaysWordEn() : 'дн.')} / ${esc(tripPersons)} ${esc(d.isEn ? 'pers.' : 'чел.')}</div>
                 <div class="p-print-kpi-sub">${esc(d.dateChipVal)}</div>
             </div>
             <div class="p-print-kpi-card is-highlight">
@@ -6069,7 +6267,7 @@ function renderPlannerPrintSheet() {
             <div class="p-print-section-title">${esc(d.isEn ? 'Recommended Itinerary by Day' : 'Рекомендуемая программа по дням')}</div>
             <div class="p-print-days-grid">${daysHtml}</div>
         </div>
-        <div>
+        <div class="p-print-checklist-block">
             <div class="p-print-section-title">${esc(d.isEn ? 'Packing Checklist' : 'Чек-лист сборов в дорогу')}</div>
             <div class="p-print-checklist-grid">${checklistHtml}</div>
         </div>
@@ -6088,6 +6286,12 @@ function printPlannerSheet() {
 
 function resetPlannerState() {
     const dict = i18nPlanner[currentLang] || i18nPlanner.ru;
+    if (getSavedChecklist().length > 0) {
+        const question = currentLang === 'en'
+            ? 'Reset the trip settings? The marks in the packing checklist will be cleared too.'
+            : 'Сбросить параметры поездки? Отметки в чек-листе сборов тоже будут сняты.';
+        if (!window.confirm(question)) return;
+    }
     tripDays = 2;
     tripPersons = 2;
     tripDate = '';
@@ -6123,10 +6327,14 @@ function downloadPlannerPDF() {
     if (btn) btn.disabled = true;
     if (labelSpan) labelSpan.textContent = isEn ? 'Generating PDF...' : 'Генерация PDF...';
 
+    let libraryReady = false;
     ensurePdfMakeLoaded().then(() => {
+        libraryReady = true;
         executePlannerPdf();
-    }).catch(() => {
-        showToast(isEn ? 'Failed to load the PDF library. Check connection.' : 'Не удалось загрузить библиотеку PDF.');
+    }).catch(error => {
+        console.warn('Planner PDF:', error);
+        if (libraryReady) showToast(isEn ? '⚠️ Could not create the PDF. Use the Print button instead.' : '⚠️ Не удалось создать PDF. Воспользуйтесь кнопкой печати.');
+        else showToast(isEn ? '⚠️ Failed to load the PDF library. Check connection.' : '⚠️ Не удалось загрузить библиотеку PDF. Проверьте связь.');
     }).finally(() => {
         if (btn) btn.disabled = false;
         if (labelSpan) {
@@ -6251,7 +6459,8 @@ function executePlannerPdf() {
     const checklistItems = getChecklistItems().map(it => {
         const done = checklistSaved.includes(it.id);
         return {
-            text: `${done ? '[✓]' : '[  ]'}  ${stripEmojiForPdf(it.text)}`,
+            // В шрифте PDF (Roboto) нет знаков «✓» и «→»: вместо них был бы пустой квадрат.
+            text: `${done ? '[×]' : '[  ]'}  ${stripEmojiForPdf(it.text)}`,
             fontSize: 8.3,
             color: done ? '#64748b' : '#1e293b',
             decoration: done ? 'lineThrough' : undefined,
@@ -6294,8 +6503,8 @@ function executePlannerPdf() {
                             margin: [12, 10, 10, 10],
                             stack: [
                                 { text: isEn ? 'KRASNOUFIMSK: THROUGH THE AGES • TRAVEL DOSSIER' : 'КРАСНОУФИМСК: СКВОЗЬ ЭПОХИ • ПЕРСОНАЛЬНЫЙ МАРШРУТ', fontSize: 7.8, bold: true, color: pal.accent, margin: [0, 0, 0, 3] },
-                                { text: isEn ? `Trip Plan & Budget from ${cityName}` : `План поездки и смета: ${cityName} → Красноуфимск`, fontSize: 15.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 4] },
-                                { text: `${isEn ? 'Distance' : 'Расстояние'}: ~${city.distKm} ${isEn ? 'km' : 'км'} • ${tripDays} ${isEn ? 'days' : 'дн.'} • ${tripPersons} ${isEn ? 'pers.' : 'чел.'} • ${dateChipVal} • ${isEn ? 'UTC+5 (MSK+2)' : 'МСК+2 (UTC+5)'}`, fontSize: 8.6, color: '#334155', margin: [0, 0, 0, 2] },
+                                { text: isEn ? `Trip Plan & Budget from ${cityName}` : `План поездки и смета: ${cityName} — Красноуфимск`, fontSize: 15.5, bold: true, color: '#0f172a', margin: [0, 0, 0, 4] },
+                                { text: `${isEn ? 'Distance' : 'Расстояние'}: ~${city.distKm} ${isEn ? 'km' : 'км'} • ${tripDays} ${isEn ? tripDaysWordEn() : 'дн.'} • ${tripPersons} ${isEn ? 'pers.' : 'чел.'} • ${dateChipVal} • ${isEn ? 'UTC+5 (MSK+2)' : 'МСК+2 (UTC+5)'}`, fontSize: 8.6, color: '#334155', margin: [0, 0, 0, 2] },
                                 ...(airportText ? [{ text: `${isEn ? 'Air' : 'Аэропорт'}: ${airportText}`, fontSize: 8, color: '#475569' }] : []),
                                 ...(railText ? [{ text: `${isEn ? 'Rail' : 'Вокзал'}: ${railText}`, fontSize: 8, color: '#475569' }] : [])
                             ]
@@ -6338,7 +6547,7 @@ function executePlannerPdf() {
                             margin: [8, 7, 8, 7],
                             stack: [
                                 { text: isEn ? 'TRIP PARAMETERS' : 'ПАРАМЕТРЫ ПОЕЗДКИ', fontSize: 7.2, bold: true, color: '#64748b' },
-                                { text: `${tripDays} ${isEn ? 'days' : 'дн.'} / ${tripPersons} ${isEn ? 'pers.' : 'чел.'}`, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
+                                { text: `${tripDays} ${isEn ? tripDaysWordEn() : 'дн.'} / ${tripPersons} ${isEn ? 'pers.' : 'чел.'}`, fontSize: 9, bold: true, color: '#0f172a', margin: [0, 2, 0, 1] },
                                 { text: dateChipVal, fontSize: 8, color: '#475569' }
                             ]
                         },

@@ -1816,41 +1816,6 @@
             flex-wrap: wrap;
         }
 
-        .epoch-step-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-muted);
-            background: color-mix(in srgb, var(--main-color) 6%, var(--bg-card));
-            border: 1px solid color-mix(in srgb, var(--main-color) 18%, rgba(148, 163, 184, 0.25));
-            font-variant-numeric: lining-nums tabular-nums;
-            font-feature-settings: "lnum" 1, "tnum" 1;
-            white-space: nowrap;
-        }
-
-        .epoch-step-num {
-            color: var(--main-color);
-            font-weight: 800;
-        }
-
-        .epoch-step-dot {
-            opacity: 0.45;
-        }
-
-        body.dark-theme .epoch-step-badge {
-            background: rgba(30, 41, 59, 0.88);
-            border-color: rgba(255, 255, 255, 0.14);
-            color: #cbd5e1;
-        }
-
-        body.dark-theme .epoch-step-num {
-            color: var(--timeline-dark-accent, #ffb279);
-        }
-
         .epoch-badge {
             display: inline-flex;
             align-items: center;
@@ -2037,48 +2002,6 @@
             border-top: 1.5px solid color-mix(in srgb, var(--main-color) 20%, rgba(0, 0, 0, 0.08));
             padding-top: 24px;
             gap: 12px;
-        }
-
-        .card-nav-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-variant-numeric: lining-nums tabular-nums;
-            font-feature-settings: "lnum" 1, "tnum" 1;
-            color: var(--text-muted);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .card-nav-counter {
-            padding: 4px 11px;
-            border-radius: 999px;
-            background: color-mix(in srgb, var(--main-color) 7%, var(--bg-card));
-            border: 1px solid color-mix(in srgb, var(--main-color) 20%, rgba(148, 163, 184, 0.2));
-            color: var(--text-main);
-        }
-
-        .card-nav-kbd {
-            padding: 3px 8px;
-            border-radius: 7px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            background: rgba(148, 163, 184, 0.12);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-        }
-
-        body.dark-theme .card-nav-counter {
-            background: rgba(30, 41, 59, 0.85);
-            border-color: rgba(255, 255, 255, 0.14);
-            color: #e2e8f0;
-        }
-
-        body.dark-theme .card-nav-kbd {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.14);
-            color: #94a3b8;
         }
 
         .btn-step-nav {
@@ -2567,12 +2490,6 @@
             margin-right: auto;
         }
 
-        .cert-input-wrapper {
-            position: relative;
-            max-width: 420px;
-            margin: 0 auto 18px auto;
-        }
-
         .cert-input-pen {
             position: absolute;
             left: 14px;
@@ -2655,14 +2572,6 @@
 
         .diploma-print-sheet {
             display: none;
-        }
-
-        .cert-action-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
         }
 
         .btn-download-cert {
@@ -3016,11 +2925,6 @@
             font-size: 14px;
             /* Подпись не переносится: вместо этого меньше горизонтальный отступ. */
             white-space: nowrap;
-        }
-
-        .cert-btn.is-busy {
-            opacity: 0.72;
-            cursor: progress;
         }
 
         .cert-btn.is-success {
@@ -3776,19 +3680,19 @@
         }
 
         .quiz-diff-card--easy .quiz-diff-btn-action {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
+            background: linear-gradient(135deg, #15803d, #166534);
         }
 
         .quiz-diff-card--medium .quiz-diff-btn-action {
-            background: linear-gradient(135deg, #f97316, #ea580c);
+            background: linear-gradient(135deg, #c2410c, #9a3412);
         }
 
         .quiz-diff-card--hard .quiz-diff-btn-action {
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            background: linear-gradient(135deg, #e11d48, #be123c);
         }
 
         .quiz-diff-card:hover .quiz-diff-btn-action {
-            filter: brightness(1.08);
+            filter: brightness(0.94);
             transform: translateY(-1px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
         }
@@ -4134,13 +4038,6 @@
             transform: scale(1.1) rotate(4deg);
             border-color: var(--main-color);
             box-shadow: 0 6px 16px var(--accent-glow);
-        }
-
-        .guide-item h4 {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 8px;
         }
 
         .guide-item p {
@@ -5165,21 +5062,12 @@
                 padding-top: 18px;
             }
 
-            .card-nav-status,
-            .card-nav-kbd {
-                display: none !important;
-            }
-
             .quiz-results-banner {
                 padding: 24px 14px 22px;
             }
 
             .cert-preview-card {
                 padding: 8px;
-            }
-
-            .cert-action-row {
-                flex-direction: column;
             }
 
             .btn-download-cert,
@@ -5935,6 +5823,66 @@
             gap: 14px;
         }
 
+        /* Снимок объекта: на широком экране справа от текста, на телефоне над ним */
+        .sight-showcase-text {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .sight-photo {
+            margin: 0;
+            min-width: 0;
+        }
+
+        .sight-photo img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            max-height: 460px;
+            margin: 0 auto;
+            border-radius: 14px;
+            background: var(--bg-accent);
+        }
+
+        .sight-photo figcaption {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .sight-photo figcaption a {
+            white-space: nowrap;
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .sight-photo figcaption a:hover {
+            color: var(--main-color);
+        }
+
+        .sight-showcase-main.has-photo {
+            display: grid;
+            gap: 16px;
+        }
+
+        @media (min-width: 821px) {
+            .sight-showcase-main.has-photo {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+                gap: 24px;
+                align-items: start;
+            }
+
+            .sight-showcase-main.has-photo .sight-photo {
+                order: 2;
+            }
+        }
+
         @media (max-width: 600px) {
             .sight-showcase-body--full {
                 padding: 20px 16px;
@@ -6145,8 +6093,7 @@
             color: var(--text-muted);
         }
 
-        body.dark-theme .nav-link:hover,
-        body.dark-theme .nav-link.active {
+        body.dark-theme .nav-link:hover {
             color: var(--main-color);
         }
 
@@ -6165,7 +6112,7 @@
             filter: none;
         }
         body.dark-theme #sights-leaflet-map {
-            background: #090d16;
+            background: #2a3138;
         }
         #sights-leaflet-map.map-base-unavailable {
             background: linear-gradient(135deg, #dbeafe, #e2e8f0);
@@ -6188,7 +6135,6 @@
            [ПРЕМИУМ: ФИЗИКА СТЕКЛА С АЛМАЗНОЙ ФАСКОЙ (VISIONOS GLASS)]
            ========================================================================== */
         /* Почти непрозрачные карточки сохраняют мягкий вид без тяжелого рендеринга blur на каждом скролле. */
-        .weather-details-card,
         .passport-modal-window {
             backdrop-filter: blur(16px) !important;
             -webkit-backdrop-filter: blur(16px) !important;
@@ -6199,8 +6145,7 @@
         .quiz-card, 
         .route-card, 
         .intro-card, 
-        .tourist-guide-card, 
-        .weather-details-card,
+        .tourist-guide-card,
         .sights-map-card,
         .sights-menu-selector-bar,
         .landmark-address-card,
@@ -6248,8 +6193,7 @@
         .dark-theme .quiz-card, 
         .dark-theme .route-card, 
         .dark-theme .intro-card, 
-        .dark-theme .tourist-guide-card, 
-        .dark-theme .weather-details-card,
+        .dark-theme .tourist-guide-card,
         .dark-theme .sights-map-card,
         .dark-theme .sights-menu-selector-bar,
         .dark-theme .landmark-address-card,
@@ -6262,8 +6206,7 @@
         body.dark-theme .quiz-card, 
         body.dark-theme .route-card, 
         body.dark-theme .intro-card, 
-        body.dark-theme .tourist-guide-card, 
-        body.dark-theme .weather-details-card,
+        body.dark-theme .tourist-guide-card,
         body.dark-theme .sights-map-card,
         body.dark-theme .sights-menu-selector-bar,
         body.dark-theme .landmark-address-card,
@@ -6792,7 +6735,7 @@
         #sights-leaflet-map {
             width: 100%;
             height: 100%;
-            background: #e2e8f0;
+            background: #f4f1ea; /* цвет суши на карте: незагруженный край не выглядит серым */
             z-index: 1;
         }
 
@@ -7590,12 +7533,15 @@
             box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
             transform: translateY(120%);
             opacity: 0;
-            pointer-events: none;
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+            /* Спрятанная карточка не должна принимать фокус по Tab */
+            visibility: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, visibility 0s linear 0.4s;
             max-width: 360px;
         }
 
         .achieve-toast.show {
+            visibility: visible;
+            transition-delay: 0s;
             transform: translateY(0);
             opacity: 1;
             pointer-events: auto;
@@ -8145,7 +8091,7 @@
         @media (pointer:coarse){.sights-nav-btn{min-width:44px;min-height:44px}.leaflet-control-zoom a,.sights-map-reset-control a{width:44px!important;height:44px!important;line-height:44px!important}}
 
 /* Owner revision v3.1: compact registry status + Sources modal list */
-.registry-pill{font:inherit;cursor:pointer;text-align:left}
+.registry-pill{font-family:inherit;line-height:inherit;cursor:pointer;text-align:left}
 .registry-pill:hover{transform:translateY(-1px)}
 .registry-pill:focus-visible{outline:3px solid var(--focus-ring,var(--main-color));outline-offset:2px}
 .registry-pill[aria-expanded="true"]{background:color-mix(in srgb,var(--main-color) 18%,var(--main-light))}
@@ -8304,9 +8250,7 @@ body.dark-theme .map-popup-badge,
 body.dark-theme .intro-card h2,
 body.dark-theme .sights-trigger-num,
 body.dark-theme .quiz-counter-pill strong,
-body.dark-theme .quiz-percent-pill,
-body.dark-theme .guide-history-list li strong,
-body.dark-theme .guide-places-list li strong { color: var(--timeline-dark-accent, #ffb279); }
+body.dark-theme .quiz-percent-pill { color: var(--timeline-dark-accent, #ffb279); }
 /* В покое текст на тёмной кнопке светлый; при наведении сохраняем белый. */
 body.dark-theme .btn-open-map:not(:hover),
 body.dark-theme .quiz-nav-btn:not(.quiz-nav-finish):not(:hover) { color: var(--timeline-dark-accent, #ffb279) !important; }
@@ -8690,7 +8634,9 @@ body.dark-theme #privacy-modal .passport-modal-body a { color: #7dd3fc; }
 .mobile-nav-link { min-height: 44px; box-sizing: border-box; padding: 8px 12px; }
 
 /* Состояние загрузки карты и повторная попытка без перезагрузки страницы. */
-.map-load-notice { position:absolute; inset:0; z-index:700; display:flex; flex-direction:column; gap:7px; align-items:center; justify-content:center; background:linear-gradient(145deg, var(--bg-card), var(--bg-body)); color:var(--text-main); text-align:center; padding:20px; }
+.map-load-notice { position:absolute; inset:0; z-index:700; display:flex; flex-direction:column; gap:7px; align-items:center; justify-content:center; background:linear-gradient(145deg, var(--bg-card), var(--bg-body)) var(--bg-body); color:var(--text-main); text-align:center; padding:20px; }
+/* Метки ставятся раньше, чем рисуется карта: до её появления прячем их вместе с кнопками. */
+.sights-leaflet-frame.is-map-loading :is(.leaflet-marker-pane, .leaflet-shadow-pane, .leaflet-tooltip-pane, .leaflet-popup-pane, .leaflet-control-container) { visibility:hidden; }
 .map-load-symbol { display:grid; place-items:center; width:58px; height:58px; margin-bottom:4px; border-radius:18px; background:color-mix(in srgb, var(--main-color) 12%, transparent); font-size:28px; }
 .map-load-title { font-size:1.1rem; line-height:1.35; }
 .map-load-caption { color:var(--text-muted); font-size:.9rem; }
@@ -8698,7 +8644,9 @@ body.dark-theme #privacy-modal .passport-modal-body a { color: #7dd3fc; }
 @keyframes map-load-spin { to { transform:rotate(360deg); } }
 .map-load-notice button { cursor:pointer; border:0; border-radius:10px; padding:10px 16px; background:var(--main-color); color:#fff; font:inherit; font-weight:700; }
 body.dark-theme .map-load-notice { color:#f8fafc; }
-body.page-is-scrolling .ambient-glow-orb { animation-play-state:paused; }
+body:is(.page-is-scrolling, .kuf-map-busy) .ambient-glow-orb { animation-play-state:paused; }
+/* Под окном просмотра ничего не движется: иначе видеокарта перерисовывает всю страницу. */
+body.kuf-viewer-open :is(.ambient-glow-orb, .weather-status-dot, .scroll-down-btn, .quiz-progress-bar-glow) { animation-play-state:paused; }
 body .reveal-on-scroll { will-change:auto; }
 @media (max-width:768px) {
     .hero::before { background-attachment:scroll; }
@@ -8810,14 +8758,6 @@ html.pwa-standalone .pwa-install-section { display: none !important; }
     max-width: 100%;
     box-sizing: border-box;
 }
-/* На сенсорных устройствах убираем подсказку клавиш ← → в футере карточки эпохи. */
-@media (hover: none), (pointer: coarse), (max-width: 900px) {
-    .card-nav-status,
-    .card-nav-kbd {
-        display: none !important;
-    }
-}
-
 /* Печатные стили вынесены в assets/index-print.css (media="print") */
 
 /* Кнопки политики конфиденциальности: на телефоне друг под другом. */
@@ -9791,4 +9731,38 @@ body.dark-theme .season-btn:not(.active),
 .leaflet-fade-anim .leaflet-popup.kuf-popup-leaving,
 .leaflet-fade-anim .leaflet-popup.kuf-popup-leaving * {
     pointer-events: none !important;
+}
+
+/* Контраст мелких подписей не ниже 4,5:1 (светлая тема; hard-плашка — и тёмная). */
+body:not(.dark-theme) :is(.planner-cta-badge, .sight-fact-label) {
+    color: color-mix(in srgb, var(--main-color) 80%, #000000);
+}
+body:not(.dark-theme) .weather-modal-window {
+    --weather-accent-text: color-mix(in srgb, var(--main-color) 80%, #000000);
+}
+body:not(.dark-theme) .weather-modal-window .weather-day-temp-low {
+    color: color-mix(in srgb, var(--text-muted) 78%, #000000);
+}
+body:not(.dark-theme) .quiz-diff-card--easy .quiz-diff-badge { color: #166534; }
+body:not(.dark-theme) .quiz-diff-card--medium .quiz-diff-badge { color: #9a3412; }
+body:not(.dark-theme) .quiz-diff-card--hard .quiz-diff-badge { color: #9f1239; }
+body.dark-theme .quiz-diff-card--hard .quiz-diff-badge { color: #fda4af; }
+
+/* Высота нажимаемой области не меньше 24 px; вид ссылок не меняется. */
+.footer-legal-link, .footer-survey-link { display: inline-block; padding-block: 3px; }
+.nav-more-button { min-height: 24px; }
+
+/* Телефон: пока страница открывается, разделы ниже первого экрана не раскладываются.
+   Браузер считает их при приближении, а index.js досчитывает остальные по одному
+   в свободное время. Высоты примерные, на вид страницы они не влияют. */
+@media screen and (max-width: 768px) {
+    html:not(.kuf-sections-ready) :is(#sights, #routes, #guide, #planner-promo, #quiz, #pwa-app-section):not(.kuf-section-ready) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 340px;
+    }
+    html:not(.kuf-sections-ready) #sights:not(.kuf-section-ready) { contain-intrinsic-height: auto 2550px; }
+    html:not(.kuf-sections-ready) #routes:not(.kuf-section-ready) { contain-intrinsic-height: auto 2150px; }
+    html:not(.kuf-sections-ready) #guide:not(.kuf-section-ready) { contain-intrinsic-height: auto 2950px; }
+    html:not(.kuf-sections-ready) #planner-promo:not(.kuf-section-ready) { contain-intrinsic-height: auto 450px; }
+    html:not(.kuf-sections-ready) #pwa-app-section:not(.kuf-section-ready) { contain-intrinsic-height: auto 860px; }
 }

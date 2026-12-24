@@ -1,5 +1,5 @@
-/* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-21) */
-const CACHE = 'kuf-history-v244-share-center1';
+/* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-23) */
+const CACHE = 'kuf-history-v245-review7';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const FONT_FILES = [
@@ -21,8 +21,10 @@ const CORE = [
   ...FONT_FILES.map(file => `/assets/fonts/${file}`),
   '/assets/shared.min.css', '/assets/index.min.css', '/assets/index-print.css', '/assets/planner.min.css', '/assets/planner-print.min.css', '/assets/sights-map-theme.min.css',
   '/assets/shared.min.js', '/assets/index-data.min.js', '/assets/index.min.js', '/assets/planner.min.js',
-  '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/qr_code_github.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
+  '/images/og_banner.jpg', '/images/qr_code_site.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
   '/images/unsplash-960.webp', '/images/bg_winter-960.webp', '/images/bg_spring-960.webp', '/images/bg_summer-960.webp',
+  '/images/sights/kazachya-izba.webp', '/images/sights/vokzal.webp', '/images/sights/uchilische.webp', '/images/sights/alexnevsky.webp', '/images/sights/zemstvo.webp',
+  '/images/sights/mizerov.webp', '/images/sights/perekrestok-vremen.webp', '/images/sights/viaduct.webp', '/images/sights/watchtower.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
   '/vendor/pdfmake.min.js', '/vendor/vfs_fonts.js'
 ];
@@ -39,7 +41,7 @@ self.addEventListener('install', event => {
       '/assets/shared.min.js', '/assets/index-data.min.js',
       '/assets/index.min.js', '/assets/planner.min.js',
       '/images/favicon.ico', '/images/favicon.png', '/images/icon-512.png', '/images/apple-touch-icon.png',
-      '/images/og_banner.jpg', '/images/coat-of-arms.png', '/images/qr_code_site.png', '/images/qr_code_github.png',
+      '/images/og_banner.jpg', '/images/qr_code_site.png',
       '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
       '/images/unsplash-960.webp', '/images/bg_winter-960.webp', '/images/bg_spring-960.webp', '/images/bg_summer-960.webp'
     ]);

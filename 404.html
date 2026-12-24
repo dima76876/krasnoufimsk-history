@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA=' 'sha256-6myg3lmUDY/uNxnCJWkEO/ylCw5K6hzWaCmZaU+hf6E='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
     <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
@@ -567,6 +567,7 @@
                 ? 'Автоматический возврат в планировщик через '
                 : 'Автоматический возврат на главную через ',
             countdownSuffix: ' с…',
+            countdownStopped: 'Автоматический возврат остановлен.',
             langBtn: '🌐 EN',
             langAria: 'Switch to English',
             themeAriaDark: 'Включить светлую тему',
@@ -584,6 +585,7 @@
                 ? 'Returning to the trip planner in '
                 : 'Returning to the main page in ',
             countdownSuffix: 's…',
+            countdownStopped: 'Automatic return is stopped.',
             langBtn: '🌐 RU',
             langAria: 'Переключить на русский язык',
             themeAriaDark: 'Switch to light theme',
@@ -728,16 +730,17 @@
         var cd = document.getElementById('countdown');
         if (cd) cd.textContent = String(Math.max(left, 0));
     }
-    function stopTimer() {
-        if (timer !== null) {
-            clearInterval(timer);
-            timer = null;
-        }
+    function stopTimer(event) {
+        if (timer === null) return;
+        clearInterval(timer);
+        timer = null;
+        // Касание или клавиша отменяют переход: пишем об этом вместо замершего числа.
+        if (event && event.type && cdLine) cdLine.textContent = dict[currentLang].countdownStopped;
     }
     function restartTimer() {
         stopTimer();
         left = 15;
-        updateCountdown();
+        renderCountdown();
         timer = setInterval(function () {
             left -= 1;
             updateCountdown();

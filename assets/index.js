@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=238';
+        s.src = 'assets/index-quiz.min.js?v=243';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -57,7 +57,7 @@
     }, true);
     document.addEventListener('click', function (e) {
         var t = e.target;
-        if (t && t.closest && t.closest('.btn-print-cert, .btn-print-guide, [data-print]')) load();
+        if (t && t.closest && t.closest('.btn-print-cert, [data-print]')) load();
     }, true);
     window.addEventListener('beforeprint', load);
 
@@ -83,6 +83,46 @@
     }
     if (document.readyState === 'complete') schedule();
     else window.addEventListener('load', schedule);
+})();
+
+/* ==========================================================================
+   РАЗДЕЛЫ НИЖЕ ПЕРВОГО ЭКРАНА НА ТЕЛЕФОНЕ
+   Стиль content-visibility откладывает их раскладку, пока страница открывается
+   (index.css, .kuf-sections-ready). После load разделы досчитываются по одному
+   в свободное время. Переход по ссылке, клавиатура и печать готовят всё сразу,
+   чтобы прокрутка попадала точно в нужный раздел.
+   ========================================================================== */
+(function () {
+    'use strict';
+    const root = document.documentElement;
+    const ids = ['sights', 'routes', 'guide', 'planner-promo', 'quiz', 'pwa-app-section'];
+    let done = false;
+
+    function finish() {
+        if (done) return;
+        done = true;
+        root.classList.add('kuf-sections-ready');
+    }
+    window.kufPrepareSections = finish;
+
+    if (window.location.hash || /[?&]sight=/.test(window.location.search)) { finish(); return; }
+
+    function next() {
+        if (done) return;
+        const section = document.getElementById(ids.shift());
+        if (section) section.classList.add('kuf-section-ready');
+        if (ids.length) idle(); else finish();
+    }
+    function idle() {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(next, { timeout: 1500 });
+        else window.setTimeout(next, 120);
+    }
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+
+    ['click', 'keydown', 'hashchange', 'beforeprint'].forEach(function (type) {
+        window.addEventListener(type, finish, { capture: true, once: true });
+    });
 })();
 
 // Предотвращение нежелательного автоскролла браузерами при загрузке страницы
@@ -152,6 +192,9 @@
         function handleMobileNavClick(e, targetId) {
             if (e) e.preventDefault();
             closeMobileMenu();
+            // Открытое меню удерживает страницу на месте. Снять это нужно до перехода:
+            // иначе отложенное снятие вернёт прежнее положение и отменит прокрутку.
+            if (typeof unlockPageScroll === 'function') unlockPageScroll();
             if (targetId === 'hero') {
                 window.scrollTo({ top: 0, behavior: getScrollBehavior() });
             } else {
@@ -297,12 +340,14 @@
             }
 
             // Обновляем все элементы с атрибутом data-i18n
+            // (совпадающий текст не переписываем: каждая запись — это новая раскладка строки).
+            const sameText = (a, b) => a.replace(/[ \t\r\n]+/g, ' ').trim() === String(b).trim();
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (dict[key] !== undefined) {
                     if (typeof dict[key] === 'string' && dict[key].includes('<')) {
-                        el.innerHTML = dict[key];
-                    } else {
+                        if (!sameText(el.innerHTML, dict[key])) el.innerHTML = dict[key];
+                    } else if (el.childElementCount || !sameText(el.textContent, dict[key])) {
                         el.textContent = dict[key];
                     }
                 }
@@ -342,6 +387,22 @@
             setAria('#sights-custom-trigger', 'Открыть список достопримечательностей', 'Open the list of attractions');
             setAria('.sights-map-btn-reset', 'Сбросить масштаб и показать весь город', 'Reset zoom and show the whole town');
             setAria('.kuf-viewer-reset', 'Показать все объекты', 'Show all sites');
+            setAria('#cert-zoom-reset', 'Сбросить масштаб', 'Reset zoom');
+            setAria('.kuf-viewer-step[data-viewer-out]', 'Уменьшить', 'Zoom out');
+            setAria('.kuf-viewer-step[data-viewer-in]', 'Увеличить', 'Zoom in');
+            setAria('.kuf-viewer-close', 'Закрыть', 'Close');
+            setAria('#theme-switch-btn', 'Сменить тему оформления', 'Toggle colour theme');
+            setAria('#btn-back-to-top', 'Вернуться к началу страницы', 'Back to top');
+            const setAttr = (selector, attr, ruText, enText) => document.querySelectorAll(selector).forEach(el => {
+                el.setAttribute(attr, lang === 'en' ? enText : ruText);
+            });
+            setAttr('#passport-user-name', 'placeholder', 'Ваше имя', 'Your name');
+            setAttr('#passport-user-name', 'title', 'Нажмите для смены имени', 'Click to change the name');
+            setAttr('.pwa-app-logo', 'alt', 'Логотип Красноуфимск', 'Krasnoufimsk logo');
+            setAttr('#cert-coat-of-arms', 'alt', 'Герб Красноуфимска', 'Krasnoufimsk coat of arms');
+            setAttr('#cert-preview-img, #cert-zoom-img', 'alt', 'Именной диплом знатока Красноуфимска', 'Personal Krasnoufimsk expert diploma');
+            const passportNameLabel = document.querySelector('label[for="passport-user-name"]');
+            if (passportNameLabel) passportNameLabel.textContent = lang === 'en' ? 'Your name in the explorer passport' : 'Ваше имя в паспорте исследователя';
             setAria('.sights-map-reset-control-btn', 'Показать все объекты', 'Show all sites');
             if (typeof window.localizeSightsMapControls === 'function') window.localizeSightsMapControls();
             setAria('#sights-map-zoom-open', 'Увеличить — открыть карту на весь экран', 'Expand — open map in full screen');
@@ -402,15 +463,18 @@
             if (document.body.classList.contains('season-summer')) currentSeason = 'summer';
             updateSeasonText(currentSeason);
             // Обновление интерактивного каталога достопримечательностей
-            if (shouldRenderCatalog && typeof renderSightsSelector === 'function') renderSightsSelector(currentSightCategory);
-            if (shouldRenderCatalog && typeof selectSight === 'function') selectSight(currentSightId);
+            if (shouldRenderCatalog && typeof renderSightsSelector === 'function') renderSightsSelector();
+            if (shouldRenderCatalog && typeof selectSight === 'function') selectSight(currentSightId, false, { syncMap: false });
             if (shouldRenderCatalog && typeof buildTimelineNav === 'function') buildTimelineNav();
             if (shouldRenderCatalog) openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
             if (shouldRenderCatalog && typeof renderNavSightsDropdown === 'function') renderNavSightsDropdown();
             if (shouldRenderCatalog && typeof updateSightsDropdownMenu === 'function') updateSightsDropdownMenu();
             if (typeof refreshSightsBaseLayer === 'function') refreshSightsBaseLayer();
             if (typeof renderSightsMapMarkers === 'function' && typeof sightsMap !== 'undefined' && sightsMap) {
+                const openSightId = Object.keys(sightsMarkersMap).find(id => sightsMarkersMap[id].isPopupOpen());
                 renderSightsMapMarkers(typeof currentMapFilter !== 'undefined' ? currentMapFilter : 'all');
+                const reopened = openSightId && sightsMarkersMap[openSightId];
+                if (reopened) reopened.openPopup();
             }
             if (typeof renderPassportBadges === 'function') renderPassportBadges();
             const mapNotice = document.querySelector('.map-load-notice');
@@ -668,7 +732,8 @@
             enableDragToScroll(container);
 
             requestAnimationFrame(() => syncTimelineRail(true));
-            updateTimelineArrows();
+            // Первый расчёт стрелок ниже идёт через requestAnimationFrame: синхронный
+            // вызов сразу после вставки карточек пересчитывал раскладку повторно.
 
             // Стрелки пересчитываем не только при прокрутке. Если первый расчёт
             // прошёл до раскладки (ширина контейнера = 0) или страница была
@@ -896,7 +961,6 @@
                 history.replaceState(null, '', clean);
             } catch (e) { /* старые браузеры — просто оставляем адрес как есть */ }
         }
-        window.kufClearAddressAnchor = kufClearAddressAnchor;
 
         function scrollToSection(sectionId, headerOffset = 85) {
             let el = document.getElementById(sectionId);
@@ -1080,6 +1144,7 @@
            ФУНКЦИЯ [7]: АНИМИРОВАННЫЕ СЕЗОННЫЕ ЧАСТИЦЫ НА ХОЛСТЕ (CANVAS)
            ========================================================================== */
         let particleAnimId = null;
+        let particleTimerId = 0;
         let particleHeroVisible = true;
         const particleMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1087,6 +1152,7 @@
             const canvas = document.getElementById('particle-canvas');
             if (!canvas) return;
             if (particleAnimId) cancelAnimationFrame(particleAnimId);
+            clearTimeout(particleTimerId);
             particleAnimId = null;
             if (particleMotionPreference.matches) {
                 canvas.style.display = 'none';
@@ -1151,6 +1217,15 @@
                 particlePausedUntil = performance.now() + (typeof ms === 'number' ? ms : 400);
             };
             let lastTime = null;
+            // На телефоне рисуем 30 кадров в секунду: частицы движутся медленно, разницы
+            // не видно, а процессор и батарея нагружаются вдвое меньше. Именно пауза
+            // между запросами кадра не даёт браузеру пересчитывать страницу 60 раз в секунду.
+            const particleFrameGap = window.innerWidth < 768 ? 24 : 0;
+            function nextFrame() {
+                if (!particleFrameGap) { particleAnimId = requestAnimationFrame(draw); return; }
+                clearTimeout(particleTimerId);
+                particleTimerId = setTimeout(function () { particleAnimId = requestAnimationFrame(draw); }, particleFrameGap);
+            }
 
             function draw(time) {
                 // Пауза на время переключения темы: перерисовка холста в новых цветах
@@ -1158,13 +1233,13 @@
                 // лишнее «залипание». Цикл остаётся живым, кадры просто пропускаются.
                 if (typeof time === 'number' && time < particlePausedUntil) {
                     lastTime = null;
-                    particleAnimId = requestAnimationFrame(draw);
+                    nextFrame();
                     return;
                 }
                 const step = lastTime === null ? 1 : Math.min((time - lastTime) / 16.67, 3);
                 lastTime = time;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                if (!particles.length) { particleAnimId = requestAnimationFrame(draw); return; }
+                if (!particles.length) { nextFrame(); return; }
                 particles.forEach(p => {
                     ctx.save();
                     ctx.translate(p.x, p.y);
@@ -1222,7 +1297,7 @@
                     if (p.x > canvas.width + 15) p.x = -15;
                     if (p.x < -15) p.x = canvas.width + 15;
                 });
-                particleAnimId = requestAnimationFrame(draw);
+                nextFrame();
             }
             particleAnimId = requestAnimationFrame(draw);
         }
@@ -1245,6 +1320,7 @@
             if (document.hidden) {
                 if (particleAnimId) {
                     cancelAnimationFrame(particleAnimId);
+                    clearTimeout(particleTimerId);
                     particleAnimId = null;
                 }
             } else {
@@ -1269,6 +1345,7 @@
                     particleHeroVisible = visible;
                     if (!visible && particleAnimId) {
                         cancelAnimationFrame(particleAnimId);
+                        clearTimeout(particleTimerId);
                         particleAnimId = null;
                     } else if (visible && !particleAnimId && !document.hidden) {
                         updateParticlesForMotionPreference();
@@ -1285,7 +1362,9 @@
 
         let scrollRafId = null;
         let scrollPauseTimer = null;
-        let cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        // Начальное значение не считаем: чтение scrollHeight здесь вызывало лишний
+        // пересчёт раскладки. Его выполнят ResizeObserver, load и первая прокрутка.
+        let cachedMaxScroll = 0;
         const refreshScrollMetrics = () => {
             cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
         };
@@ -1371,7 +1450,8 @@
             // Function is called again after dynamic catalog renders. Reuse both
             // observers; each element belongs to exactly one of them.
             if (!scrollRevealObserver) {
-                const isMobile = window.innerWidth <= 768;
+                // matchMedia в отличие от innerWidth не требует раскладки страницы.
+                const isMobile = window.matchMedia('(max-width: 768px)').matches;
                 scrollRevealObserver = createObserver(0.01, isMobile ? '0px 0px 80px 0px' : '0px 0px 140px 0px');
             }
             if (!scrollRevealFeaturedObserver) {
@@ -1447,37 +1527,11 @@
             openMapLocation(sight.lat, sight.lon, queryRu, queryEn, sight.directUrl || '');
         }
 
-
-
         // =========================================================================
+        // КАТАЛОГ 27 ОБЪЕКТОВ (данные — в index-data.js, факты проверены 2026-10-19)
         // =========================================================================
-        // ДАННЫЕ 27 ОБЪЕКТОВ НАСЛЕДИЯ КРАСНОУФИМСКА
-        // =========================================================================
-
-
-        function normalizeDateFields(item) {
-            const label = String(item.year || '');
-            const years = [...label.matchAll(/\b(1[5-9]\d{2}|20\d{2})\b/g)].map(m => Number(m[1]));
-            let endYear = years.length > 1 ? years[years.length - 1] : (years[0] ?? null);
-            const shortRange = label.match(/\b(1[5-9]\d{2}|20\d{2})\s*[–-]\s*(\d{2})\b/);
-            if (shortRange && years.length === 1) endYear = Math.floor(years[0] / 100) * 100 + Number(shortRange[2]);
-            item.yearLabel = { ru: label, en: localizeSightYear(label, 'en') };
-            item.startYear = years[0] ?? null;
-            item.endYear = endYear;
-            item.dateNote = label.includes('/') ? label.split('/').slice(1).join('/').trim() : (label === 'Природа' ? 'natural site' : '');
-        }
-        eventsData.forEach(event => {
-            normalizeDateFields(event);
-            event.checkedAt = '2026-10-19';
-        });
-        quizDataMaster.forEach(question => { question.checkedAt = '2026-10-19'; });
-        sightsData.forEach(sight => {
-            normalizeDateFields(sight);
-            sight.checkedAt = '2026-10-19';
-        });
         let currentSightCategory = 'all';
         let currentSightId = 'kazachya-izba';
-        let currentSightIndex = 0;
 
         function filterSightsCategory(cat) {
             currentSightCategory = cat;
@@ -1738,14 +1792,17 @@
                 mapCard.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
             }
             Promise.resolve(initSightsMap()).then(() => {
-                if (sightsMap) syncSightsMapWithSight(id);
+                if (!sightsMap) return;
+                // Объект скрыт фильтром карты: показываем все метки, иначе кнопка не сработает.
+                if (!sightsMarkersMap[id] && currentMapFilter !== 'all') showAllSightsMarkers();
+                syncSightsMapWithSight(id);
             });
             // Объект передан в адресе (?sight=…#sights-map-card) — параметры
             // выполнили свою задачу, дальше страница должна открываться сверху.
             kufClearAddressAnchor();
         }
 
-        function renderSightsSelector(filterCat = 'all') {
+        function renderSightsSelector() {
             updateSightsDropdownMenu();
         }
 
@@ -1757,6 +1814,8 @@
         let sightsMarkersLayer = null;
         // Как только посетитель сам двинул карту, авто-вписывание больше не повторяем.
         let sightsUserMoved = false;
+        // То же для ссылки на один объект (?sight=…): после касания карты камеру не трогаем.
+        let sightsUserTouched = false;
         let sightsMarkersMap = {};
         let currentMapFilter = 'all';
         /* v217: id объекта, который карта должна показать вместо общего охвата.
@@ -1867,6 +1926,8 @@
                 if (!document.querySelector('link[data-leaflet-css]')) {
                     const link = document.createElement('link');
                     link.rel = 'stylesheet'; link.href = 'vendor/leaflet.css'; link.dataset.leafletCss = 'true';
+                    // Иначе после сбоя сети повторная попытка оставит карту без стилей.
+                    link.onerror = () => link.remove();
                     document.head.appendChild(link);
                 }
                 if (typeof L === 'undefined') await loadLocalScript('vendor/leaflet.js');
@@ -2236,9 +2297,20 @@
                 window.sightsMap = sightsMap;
                 sightsMap.on('zoomend', syncSightsMapMarkerSizes);
                 // На узких экранах кнопки масштаба не должны перекрывать открытую карточку.
-                sightsMap.on('dragstart', () => { sightsUserMoved = true; });
-                mapEl.addEventListener('pointerdown', () => { sightsUserMoved = true; }, { passive: true });
-                mapEl.addEventListener('touchstart', () => { sightsUserMoved = true; }, { passive: true });
+                const markUserMove = () => { sightsUserMoved = true; sightsUserTouched = true; };
+                sightsMap.on('dragstart', markUserMove);
+                mapEl.addEventListener('pointerdown', markUserMove, { passive: true });
+                mapEl.addEventListener('touchstart', markUserMove, { passive: true });
+                mapEl.addEventListener('keydown', markUserMove);
+                // Esc закрывает карточку объекта и возвращает фокус на его метку.
+                mapEl.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Escape' || mapEl.classList.contains('kuf-viewer-map')) return;
+                    const marker = Object.values(sightsMarkersMap).find(m => m.isPopupOpen());
+                    if (!marker) return;
+                    marker.closePopup();
+                    const pin = marker.getElement();
+                    if (pin) pin.focus({ preventScroll: true });
+                });
                 // Leaflet keeps a popup in the DOM for a 200 ms opacity fade.
                 // During fade-in its inline target is already opacity: 1 while the
                 // computed opacity can still be 0, so an invisible popup would
@@ -2319,7 +2391,7 @@
                 };
                 const initialView = function () {
                     if (!sightsMap) return;
-                    if (sightsFocusSightId && applyFocusedSightsView(sightsFocusSightId, false)) return;
+                    if (sightsFocusSightId && (sightsUserTouched || applyFocusedSightsView(sightsFocusSightId, false))) return;
                     fitHome();
                 };
                 initialView();
@@ -2472,7 +2544,8 @@
                 marker.bindPopup(popupHtml, { maxWidth: 330, minWidth: 0, autoPanPadding: [12, 12] });
                 marker.on('popupopen', function() { marker.setZIndexOffset(1400); });
                 marker.on('popupclose', function() { marker.setZIndexOffset(0); });
-                marker.on('click', function() {
+                marker.on('click keypress', function(e) {
+                    if (e.type === 'keypress' && !(e.originalEvent && e.originalEvent.key === 'Enter')) return;
                     if (typeof trackMapExplore === 'function') trackMapExplore(s.id);
                 });
                 sightsMarkersLayer.addLayer(marker);
@@ -2480,6 +2553,16 @@
                 if (markerElement) markerElement.dataset.kufSightId = String(s.id);
                 sightsMarkersMap[s.id] = marker;
             });
+        }
+
+        function showAllSightsMarkers() {
+            currentMapFilter = 'all';
+            document.querySelectorAll('.map-filter-btn').forEach(btn => {
+                const active = btn.getAttribute('data-cat') === 'all';
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            renderSightsMapMarkers('all');
         }
 
         function getSightsMapFitOptions(map, animate) {
@@ -2547,13 +2630,7 @@
             let marker = sightsMarkersMap[id];
             if (!marker && currentMapFilter !== 'all') {
                 // Объект скрыт активным фильтром категории — показываем все метки.
-                currentMapFilter = 'all';
-                document.querySelectorAll('.map-filter-btn').forEach(btn => {
-                    const active = btn.getAttribute('data-cat') === 'all';
-                    btn.classList.toggle('active', active);
-                    btn.setAttribute('aria-pressed', String(active));
-                });
-                renderSightsMapMarkers('all');
+                showAllSightsMarkers();
                 marker = sightsMarkersMap[id];
             }
             if (!marker) return false;
@@ -2577,18 +2654,11 @@
             }
             return true;
         }
-        window.applyFocusedSightsView = applyFocusedSightsView;
 
         window.resetSightsMapView = function(animate) {
             const run = function () {
                 if (!sightsMap) return;
-                currentMapFilter = 'all';
-                document.querySelectorAll('.map-filter-btn').forEach(btn => {
-                    const active = btn.getAttribute('data-cat') === 'all';
-                    btn.classList.toggle('active', active);
-                    btn.setAttribute('aria-pressed', String(active));
-                });
-                renderSightsMapMarkers('all');
+                showAllSightsMarkers();
                 sightsMap.invalidateSize({ pan: false });
                 sightsUserMoved = false;
                 sightsFocusSightId = null;   // v217: человек сам попросил общий вид
@@ -2638,7 +2708,9 @@
             const marker = sightsMarkersMap[id];
             const latLng = marker.getLatLng();
             sightsMap.once('moveend', () => marker.openPopup());
-            sightsMap.flyTo(latLng, 16, { animate: true, duration: 1.0 });
+            // В системе включено «Уменьшить движение»: без перелёта.
+            if (getScrollBehavior() === 'auto') sightsMap.setView(latLng, 16, { animate: false });
+            else sightsMap.flyTo(latLng, 16, { animate: true, duration: 1.0 });
         }
 
 
@@ -2673,6 +2745,24 @@
             button.setAttribute('title', aria);
         };
 
+        /* Фото объекта с подписью: автор и лицензия обязательны по условиям CC BY-SA. */
+        const PHOTO_LICENSES = {
+            'CC BY-SA 4.0': { ru: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ru', en: 'https://creativecommons.org/licenses/by-sa/4.0/deed.en' },
+            'CC0': { ru: 'https://creativecommons.org/publicdomain/zero/1.0/deed.ru', en: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en' }
+        };
+
+        function renderSightPhoto(sight) {
+            const photo = sight.photo;
+            if (!photo) return '';
+            const ru = currentLang === 'ru';
+            const external = 'target="_blank" rel="noopener noreferrer"';
+            return `
+                            <figure class="sight-photo">
+                                <img src="images/sights/${sight.id}.webp" width="${photo.w}" height="${photo.h}" alt="${photo.alt[currentLang]}" loading="lazy" decoding="async">
+                                <figcaption>${ru ? 'Фото' : 'Photo'}: ${photo.author}, ${photo.year} • <a href="${photo.page}" ${external}>Wikimedia Commons</a> • <a href="${PHOTO_LICENSES[photo.license][currentLang]}" ${external}>${photo.license}</a></figcaption>
+                            </figure>`;
+        }
+
         function selectSight(id, shouldScroll = false, options = {}) {
             let sight;
             let sightIndex;
@@ -2685,7 +2775,6 @@
                 sight = sightsData.find(s => s.id === id) || sightsData[0];
                 sightIndex = sightsData.findIndex(s => s.id === sight.id);
             }
-            currentSightIndex = sightIndex;
 
             // Sync dropdown selector
             const selectDropdown = document.getElementById('sights-select-dropdown');
@@ -2729,6 +2818,8 @@
                             ${renderLegalStatusPill(sight)}
                         </div>
                         <h3 class="sight-showcase-title">${sight.icon} ${sight.title[currentLang]}</h3>
+                        <div class="sight-showcase-main${sight.photo ? ' has-photo' : ''}">${renderSightPhoto(sight)}
+                        <div class="sight-showcase-text">
                         <p class="sight-showcase-desc">${sight.desc[currentLang]}</p>
                         <div class="sight-showcase-fact">
                             <div class="sight-fact-header">
@@ -2739,6 +2830,8 @@
                         </div>
                         <div class="sight-showcase-address">
                             <span>📍</span> <span>${sight.address[currentLang]}</span>
+                        </div>
+                        </div>
                         </div>
                     </div>
                     <div class="sight-showcase-footer">
@@ -2754,6 +2847,14 @@
                 </div>
             `;
 
+            // Файл не загрузился: карточка остаётся целой, просто без снимка.
+            const photoImage = showcase.querySelector('.sight-photo img');
+            if (photoImage) photoImage.addEventListener('error', () => {
+                const main = photoImage.closest('.sight-showcase-main');
+                photoImage.closest('.sight-photo').remove();
+                if (main) main.classList.remove('has-photo');
+            }, { once: true });
+
             if (shouldScroll) {
                 showcase.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
             }
@@ -2766,7 +2867,7 @@
 
             // Трекинг прогресса для Паспорта исследователя
             if (typeof trackSightExplored === 'function') {
-                trackSightExplored(sight.id, sight.cat);
+                trackSightExplored(sight.id);
             }
         }
 
@@ -2794,7 +2895,6 @@
                 if (targetLink && !e.target.closest('#mobile-nav-panel')) {
                     e.preventDefault();
                     scrollToSection(targetLink.dataset.scrollTarget);
-                    return;
                 }
             });
 
@@ -3000,7 +3100,7 @@
                 function () { buildTimelineNav(); },
                 function () { openEvent(eventIndex, 'event' + (eventIndex + 1)); },
                 function () { renderNavSightsDropdown(); },
-                function () { renderSightsSelector('all'); },
+                function () { renderSightsSelector(); },
                 function () { selectSight(initialSightId || 'kazachya-izba'); },
                 function () { initScrollReveal(); }
             ];
@@ -3075,7 +3175,7 @@
                 buildTimelineNav();
                 openEvent(typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0, 'event' + ((typeof currentEventIndex !== 'undefined' ? currentEventIndex : 0) + 1));
                 renderNavSightsDropdown();
-                renderSightsSelector('all');
+                renderSightsSelector();
                 selectSight(requestedSightId || 'kazachya-izba', false, { syncMap: !catalogCardDeepLink });
                 initScrollReveal();
             } else {
@@ -3146,6 +3246,34 @@
             };
             if (validSectionHashes.has(initialHashSection)) {
                 const runInitialScroll = () => scrollToInitialHashSection(initialHashSection);
+                // Каталог и шрифты могут достроиться уже после прокрутки и сдвинуть раздел.
+                // Пока человек ничего не нажимал и не прокручивал, держим раздел на месте.
+                const settledId = hashTargetMap[initialHashSection] || initialHashSection;
+                const settledTarget = (!requestedSightId || initialHashSection === 'sight-showcase') && document.getElementById(settledId);
+                if (settledTarget) {
+                    let touched = false;
+                    let watcher = null;
+                    const touch = () => { touched = true; if (watcher) watcher.disconnect(); };
+                    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type =>
+                        window.addEventListener(type, touch, { capture: true, passive: true, once: true }));
+                    const settle = () => {
+                        if (touched) return;
+                        // offsetTop не учитывает сдвиг анимации появления, в отличие от getBoundingClientRect.
+                        let top = -85;
+                        for (let node = settledTarget; node; node = node.offsetParent) top += node.offsetTop;
+                        if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+                    };
+                    const afterLoad = () => {
+                        if (touched) return;
+                        settle();
+                        if (typeof ResizeObserver === 'undefined') return;
+                        watcher = new ResizeObserver(settle);
+                        watcher.observe(document.body);
+                        setTimeout(touch, 4000);
+                    };
+                    if (document.readyState === 'complete') afterLoad();
+                    else window.addEventListener('load', () => setTimeout(afterLoad, 0), { once: true });
+                }
                 // Шрифты могут изменить высоту блоков; дождаться их перед переходом.
                 if (document.fonts && document.fonts.ready) document.fonts.ready.then(runInitialScroll);
                 else setTimeout(runInitialScroll, 100);
@@ -3187,6 +3315,8 @@
             if (!confirm(msg)) return;
             const removed = typeof clearSiteLocalData === 'function' ? clearSiteLocalData() : 0;
             passportState = {
+                name: '',
+                avatar: '🧭',
                 unlocked: {},
                 progress: { sights_viewed: [], timeline_viewed: [], seasons_viewed: [], map_markers_viewed: [] }
             };

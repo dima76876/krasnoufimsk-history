@@ -139,7 +139,9 @@
         .skip-link {
             position: absolute;
             left: 12px;
-            top: -48px;
+            top: 0;
+            max-width: calc(100vw - 24px);
+            transform: translateY(-110%);
             z-index: 10000;
             background: #0f172a;
             color: #fff;
@@ -161,18 +163,18 @@
     <!-- Critical body font for the first-viewport text, matching the home-page preload. -->
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="preload" href="assets/shared.min.css?v=234" as="style" data-async-css>
-    <noscript><link rel="stylesheet" href="assets/shared.min.css?v=234"></noscript>
+    <link rel="preload" href="assets/shared.min.css?v=235" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/shared.min.css?v=235"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/planner.min.css?v=235" fetchpriority="high">
-    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=235">
-    <link rel="stylesheet" href="assets/planner-print.min.css?v=234" media="print">
+    <link rel="stylesheet" href="assets/planner.min.css?v=241" fetchpriority="high">
+    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=237">
+    <link rel="stylesheet" href="assets/planner-print.min.css?v=237" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=244" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=244" defer></script>
+    <script src="assets/shared.min.js?v=250" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=250" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -421,6 +423,7 @@
             .kuf-preloader { display: none !important; }
         }
     </style>
+    <noscript><style>.kuf-preloader{display:none !important}</style></noscript>
 </head>
 
 <body class="season-autumn">
@@ -451,7 +454,6 @@
             <div class="kuf-preloader-bar"><span class="kuf-preloader-bar-fill"></span></div>
         </div>
     </div>
-    <noscript><style>.kuf-preloader{display:none !important}</style></noscript>
     <a class="skip-link" href="#city-picker-section" data-lang="skipLink">Перейти к выбору города</a>
     <noscript><div style="margin:16px;padding:16px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#111827">JavaScript отключён: калькулятор не сможет пересчитать маршрут и бюджет. Проверяйте расписание и тариф у перевозчика, а достопримечательности смотрите на главной странице.</div></noscript>
 
@@ -506,7 +508,7 @@
                 </div>
 
                 <!-- Переключение тёмной/светлой темы -->
-                <button type="button" class="control-btn" id="btn-theme-toggle" aria-label="Сменить тему оформления / Toggle Dark Mode" title="Сменить тему оформления">
+                <button type="button" class="control-btn" id="btn-theme-toggle" aria-label="Сменить тему оформления" title="Сменить тему оформления">
                     <span id="theme-btn-icon">🌙</span>
                 </button>
 
@@ -604,10 +606,12 @@
                 <label class="sr-only" for="city-search-input" data-lang="citySearchLabel">Город отправления</label>
                 <input type="text" id="city-search-input" class="city-search-input" maxlength="80"
                        placeholder="Поиск города отправления (например: Москва, Новосибирск, Казань...)"
-                       autocomplete="off" spellcheck="false">
+                       autocomplete="off" spellcheck="false"
+                       role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+                       aria-expanded="false" aria-controls="city-search-dropdown">
                 <button type="button" id="city-search-clear-btn" class="city-search-clear-btn"
                         aria-label="Очистить поиск" title="Очистить" style="display:none;">✕</button>
-                <div class="city-search-dropdown" id="city-search-dropdown">
+                <div class="city-search-dropdown" id="city-search-dropdown" role="listbox" aria-label="Города отправления">
                     <!-- Заполняется динамически -->
                 </div>
             </div>
@@ -760,7 +764,7 @@
                             </div>
                         </div>
                     </div>
-                    <select id="hotel-select" style="display:none;">
+                    <select id="hotel-select" aria-label="Проживание" style="display:none;">
                         <option value="0">У родных (0 ₽)</option>
                         <option value="1600">Гостевой дом</option>
                         <option value="2800" selected>Гостиница</option>
@@ -801,7 +805,7 @@
                             </div>
                         </div>
                     </div>
-                    <select id="food-select" style="display:none;">
+                    <select id="food-select" aria-label="Питание" style="display:none;">
                         <option value="500">Эконом</option>
                         <option value="950" selected>Стандарт</option>
                         <option value="1600">Рестораны</option>
@@ -1054,7 +1058,7 @@
         <section class="kuf-viewer-shell">
             <div class="kuf-viewer-toolbar">
                 <h2 class="kuf-viewer-title" id="planner-map-viewer-title">Карта достопримечательностей</h2>
-                <div class="kuf-viewer-tools" aria-label="Управление картой">
+                <div class="kuf-viewer-tools" role="group" aria-label="Управление картой">
                     <button type="button" class="kuf-viewer-step" data-viewer-out aria-label="Уменьшить" title="Уменьшить">−</button>
                     <span class="kuf-viewer-level" id="planner-map-viewer-level" data-viewer-level aria-live="polite">100 %</span>
                     <button type="button" class="kuf-viewer-step" data-viewer-in aria-label="Увеличить" title="Увеличить">+</button>
