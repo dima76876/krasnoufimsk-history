@@ -139,15 +139,15 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=244' in index_sources and 'assets/shared.min.js?v=244' in planner_sources
-          assert 'assets/shared.min.css?v=234' in pages['index.html'] and 'assets/shared.min.css?v=234' in pages['planner.html']
-          assert 'assets/index.min.css?v=239' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
-          assert 'assets/planner.min.css?v=235' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
+          assert 'assets/shared.min.js?v=250' in index_sources and 'assets/shared.min.js?v=250' in planner_sources
+          assert 'assets/shared.min.css?v=235' in pages['index.html'] and 'assets/shared.min.css?v=235' in pages['planner.html']
+          assert 'assets/index.min.css?v=244' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/planner.min.css?v=241' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
-          assert 'assets/index-data.min.js?v=234' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=243' in index_sources
-          assert 'assets/planner.min.js?v=244' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index-data.min.js?v=239' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=249' in index_sources
+          assert 'assets/planner.min.js?v=250' in planner_sources, 'Planner must use its consolidated bundle'
           assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
           assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
@@ -157,12 +157,12 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=235' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=235' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=237' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=237' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v244-share-center1'" in sw_text, 'Share/center candidate must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v245-review7'" in sw_text, 'New release must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
@@ -213,7 +213,7 @@ jobs:
           assert "navigator.serviceWorker.addEventListener('controllerchange'" in boot_text
           assert 'if (!hadController) return;' in boot_text and 'if (updateReloadDone || !hadController || !updateReloadEnabled) return;' in boot_text
           assert 'function isTypingNow()' in boot_text and 'function isModalOpen()' in boot_text
-          assert "if (isTypingNow() || isModalOpen() || document.visibilityState === 'hidden')" in boot_text
+          assert "if (isTypingNow() || isModalOpen() || isQuizInProgress() || document.visibilityState === 'hidden')" in boot_text
           assert boot_text.count('window.location.reload()') == 1, 'Update bootstrap must contain exactly one guarded reload call'
           assert 'SIGHTS_MAP_FLAVOR_LIGHT' in shared_text and 'SIGHTS_MAP_FLAVOR_DARK' in shared_text
           assert 'window.KufSightsMapTheme' in shared_text and 'createBaseLayer' in shared_text
@@ -267,7 +267,7 @@ jobs:
           assert 'stage.scrollLeft += currentX - (sr.left + sr.width / 2);' in shared_text and 'stage.scrollTop += currentY - (sr.top + sr.height / 2);' in shared_text, 'Image zoom must compensate actual post-layout geometry'
           assert 'if (Math.abs(offsetX) <= 2) x = 0.5;' in shared_text and 'if (Math.abs(offsetY) <= 2) y = 0.5;' in shared_text, 'Subpixel rounding must not accumulate while intentional pan remains preserved'
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
-          assert 'assets/index-data.min.js?v=234' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'assets/index-data.min.js?v=239' in planner_text, 'Planner should fetch map data only when its map opens'
           assert 'withVisibleLabel(raspVisibleText, raspContext)' in planner_text and 'withVisibleLabel(routeVisibleText, routeContext)' in planner_text, 'Planner accessible names must start with their current visible labels'
           assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
           assert 'PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26' in planner_text and 'PLANNER_MAP_DETAIL_MARKER_SIZE = 36' in planner_text
@@ -310,7 +310,7 @@ jobs:
           assert "scrollRevealFeaturedObserver = createObserver(0.12, '0px 0px -8% 0px');" in index_text, 'Featured reveal must wait for meaningful visibility instead of firing at the first-screen edge'
           assert '.filter(el => !el.matches(featuredSelector))' in index_text and 'allElements.forEach(el => register(el, scrollRevealObserver));' in index_text and 'featuredElements.forEach(el => register(el, scrollRevealFeaturedObserver));' in index_text, 'Each reveal element must belong to exactly one observer after dynamic renders'
           assert 'Array.from(showcase.classList)' in index_text and 'showcase.className =' not in index_text, 'Changing a sight category must not erase reveal classes'
-          assert "assets/index-quiz.min.js?v=238" in index_text, 'Quiz must be loaded through its demand loader'
+          assert "assets/index-quiz.min.js?v=243" in index_text, 'Quiz must be loaded through its demand loader'
           with open('assets/index-quiz.js', 'r', encoding='utf-8') as f:
               quiz_text = f.read()
           assert 'let activeConfetti = null;' in quiz_text and 'activeConfetti = stop;' in quiz_text and 'cancelAnimationFrame(animationId)' in quiz_text and 'if (stopped) return;' in quiz_text, 'Only one confetti animation loop may remain active'
