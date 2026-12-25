@@ -1,6 +1,6 @@
 /* ==========================================================================
    СПРАВОЧНЫЕ ДАННЫЕ ГЛАВНОЙ СТРАНИЦЫ (index-data.js):
-   i18n, 21 эпоха (eventsData), 27 объектов наследия (sightsData).
+   i18n, 23 эпохи (eventsData), 30 объектов наследия (sightsData).
    Подключается до assets/index.js. Вопросы викторины — в index-quiz.js.
    ========================================================================== */
 
@@ -35,12 +35,12 @@
                 heroSeason: 'СКВОЗЬ ЭПОХИ',
                 heroDesc: 'Интерактивное путешествие сквозь века: от пограничной казачьей крепости на берегах реки Уфы до уютного современного города с уникальным архитектурным и природным наследием.',
                 statFounded: 'год основания',
-                statEpochs: 'ключевая эпоха',
+                statEpochs: 'ключевые эпохи',
                 statYears: 'истории города',
                 statMonuments: 'объектов в каталоге',
                 exploreHistory: 'Исследовать историю',
                 introHeading: 'Город на живописных берегах реки Уфы',
-                introText: 'Красноуфимск — исторический город на юго-западе Свердловской области. Заложенный как форпост для защиты уральских заводов, город вобрал в себя летопись пугачёвского восстания, купеческие традиции, триумф инженерной мысли в виде знаменитых виадуков и трудовой подвиг в годы Великой Отечественной войны. Ниже представлена интерактивная летопись из 21 этапа, определивших судьбу Красноуфимска.',
+                introText: 'Красноуфимск — исторический город на юго-западе Свердловской области. Заложенный как форпост для защиты уральских заводов, город вобрал в себя летопись пугачёвского восстания, купеческие традиции, триумф инженерной мысли в виде знаменитых виадуков и трудовой подвиг в годы Великой Отечественной войны. Ниже представлена интерактивная летопись из 23 этапов, определивших судьбу Красноуфимска.',
                 seasonSwitchLabel: '🎨 Режим визуализации темы сайта:',
                 btnAuto: '🔄 Авто',
                 btnAutumn: '🍂 Осень',
@@ -49,26 +49,43 @@
                 btnSummer: '☀️ Лето',
                 routesBadge: 'Маршруты для самостоятельных поездок и прогулок',
                 routesHeading: 'Туристические маршруты по Красноуфимску',
-                routesSub: 'Готовые маршруты для самостоятельного знакомства с историческим наследием города',
+                routesSub: 'Шесть готовых маршрутов: пять пеших прогулок и поездка на машине. Нажмите на точку, чтобы открыть её карточку',
                 r1Title: '«Историческое ядро»',
-                r1Desc: 'Знакомство со старинными каменными особняками уездного купечества и духовными центрами города.',
+                r1Desc: 'Знакомство со старинными каменными зданиями и главным храмом уездного города.',
                 r2Title: '«Панорама Уфы и Красный Яр»',
                 r2Desc: 'Прогулка по видовым холмам крепости с выходом к набережной реки Уфы и территории «Красный Яр»; доступность нижнего уровня уточняйте перед прогулкой.',
                 r3Title: '«Железнодорожные виадуки»',
-                r3Desc: 'Поездка к арочным железнодорожным виадукам. Рябиновский построен в 1915–1919 годах. Время и расстояние указаны для автомобиля между точками, без осмотра. Уточняйте подъезды; не выходите на железнодорожные пути.',
-                rTime: 'Время:',
+                r3Desc: 'Поездка к арочным железнодорожным виадукам. Рябиновский построен в 1915–1919 годах. Время указано без остановок. Уточняйте подъезды и не выходите на железнодорожные пути.',
                 rDist: 'Дистанция:',
                 rPoints: 'Точки:',
-                r1TimeVal: 'Пешком: примерно 15 минут без остановок',
-                r1DistVal: 'Примерно 1,2 км',
+                r1TimeVal: '≈ 15 мин',
+                r1DistVal: '1,2 км',
+                r2TimeVal: '≈ 36 мин',
+                r2DistVal: '3 км',
+                r3TimeVal: '≈ 1 ч 10 мин',
+                r3DistVal: '48 км',
+                rModeWalk: 'Пешком',
+                rModeCar: 'На машине',
+                rNonstop: 'без остановок',
+                rPtKrasnyYar: 'Красный Яр',
+                rPtAmphi: 'Амфитеатр',
+                rPtSaraninsky: 'Саранинский Лог',
+                r4Title: '«С чего начался город»',
+                r4Desc: 'От казачьей избы к скале, где стояла дозорная башня, и дальше к скульптурам на набережной.',
+                r4TimeVal: '≈ 24 мин',
+                r4DistVal: '1,8 км',
+                r5Title: '«Храмы Красноуфимска»',
+                r5Desc: 'Три действующих храма: каменный собор 1804 года, церковь Александра Невского и деревянная церковь Иннокентия, которую не закрывали в советское время.',
+                r5TimeVal: '≈ 38 мин',
+                r5DistVal: '2,8 км',
+                r6Title: '«Земская медицина»',
+                r6Desc: 'Дом врача Сенкевича, больница Мизерова, парк «Целитель» и подъём на Дивью гору с видом на город.',
+                r6TimeVal: '≈ 12 мин',
+                r6DistVal: '900 м',
                 r1PointsVal: 'Музей → Земская управа → Свято-Троицкий собор',
-                r2TimeVal: 'Пешком: примерно 36 минут без остановок',
-                r2DistVal: 'Примерно 3 км',
                 r2PointsVal: 'Красный Яр → Дивья гора → Амфитеатр',
-                r3TimeVal: 'На автомобиле: примерно 1 ч 10 мин',
-                r3DistVal: 'На автомобиле: примерно 48 км',
                 r3PointsVal: 'Рябиновский виадук → виадук Саранинский Лог',
-                btnRouteTimeline: 'Смотреть объекты в ленте времени',
+                btnRouteTimeline: 'Смотреть в ленте времени',
                 guideBadge: '🎒 Полезно для поездки',
                 guideTitle: 'Памятка для туриста: Красноуфимск',
                 guideSubtitle: 'Всё самое важное для комфортного путешествия по историческому городу на юго-западе Свердловской области',
@@ -139,21 +156,23 @@
                 sightsHeading: 'Достопримечательности и памятники Красноуфимска',
                 sightsSub: 'Интерактивный каталог памятников истории, архитектуры и природы Красноуфимска. Выберите объект, чтобы прочитать описание, исторический факт и адрес, а также найти его на карте.',
                 sightsMapBadge: '📍 Интерактивная карта',
-                sightsMapTitle: '27 объектов каталога на карте Красноуфимска',
+                sightsMapTitle: '30 объектов каталога на карте Красноуфимска',
                 sightsMapDesc: 'Нажмите на любую метку, чтобы открыть краткую справку и перейти к подробному изучению объекта в каталоге.',
                 sightsMapReset: '🎯 Показать все объекты',
                 mapResetViewTitle: 'Показать все объекты',
                 mapZoomInTitle: 'Увеличить',
                 mapZoomOutTitle: 'Уменьшить',
-                mapFilterAll: 'Все (27)',
-                mapFilterArch: 'Архитектура (12)',
-                mapFilterMonuments: 'Памятники (9)',
-                mapFilterNature: 'Природа (4)',
-                mapFilterEng: 'Виадуки и Ж/⁠Д (2)',
+                mapFilterAll: 'Все (30)',
+                mapFilterArch: 'Архитектура (14)',
+                mapFilterMonuments: 'Памятники (8)',
+                mapFilterNature: 'Природа (5)',
+                mapFilterEng: 'Виадуки и Ж/⁠Д (3)',
                 sightsMapHint: '💡 Нажатие на карточку в каталоге выше автоматически центрирует карту на выбранном памятнике',
+                sightsGridShow: '🧩 Показать все объекты каталога',
+                sightsGridHide: 'Свернуть витрину каталога',
                 mapPopupMore: '🔍 Подробнее в каталоге',
                 btnOpenMap: '📍 Открыть на Яндекс.Картах',
-                btnRouteOpenMap: 'Открыть маршрут на Яндекс.Картах',
+                btnRouteOpenMap: 'Открыть в Яндекс.Картах',
 
                 // Викторина
                 quizExplainerTitle: '💡 Исторический факт-пояснение:',
@@ -204,7 +223,7 @@
                 printHist6: '<strong>1941–1945</strong> — Красноуфимцы на фронте и в тылу',
                 printHist7: '<strong>2026</strong> — 290-летие города',
                 skipLink: 'Перейти к основному содержанию',
-                mapAltText: 'Текстовая альтернатива карте: тот же каталог из 27 объектов находится выше — выбирайте объект кнопками, поиском или списком. Маркеры карты доступны с клавиатуры клавишей Tab.',
+                mapAltText: 'Текстовая альтернатива карте: тот же каталог из 30 объектов находится выше — выбирайте объект кнопками, поиском или списком. Маркеры карты доступны с клавиатуры клавишей Tab.',
                 cookieNotice: 'Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.',
                 cookieAccept: 'Понятно',
                 cookieInfo: 'Подробнее',
@@ -212,7 +231,7 @@
                 // PWA: Установка веб-приложения
                 pwaBadge: '📲 Мобильное приложение PWA',
                 pwaTitle: 'Установите путеводитель на смартфон или ПК',
-                pwaSubtitle: 'Быстрый доступ ко всем 27 достопримечательностям, истории и викторине даже без интернета (офлайн). Без App Store и Google Play — в 1 клик!',
+                pwaSubtitle: 'Быстрый доступ ко всем 30 достопримечательностям, истории и викторине даже без интернета (офлайн). Без App Store и Google Play — в 1 клик!',
                 pwaFeat1Title: 'Работает офлайн',
                 pwaFeat1Desc: 'Все статьи, маршруты и викторина доступны без связи',
                 pwaFeat2Title: 'Мгновенный запуск',
@@ -261,7 +280,7 @@
                 statMonuments: 'Places in the catalogue',
                 exploreHistory: 'Explore history',
                 introHeading: 'City on the scenic banks of the Ufa River',
-                introText: 'Krasnoufimsk is a historical city in southwestern Sverdlovsk Oblast. Founded as an outpost to protect Ural factories, it witnessed Pugachev’s rebellion, merchant prosperity, landmark viaduct engineering, and wartime labor heroics. Below is an interactive chronicle of 21 defining milestones.',
+                introText: 'Krasnoufimsk is a historical city in southwestern Sverdlovsk Oblast. Founded as an outpost to protect Ural factories, it witnessed Pugachev’s rebellion, merchant prosperity, landmark viaduct engineering, and wartime labor heroics. Below is an interactive chronicle of 23 defining milestones.',
                 seasonSwitchLabel: '🎨 Site theme visualization mode:',
                 btnAuto: '🔄 Auto',
                 btnAutumn: '🍂 Autumn',
@@ -270,26 +289,43 @@
                 btnSummer: '☀️ Summer',
                 routesBadge: 'Routes for independent trips and walks',
                 routesHeading: 'Tourist Routes in Krasnoufimsk',
-                routesSub: 'Ready-made itineraries for exploring the city’s rich historical landmarks',
+                routesSub: 'Six ready-made routes: five walks and one trip by car. Tap a stop to open its card',
                 r1Title: '“Historic Core”',
-                r1Desc: 'Explore historic stone merchant mansions and spiritual centres of the town.',
+                r1Desc: 'Historic stone buildings and the main church of the old district town.',
                 r2Title: '“Ufa River Panorama”',
                 r2Desc: 'Scenic walk along the fortress hills to the Ufa River embankment and Krasny Yar area; check access to the lower level before your walk.',
                 r3Title: '“Railway Viaducts”',
-                r3Desc: 'A trip to arched railway viaducts. The Ryabinovsky Viaduct dates from 1915–1919. Time and distance are approximate for driving between points, excluding visits. Check access roads and keep off railway tracks.',
-                rTime: 'Time:',
+                r3Desc: 'A trip to arched railway viaducts. The Ryabinovsky Viaduct dates from 1915–1919. Driving time excludes stops. Check the access roads and keep off the railway tracks.',
                 rDist: 'Distance:',
                 rPoints: 'Waypoints:',
-                r1TimeVal: 'On foot: approximately 15 minutes without stops',
-                r1DistVal: 'Approximately 1.2 km',
+                r1TimeVal: '≈ 15 min',
+                r1DistVal: '1.2 km',
+                r2TimeVal: '≈ 36 min',
+                r2DistVal: '3 km',
+                r3TimeVal: '≈ 1 h 10 min',
+                r3DistVal: '48 km',
+                rModeWalk: 'On foot',
+                rModeCar: 'By car',
+                rNonstop: 'without stops',
+                rPtKrasnyYar: 'Krasny Yar',
+                rPtAmphi: 'Amphitheatre',
+                rPtSaraninsky: 'Saraninsky Log Viaduct',
+                r4Title: '“Where the Town Began”',
+                r4Desc: 'From the Cossack hut to the rock of the old watchtower, then on to the embankment sculptures.',
+                r4TimeVal: '≈ 24 min',
+                r4DistVal: '1.8 km',
+                r5Title: '“Churches of Krasnoufimsk”',
+                r5Desc: 'Three active churches: the stone cathedral of 1804, Alexander Nevsky Church and the wooden church of St Innocent, which stayed open through the Soviet years.',
+                r5TimeVal: '≈ 38 min',
+                r5DistVal: '2.8 km',
+                r6Title: '“Zemstvo Medicine”',
+                r6Desc: 'Dr Senkevich’s house, Mizerov’s hospital, Tselitel Park and a climb up Divya Mountain with a view of the town.',
+                r6TimeVal: '≈ 12 min',
+                r6DistVal: '900 m',
                 r1PointsVal: 'Museum → Zemstvo Board → Holy Trinity Cathedral',
-                r2TimeVal: 'On foot: approximately 36 minutes without stops',
-                r2DistVal: 'Approximately 3 km',
-                r2PointsVal: 'Krasny Yar → Divya Mountain → Amphitheater',
-                r3TimeVal: 'By car: approximately 1 hour 10 minutes',
-                r3DistVal: 'By car: approximately 48 km',
+                r2PointsVal: 'Krasny Yar → Divya Mountain → Amphitheatre',
                 r3PointsVal: 'Ryabinovsky Viaduct → Saraninsky Log Viaduct',
-                btnRouteTimeline: 'View landmarks in timeline',
+                btnRouteTimeline: 'View in the timeline',
                 guideBadge: '🎒 Travel Tips',
                 guideTitle: 'Tourist Guide: Krasnoufimsk',
                 guideSubtitle: 'Essential information for a comfortable visit to a historical city in southwestern Sverdlovsk Oblast',
@@ -356,21 +392,23 @@
                 sightsHeading: 'Krasnoufimsk Landmarks & Monuments',
                 sightsSub: 'Interactive catalogue of key historical, architectural and natural monuments. Choose an object to read its description, historical fact and address, and locate it on the map.',
                 sightsMapBadge: '📍 Interactive Map',
-                sightsMapTitle: '27 Catalogue Places on the Map of Krasnoufimsk',
+                sightsMapTitle: '30 Catalogue Places on the Map of Krasnoufimsk',
                 sightsMapDesc: 'Click any marker to view a brief summary and explore the landmark in detail.',
                 sightsMapReset: '🎯 Show All Sites',
                 mapResetViewTitle: 'Show all sites',
                 mapZoomInTitle: 'Zoom in',
                 mapZoomOutTitle: 'Zoom out',
-                mapFilterAll: 'All (27)',
-                mapFilterArch: 'Architecture (12)',
-                mapFilterMonuments: 'Monuments (9)',
-                mapFilterNature: 'Nature (4)',
-                mapFilterEng: 'Viaducts & Rail (2)',
+                mapFilterAll: 'All (30)',
+                mapFilterArch: 'Architecture (14)',
+                mapFilterMonuments: 'Monuments (8)',
+                mapFilterNature: 'Nature (5)',
+                mapFilterEng: 'Viaducts & Rail (3)',
                 sightsMapHint: '💡 Selecting an item in the catalog above automatically centers the map on the chosen landmark',
+                sightsGridShow: '🧩 Show all catalog places',
+                sightsGridHide: 'Collapse the catalog gallery',
                 mapPopupMore: '🔍 View in Catalog',
                 btnOpenMap: '📍 Open in Yandex Maps',
-                btnRouteOpenMap: 'Open route in Yandex Maps',
+                btnRouteOpenMap: 'Open in Yandex Maps',
 
                 // Quiz
                 quizExplainerTitle: '💡 Historical Educational Fact:',
@@ -421,7 +459,7 @@
                 printHist6: '<strong>1941–1945</strong> — Krasnoufimsk at the front and on the home front',
                 printHist7: '<strong>2026</strong> — 290th anniversary of the town',
                 skipLink: 'Skip to main content',
-                mapAltText: 'Text alternative to the map: the same catalogue of 27 sights is above — choose a sight with the buttons, search or list. Map markers can be reached with the Tab key.',
+                mapAltText: 'Text alternative to the map: the same catalogue of 30 sights is above — choose a sight with the buttons, search or list. Map markers can be reached with the Tab key.',
                 cookieNotice: 'This site stores settings and achievements in your browser and uses external services. The button only dismisses this notice. See the privacy policy for details.',
                 cookieAccept: 'Got it',
                 cookieInfo: 'Details',
@@ -429,7 +467,7 @@
                 // PWA Installation
                 pwaBadge: '📲 PWA Mobile App',
                 pwaTitle: 'Install the Guide on Smartphone or PC',
-                pwaSubtitle: 'Fast offline access to all 27 sights, timeline history, and quiz without internet. No App Store or Google Play needed — 1 click!',
+                pwaSubtitle: 'Fast offline access to all 30 sights, timeline history, and quiz without internet. No App Store or Google Play needed — 1 click!',
                 pwaFeat1Title: 'Works Offline',
                 pwaFeat1Desc: 'All sights, routes, and quiz available with no connection',
                 pwaFeat2Title: 'Instant Launch',
@@ -456,30 +494,11 @@
                     ru: 'По описаниям краеведов, крепость опоясывали деревянные стены с башнями, а по каменному гребню Камешек (прежде — Болгары) были возведены бастионы с пушками. Гарнизону не раз приходилось отражать набеги.',
                     en: 'According to local historians, timber walls with towers surrounded the fortress, while cannon bastions stood along the rocky Kameshek ridge (formerly Bolgary). The garrison repelled repeated raids.'
                 },
+                photo: { sight: 'kazachya-izba', caption: { ru: 'Первая казачья изба на улице Горбуновой', en: 'The First Cossack Hut on Gorbunovoy Street' } },
                 icon: '🏰',
                 mapTitle: { ru: 'Набережная «Красный Яр» — место основания крепости', en: 'Krasny Yar Embankment — site of the original fortress' },
                 address: { ru: 'Набережная «Красный Яр» (место крепости 1736 г.)', en: 'Krasny Yar Embankment (fortress site 1736)' },
                 mapQuery: 'Красноуфимск улица Советская 1'
-            },
-            {
-                lat: '56.614400', lon: '57.764590',
-                directUrl: 'https://yandex.ru/maps/org/krasnoufimskiy_krayevedcheskiy_muzey/1023339938/',
-                year: '1755',
-                tag: { ru: '• Рост города', en: '• Growth' },
-                badge: { ru: '🪵 Слобода • Ремёсла', en: '🪵 Township • Crafts' },
-                title: { ru: '1755 год — Слобода и первые ремёсла', en: '1755 — Township \u0026 Early Crafts' },
-                desc: {
-                    ru: 'К середине XVIII века крепость обросла слободой. Вокруг крепостных стен выросли кузни, кожевенные мастерские, торговые ряды. Казаки активно занимались земледелием, пчеловодством и охотой. Население слободы достигло нескольких сотен человек.',
-                    en: 'By the mid-18th century the fortress grew into a township. Smithies, leather workshops and trading rows sprang up around the walls. Cossacks engaged in farming, beekeeping and hunting. The population reached several hundred.'
-                },
-                fact: {
-                    ru: 'В самом Красноуфимске металлургических заводов не было: железо везли с соседних демидовских и осокинских заводов, а красноуфимские кузнецы и кожевники славились изделиями на весь край.',
-                    en: 'There were no iron foundries in Krasnoufimsk itself: iron was supplied from neighboring Ural works, while local smiths and leather craftsmen supplied goods across the province.'
-                },
-                icon: '🪵',
-                mapTitle: { ru: 'Исторический центр Красноуфимска (ул. Советская)', en: 'Historic center of Krasnoufimsk (Sovetskaya St.)' },
-                address: { ru: 'ул. Советская — историческое ядро города', en: 'Sovetskaya St. — historic town core' },
-                mapQuery: 'Красноуфимский краеведческий музей'
             },
             {
                 lat: '56.606363', lon: '57.739570',
@@ -496,6 +515,7 @@
                     ru: 'Памятный знак Салавату Юлаеву установлен не на Дивьей горе, а на улице Салавата Юлаева. Его открыли 28 июня 2008 года; выбор места предание связывает с юртой Салавата 12 января 1774 года.',
                     en: 'The memorial marker to Salavat Yulaev is not on Divya Mountain but on Salavat Yulaev Street. It was unveiled on 28 June 2008; tradition links the site with Salavat’s yurt on 12 January 1774.'
                 },
+                photo: { src: 'images/epochs/kameshek.webp', w: 760, h: 545, author: { ru: 'Яна Старцева', en: 'Yana Startseva' }, year: 2016, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B5%D0%BF%D0%BE%D1%81%D1%82%D0%BD%D0%B0%D1%8F_%D0%B1%D0%B0%D1%88%D0%BD%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0_%D0%9F%D1%80%D0%BE%D0%BB%D0%B5%D1%82%D0%B0%D1%80%D1%81%D0%BA%D0%B0%D1%8F,_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA.jpg', alt: { ru: 'Камешек: здесь стояла дозорная башня крепости', en: 'Kameshek, where the fortress watchtower stood' }, caption: { ru: 'Камешек: здесь стояла дозорная башня крепости', en: 'Kameshek, where the fortress watchtower stood' } },
                 icon: '🐎',
                 mapTitle: { ru: 'Памятный знак Салавату Юлаеву', en: 'Memorial Marker to Salavat Yulaev' },
                 address: { ru: 'ул. Салавата Юлаева', en: 'Salavat Yulaev St.' },
@@ -515,6 +535,7 @@
                     ru: 'Образ сокола остаётся главным символом города с момента высочайшего утверждения герба Екатериной II в 1783 году, олицетворяя зоркость, благородство и свободу уральского края.',
                     en: 'The silver falcon has served as the city\'s proud official heraldic emblem since its imperial confirmation by Catherine II in 1783.'
                 },
+                photo: { src: 'images/epochs/gerb-1783.webp', w: 174, h: 215, year: 1783, license: 'PD', page: 'https://commons.wikimedia.org/wiki/File:Krasnoufimsk_COA_(Perm_Governorate)_(1783).png', plate: true, alt: { ru: 'Герб Красноуфимска, утверждённый в 1783 году', en: 'The coat of arms of Krasnoufimsk approved in 1783' }, caption: { ru: 'Герб Красноуфимска, утверждённый в 1783 году', en: 'The coat of arms of Krasnoufimsk approved in 1783' } },
                 icon: '🦅',
                 mapTitle: { ru: 'Центральная площадь и герб города', en: 'Central Square and Town Coat of Arms' },
                 address: { ru: 'пл. Ленина (сердце исторического Красноуфимска)', en: 'Lenina Sq. (historic town center)' },
@@ -535,6 +556,7 @@
                     ru: 'Собор строился на пожертвования горожан и уездного купечества. Сегодня это действующий православный храм и архитектурная доминанта исторического центра.',
                     en: 'The cathedral was built through donations of residents and local merchants. Today it is an active Orthodox church and the architectural dominant of the historic centre.'
                 },
+                photo: { src: 'images/epochs/sobor-1910.webp', w: 737, h: 1000, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: { ru: '1910-е', en: '1910s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178420', alt: { ru: 'Свято-Троицкий собор с колокольней и шпилем до революции', en: 'Holy Trinity Cathedral with its bell tower before the Revolution' }, caption: { ru: 'Свято-Троицкий собор до революции', en: 'Holy Trinity Cathedral before the Revolution' } },
                 icon: '⛪',
                 mapTitle: { ru: 'Свято-Троицкий собор', en: 'Holy Trinity Cathedral' },
                 address: { ru: 'ул. Куйбышева, д. 5', en: '5 Kuybysheva St.' },
@@ -557,9 +579,31 @@
                     ru: 'Краевед М. Н. Соколова отмечала, что точные сведения о самых ранних школах города ещё требуют изучения; открытие мужского двухклассного училища в 1842 году подтверждено архивными материалами.',
                     en: 'Local historian M. N. Sokolova noted that the town’s earliest schools require further research; archival records document the opening of the two-class boys’ school in 1842.'
                 },
+                photo: { src: 'images/epochs/gimnaziya.webp', w: 1000, h: 608, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: { ru: '1900-е', en: '1900s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178508', alt: { ru: 'Открытка: двухэтажная женская гимназия на берегу Уфы', en: 'A postcard: the two-storey girls’ school on the Ufa bank' }, caption: { ru: 'Женская гимназия на берегу Уфы, открытка', en: 'Girls’ gymnasium on the Ufa bank, a postcard' } },
                 icon: '📚',
                 mapTitle: { ru: 'Красноуфимск, исторический центр', en: 'Krasnoufimsk, historic center' },
                 address: { ru: 'ул. Советская — центр исторического Красноуфимска', en: 'Sovetskaya St. — historic center' }
+            },
+            {
+                lat: '56.618921', lon: '57.772353',
+                year: '1870',
+                tag: { ru: '• Земство', en: '• Zemstvo' },
+                badge: { ru: '⚖️ Земство • Местное самоуправление', en: '⚖️ Zemstvo • Local Self-Government' },
+                title: { ru: '1870 год — Уездное земство', en: '1870 — The District Zemstvo' },
+                desc: {
+                    ru: 'В 1870 году в Красноуфимске образовали уездное земство — выборный орган местного самоуправления. В том же году оно выкупило здание в центре города под земскую больницу. По инициативе земства 12 августа 1875 года открылось реальное училище.',
+                    en: 'In 1870 a district zemstvo, an elected body of local self-government, was formed in Krasnoufimsk. That same year it bought a building in the town centre for a zemstvo hospital. The Real School opened on 12 August 1875 on the zemstvo’s initiative.'
+                },
+                fact: {
+                    ru: 'У земства была своя почта. На марке 1908 года написано «Красноуфимская земская почта», номинал — две копейки.',
+                    en: 'The zemstvo ran its own post. A 1908 stamp reads “Krasnoufimsk Zemstvo Post” and has a face value of two kopecks.'
+                },
+                photo: { src: 'images/epochs/zemskaya-marka.webp', w: 480, h: 575, year: 1908, license: 'PD', page: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9_%D1%83%D0%B5%D0%B7%D0%B4_%E2%84%96_5_(1908_%D0%B3.).jpg', plate: true, alt: { ru: 'Марка Красноуфимской земской почты', en: 'A Krasnoufimsk Zemstvo Post stamp' }, caption: { ru: 'Марка Красноуфимской земской почты', en: 'A Krasnoufimsk Zemstvo Post stamp' } },
+                icon: '⚖️',
+                mapTitle: { ru: 'Здание земской управы, построено около 1911–1912 годов', en: 'Zemstvo Board building, built around 1911–1912' },
+                address: { ru: 'ул. Советская, 17', en: '17 Sovetskaya St.' },
+                directUrl: 'https://yandex.ru/maps/org/zdaniye_byvshey_zemskoy_upravy_gde_v_yanvare_1918_g_prokhodil_pervy_krasnoufimskiy_syezd_sovetov/2611628323/',
+                mapQuery: 'Советская улица, 17, Красноуфимск, Свердловская область'
             },
             {
                 lat: '56.621708', lon: '57.769677',
@@ -575,6 +619,7 @@
                     ru: 'При Соковнине развивались учебное хозяйство и практическая подготовка; с училищем также связаны имена агрономов Н. Л. Скалозубова и В. Н. Варгина.',
                     en: 'Under Sokovnin, the school developed a training farm and practical education. Agronomists N. L. Skalozubov and V. N. Vargin were also associated with the school.'
                 },
+                photo: { sight: 'uchilische', caption: { ru: 'Здание бывшего промышленного училища', en: 'The former industrial school building' } },
                 icon: '📖',
                 mapTitle: { ru: 'Бывшее промышленное училище (ул. Ленина, 79)', en: 'Former Industrial School (79 Lenina St.)' },
                 address: { ru: 'ул. Ленина, 79', en: '79 Lenina St.' },
@@ -595,6 +640,7 @@
                     ru: 'Наблюдения на Красноуфимской метеостанции ведутся с 1 июня 1924 года — более 100 лет.',
                     en: 'Observations at the Krasnoufimsk weather station have been recorded since 1 June 1924 — for more than 100 years.'
                 },
+                photo: { src: 'images/epochs/navodnenie-1914.webp', w: 1000, h: 639, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: 1914, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178545', alt: { ru: 'Жители у затопленной улицы, 1914 год', en: 'Townspeople by a flooded street, 1914' }, caption: { ru: 'Наводнение у городского сада', en: 'The flood by the town garden' } },
                 icon: '🌦️',
                 mapTitle: { ru: 'Метеостанция Красноуфимск', en: 'Krasnoufimsk Weather Station' },
                 address: { ru: 'ул. Кузнецова, 1', en: '1 Kuznetsova St.' },
@@ -614,6 +660,7 @@
                     ru: 'Больницу построили по павильонной системе — с большими окнами на юг для освещения палат и операционных, а рядом Мизеров заложил парк «Целитель» (1884 год, более тысячи деревьев) с аптекарским огородом. Парк сохранился до сих пор.',
                     en: 'The hospital was built on the pavilion principle, with large south-facing windows to light the wards and operating rooms, and Mizerov laid out the Tselitel Park beside it (1884, over a thousand trees) with an apothecary garden. The park survives to this day.'
                 },
+                photo: { sight: 'mizerov', caption: { ru: 'Здание земской больницы', en: 'The zemstvo hospital building' } },
                 icon: '🏥',
                 mapTitle: { ru: 'Земская больница Мизерова (ул. Свободы, 16)', en: 'Mizerov Zemstvo Hospital (16 Svobody St.)' },
                 address: { ru: 'ул. Свободы, 16 (комплекс земской больницы)', en: '16 Svobody St. (Zemstvo hospital complex)' },
@@ -621,7 +668,7 @@
                 mapQuery: 'Музей-филиал Красноуфимская земская больница'
             },
             {
-                lat: '56.614400', lon: '57.764590',
+                lat: '56.615363', lon: '57.772474',
                 year: '1890-е',
                 tag: { ru: '• Купеческий расцвет', en: '• Merchant Golden Age' },
                 badge: { ru: '🏪 Торговля • Каменная застройка', en: '🏪 Commerce • Stone Architecture' },
@@ -631,14 +678,57 @@
                     en: 'The late 19th century brought active urban building in Krasnoufimsk. Merchants—including the Shevelin brothers—and local entrepreneurs built brick mansions and revenue houses, while Sovetskaya Street (formerly Sobolevskaya) developed into the town’s commercial street.'
                 },
                 fact: {
-                    ru: 'Особняк земского врача Э. М. Сенкевича (ул. Мизерова, 50 / ул. Октября, 29) — исторический полукаменный особняк (каменный низ и деревянный верх). Красноуфимский краеведческий музей был основан в 1912 году земством и сегодня располагается по ул. Советская, 42.',
-                    en: 'The mansion of Zemstvo physician E. M. Senkevich (50 Mizerova St. / 29 Oktyabrya St.) is a historic half-stone mansion (stone ground floor and timber upper story). The Krasnoufimsk Museum of Local Lore was founded in 1912 by the Zemstvo and is located today at 42 Sovetskaya St.'
+                    ru: 'Особняк земского врача Э. М. Сенкевича (ул. Мизерова, 50 / ул. Октября, 29) — исторический полукаменный особняк (каменный низ и деревянный верх).',
+                    en: 'The mansion of Zemstvo physician E. M. Senkevich (50 Mizerova St. / 29 Oktyabrya St.) is a historic half-stone mansion (stone ground floor and timber upper story).'
                 },
+                photo: { src: 'images/epochs/gostinye-ryady.webp', w: 1000, h: 603, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: { ru: '1900-е', en: '1900s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178469', alt: { ru: 'Длинный каменный гостиный двор с галереей на столбах', en: 'A long trading arcade with a pillared gallery' }, caption: { ru: 'Гостиные ряды', en: 'The trading arcade' } },
                 icon: '🏪',
-                mapTitle: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Museum of Local Lore (42 Sovetskaya St.)' },
-                address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Museum of Local Lore)' },
+                directUrl: 'https://yandex.ru/maps/org/dokhodny_dom_k_a_shevelina/4323362804/',
+                mapTitle: { ru: 'Доходный дом К. А. Шевелина', en: 'K. A. Shevelin Revenue House' },
+                address: { ru: 'ул. Рогозинниковых, 35', en: '35 Rogozinnikovykh St.' },
+                mapQuery: 'Красноуфимск Рогозинниковых 35'
+            },
+            {
+                lat: '56.618024', lon: '57.761235',
+                year: '1899',
+                tag: { ru: '• Геликоприон', en: '• Helicoprion' },
+                badge: { ru: '🦈 Палеонтология • Мировая наука', en: '🦈 Palaeontology • World Science' },
+                title: { ru: '1899 год — Геликоприон с Дивьей горы', en: '1899 — The Helicoprion of Divya Mountain' },
+                desc: {
+                    ru: 'Инспектор народных училищ А. Г. Бессонов нашёл в карьере на склоне Дивьей горы окаменевшую зубную спираль. Весной 1898 года он отправил фотографии и образец геологу А. П. Карпинскому. В 1899 году Карпинский описал находку как новый род древних рыб и назвал вид в честь Бессонова: Helicoprion bessonowi.',
+                    en: 'School inspector A. G. Bessonov found a fossil tooth whorl in a quarry on the slope of Divya Mountain. In spring 1898 he sent photographs and a specimen to the geologist A. P. Karpinsky. In 1899 Karpinsky described the find as a new genus of ancient fish and named the species after Bessonov: Helicoprion bessonowi.'
+                },
+                fact: {
+                    ru: 'Находкам около 290 миллионов лет. Пять подлинных зубных спиралей можно увидеть в краеведческом музее.',
+                    en: 'The finds are about 290 million years old. Five genuine tooth whorls are on display at the Museum of Local Lore.'
+                },
+                photo: { src: 'images/epochs/gelikoprion.webp', w: 760, h: 517, author: 'Ghedo', year: 2019, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Helicoprion_bessonovi_-_Perm_inf_Urali.jpg', alt: { ru: 'Зубная спираль геликоприона с Урала', en: 'A Helicoprion tooth whorl from the Urals' }, caption: { ru: 'Зубная спираль геликоприона с Урала', en: 'A Helicoprion tooth whorl from the Urals' } },
+                icon: '🦈',
+                mapTitle: { ru: 'Дивья гора — место находки', en: 'Divya Mountain, where it was found' },
+                address: { ru: 'Дивья гора, Красноуфимск', en: 'Divya Mountain, Krasnoufimsk' },
+                directUrl: 'https://yandex.ru/maps/org/gora_divya/224956940977/',
+                mapQuery: 'Гора Дивья, Красноуфимск'
+            },
+            {
+                lat: '56.614400', lon: '57.764590',
+                year: '1912',
+                tag: { ru: '• Музей', en: '• Museum' },
+                badge: { ru: '🏛️ Краеведение • Земские учителя', en: '🏛️ Local History • Zemstvo Teachers' },
+                title: { ru: '1912 год — Краеведческий музей', en: '1912 — The Museum of Local Lore' },
+                desc: {
+                    ru: 'Музей основало земство по инициативе земских учителей. Он открылся в одной из комнат кирпичного здания земской управы. Потом музей несколько раз переезжал: в 1919 году — в дом И. А. Шевелина, в 1930-е годы — в храм Александра Невского. С 1998 года он работает на улице Советской, 42.',
+                    en: 'The zemstvo founded the museum on the initiative of its teachers. It opened in one room of the brick Zemstvo Board building. The museum later moved several times: to I. A. Shevelin’s house in 1919 and to the Alexander Nevsky Church in the 1930s. Since 1998 it has been at 42 Sovetskaya Street.'
+                },
+                fact: {
+                    ru: 'Кроме зубных спиралей геликоприона, в музее хранятся череп шерстистого носорога и бивни мамонта.',
+                    en: 'Besides the Helicoprion tooth whorls, the museum keeps a woolly rhinoceros skull and mammoth tusks.'
+                },
+                photo: { src: 'images/epochs/zemskaya-uprava.webp', w: 1000, h: 648, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: { ru: '1910-е', en: '1910s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/384090', alt: { ru: 'Кирпичное здание земской управы на старой открытке', en: 'The brick zemstvo building on an old postcard' }, caption: { ru: 'Земская управа: здесь открылся музей', en: 'The zemstvo building where the museum opened' } },
+                icon: '🏛️',
+                mapTitle: { ru: 'Красноуфимский краеведческий музей', en: 'Krasnoufimsk Museum of Local Lore' },
+                address: { ru: 'ул. Советская, 42', en: '42 Sovetskaya St.' },
                 directUrl: 'https://yandex.ru/maps/org/krasnoufimskiy_krayevedcheskiy_muzey/1023339938/',
-                mapQuery: 'Красноуфимск музей Советская 42'
+                mapQuery: 'Красноуфимский краеведческий музей'
             },
             {
                 lat: '56.616235', lon: '57.772993',
@@ -654,6 +744,7 @@
                     ru: 'Церковь освящена в честь покровителя русского воинства Александра Невского — символично: в том же году началась Первая мировая война, и прихожане уходили на фронт.',
                     en: 'The church was consecrated to Alexander Nevsky, patron of the Russian army — symbolically, the Great War began that same year, and parishioners left for the front.'
                 },
+                photo: { src: 'images/epochs/nevskiy-1913.webp', w: 1000, h: 983, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: 1913, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178438', alt: { ru: 'Храм Александра Невского в строительных лесах', en: 'Alexander Nevsky Church in scaffolding' }, caption: { ru: 'Храм Александра Невского в лесах', en: 'Alexander Nevsky Church under construction' } },
                 icon: '⛪',
                 mapTitle: { ru: 'Церковь Александра Невского', en: 'Alexander Nevsky Church' },
                 address: { ru: 'ул. Мизерова, 88', en: '88 Mizerova St.' },
@@ -674,6 +765,7 @@
                     ru: 'Рябиновский и Пудлинговский виадуки — железобетонные арочные мосты. Их проектировали инженеры-мостовики, а не архитектурная мастерская А. В. Щусева.',
                     en: 'The Ryabinovsky and Pudlingovsky viaducts are reinforced-concrete arched bridges designed by bridge engineers, not by A. V. Shchusev’s architectural workshop.'
                 },
+                photo: { src: 'images/epochs/pervyy-poezd.webp', w: 768, h: 524, author: { ru: 'автор неизвестен', en: 'unknown author' }, year: { ru: '1910-е', en: '1910s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1258748', alt: { ru: 'Дети и железнодорожники на паровозе', en: 'Children and railwaymen on a steam locomotive' }, caption: { ru: 'Первый поезд в Красноуфимске', en: 'The first train in Krasnoufimsk' } },
                 icon: '🚂',
                 mapTitle: { ru: 'Железнодорожный вокзал Красноуфимск', en: 'Krasnoufimsk Railway Station' },
                 address: { ru: 'ул. Станционная, 11', en: '11 Stantsionnaya St.' },
@@ -694,6 +786,7 @@
                     ru: 'В Гражданскую войну через Красноуфимск прошли тысячи солдат с обеих сторон. В начале июля 1919 года город заняли красные; отступая по железной дороге, белые разрушали построенное, и зимой 1920 года линию начали восстанавливать.',
                     en: 'Thousands of soldiers from both sides passed through Krasnoufimsk. The Reds took the town in early July 1919; the Whites destroyed parts of the railway as they retreated along it, and restoration began in the winter of 1920.'
                 },
+                photo: { src: 'images/epochs/obelisk.webp', w: 760, h: 647, author: 'Anna Kudryavtseva', year: 2018, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%91%D1%80%D0%B0%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D0%BC%D0%BE%D0%B3%D0%B8%D0%BB%D0%B0_%D0%B1%D0%BE%D1%80%D1%86%D0%BE%D0%B2_%D0%B7%D0%B0_%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B9_%D0%B2%D0%BB%D0%B0%D1%81%D1%82%D0%B8_(1).jpg', alt: { ru: 'Братская могила борцов за установление Советской власти и героев Гражданской войны', en: 'The mass grave of fighters for Soviet power and heroes of the Civil War' }, caption: { ru: 'Братская могила борцов за установление Советской власти и героев Гражданской войны', en: 'The mass grave of fighters for Soviet power and heroes of the Civil War' } },
                 icon: '⚔️',
                 mapTitle: { ru: 'Исторический центр Красноуфимска', en: 'Historic center of Krasnoufimsk' },
                 address: { ru: 'ул. Советская / пл. Ленина', en: 'Sovetskaya St. / Lenina Sq.' },
@@ -708,8 +801,8 @@
                 badge: { ru: '🏭 Индустриализация • Коллективизация', en: '🏭 Industrialization • Collectivization' },
                 title: { ru: '1930-е годы — Советская перестройка города', en: '1930s — Soviet Transformation of the City' },
                 desc: {
-                    ru: 'В годы первых пятилеток Красноуфимск преобразился. Открылись педагогическое училище, промышленные предприятия, первый кинотеатр и радиоузел. Купеческие особняки были национализированы. Церкви закрыты. На месте старых рынков разбили парки. Коллективизация изменила деревенскую жизнь всего района.',
-                    en: 'During the first Five-Year Plans Krasnoufimsk transformed. A teachers\' college, industrial enterprises, a cinema and radio station opened. Merchant mansions were nationalized, churches closed, parks replaced old markets. Collectivization reshaped rural life across the district.'
+                    ru: 'В годы первых пятилеток Красноуфимск преобразился. Открылись педагогическое училище, промышленные предприятия, первый кинотеатр и радиоузел. Купеческие особняки были национализированы. Закрыты Свято-Троицкий собор и церковь Александра Невского. На месте старых рынков разбили парки. Коллективизация изменила деревенскую жизнь всего района.',
+                    en: 'During the first Five-Year Plans Krasnoufimsk transformed. A teachers\' college, industrial enterprises, a cinema and radio station opened. Merchant mansions were nationalized, Holy Trinity Cathedral and the Alexander Nevsky Church were closed, and parks replaced old markets. Collectivization reshaped rural life across the district.'
                 },
                 fact: {
                     ru: 'В 1930-х годах Свято-Троицкий собор был закрыт и использовался как склад и цех. Приход собора был вновь официально зарегистрирован в 2001 году, после чего началось постепенное возрождение храма.',
@@ -719,6 +812,25 @@
                 mapTitle: { ru: 'Парк культуры и отдыха им. Блюхера', en: 'Blukher Culture and Recreation Park' },
                 address: { ru: 'ул. Советская, Парк культуры и отдыха им. Блюхера', en: 'Sovetskaya St., Blukher Culture and Recreation Park' },
                 mapQuery: 'Красноуфимск Парк культуры и отдыха имени Блюхера'
+            },
+            {
+                lat: '56.638961', lon: '57.732145',
+                year: '1933',
+                tag: { ru: '• Наука', en: '• Science' },
+                badge: { ru: '🌾 Аграрная наука • Селекция Урала', en: '🌾 Agrarian Science • Ural Breeding' },
+                title: { ru: '1933 год — Красноуфимская селекционная станция', en: '1933 — Krasnoufimsk Breeding Station' },
+                desc: {
+                    ru: 'Красноуфимская селекционная станция была создана в 1933 году на базе учебного хозяйства реального училища. С 1956 года она входила в состав Уральского НИИ сельского хозяйства. Здесь вывели более 50 сортов сельскохозяйственных культур для условий Урала.',
+                    en: 'Krasnoufimsk Breeding Station was established in 1933 on the Real School training farm. From 1956 it was part of the Ural agricultural research institute, and it has bred more than 50 crop varieties suited to the Urals.'
+                },
+                fact: {
+                    ru: 'На станции работали с зерновыми, горохом и клевером. В 1968 году на испытания передали сорт яровой пшеницы «Красноуфимская 68».',
+                    en: 'The station worked with cereals, peas and clover. In 1968 the spring wheat variety Krasnoufimskaya 68 was submitted for testing.'
+                },
+                icon: '🌾',
+                mapTitle: { ru: 'Красноуфимская селекционная станция', en: 'Krasnoufimsk Breeding Station' },
+                address: { ru: 'ул. Селекционная, д. 8', en: '8 Selektsionnaya St.' },
+                mapQuery: 'Красноуфимск Селекционная станция'
             },
             {
                 lat: '56.621350', lon: '57.773858',
@@ -739,25 +851,6 @@
                 address: { ru: 'у Свято-Троицкого собора, ул. Куйбышева, 5', en: 'by Holy Trinity Cathedral, 5 Kuybysheva St.' },
                 directUrl: 'https://yandex.ru/maps/org/alleya_pamyati/75796278043/',
                 mapQuery: 'Красноуфимск Аллея Памяти Вечный огонь'
-            },
-            {
-                lat: '56.638961', lon: '57.732145',
-                year: '1960-е',
-                tag: { ru: '• Наука', en: '• Science' },
-                badge: { ru: '🌾 Аграрная наука • Селекция Урала', en: '🌾 Agrarian Science • Ural Breeding' },
-                title: { ru: '1960-е годы — Красноуфимская селекционная станция', en: '1960s — Krasnoufimsk Agricultural Research Station' },
-                desc: {
-                    ru: 'Красноуфимская селекционная станция была создана в 1933 году на базе учебного хозяйства реального училища. С 1956 года она входила в состав Уральского НИИ сельского хозяйства. Здесь выводили сорта сельскохозяйственных культур для условий Урала.',
-                    en: 'Krasnoufimsk Breeding Station was established in 1933 on the Real School training farm. From 1956 it was part of the Ural agricultural research institute, developing crop varieties suited to the Urals.'
-                },
-                fact: {
-                    ru: 'На станции работали с зерновыми, горохом и клевером. В 1968 году на испытания передали сорт яровой пшеницы «Красноуфимская 68».',
-                    en: 'The station worked with cereals, peas and clover. In 1968 the spring wheat variety Krasnoufimskaya 68 was submitted for testing.'
-                },
-                icon: '🌾',
-                mapTitle: { ru: 'Красноуфимская селекционная станция', en: 'Krasnoufimsk Breeding Station' },
-                address: { ru: 'ул. Селекционная, д. 8', en: '8 Selektsionnaya St.' },
-                mapQuery: 'Красноуфимск Селекционная станция'
             },
             {
                 lat: '56.622143', lon: '57.775834',
@@ -792,6 +885,7 @@
                     ru: 'В 1990-е годы в Красноуфимске была восстановлена казачья традиция: основано Красноуфимское казачье общество, возродившее связь с историей города-крепости 1736 года.',
                     en: 'In the 1990s the Cossack tradition was revived: the Krasnoufimsk Cossack Society was founded, restoring the link to the fortress city\'s 1736 history.'
                 },
+                photo: { src: 'images/epochs/sobor-noch.webp', w: 900, h: 1200, own: true, year: 2025, alt: { ru: 'Свято-Троицкий собор с подсветкой зимней ночью', en: 'Holy Trinity Cathedral lit up on a winter night' }, caption: { ru: 'Свято-Троицкий собор в новогоднюю ночь', en: 'Holy Trinity Cathedral on New Year’s Eve' } },
                 icon: '🆕',
                 mapTitle: { ru: 'Свято-Троицкий собор (возвращён общине)', en: 'Holy Trinity Cathedral (returned to community)' },
                 address: { ru: 'ул. Куйбышева, 5', en: '5 Kuybysheva St.' },
@@ -812,6 +906,7 @@
                     ru: 'В августе 2002 года был утверждён герб Красноуфимского района (Государственный геральдический регистр № 1029), продолживший историческую символику: на нём серебряный сокол, но в червлёном (красном) поле; купеческое и природное наследие стало основой туристической привлекательности города.',
                     en: 'In August 2002 the Krasnoufimsk District coat of arms (State Heraldic Register No. 1029) was adopted, continuing the historic silver-falcon heraldry, but on a red field; the town’s merchant architecture and natural landmarks form the core of its appeal for visitors from across the Urals.'
                 },
+                photo: { src: 'images/epochs/vokzal-2001.webp', w: 760, h: 512, author: { ru: 'Институт экономики и управления в промышленности', en: 'Institute of Economics and Management in Industry' }, year: 2001, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Krasnoufimsk_rail_station_(WR).tif', alt: { ru: 'Вокзал Красноуфимска в 2001 году', en: 'Krasnoufimsk railway station in 2001' }, caption: { ru: 'Вокзал в 2001 году', en: 'The railway station in 2001' } },
                 icon: '🔨',
                 mapTitle: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Museum of Local Lore (42 Sovetskaya St.)' },
                 address: { ru: 'ул. Советская, 42 (Краеведческий музей)', en: '42 Sovetskaya St. (Museum of Local Lore)' },
@@ -820,19 +915,20 @@
             },
             {
                 lat: '56.622143', lon: '57.775834',
-                year: '2016',
-                tag: { ru: '• 280 лет', en: '• 280 years' },
-                badge: { ru: '🎂 Юбилей • 280-летие города', en: '🎂 Anniversary • 280th City Birthday' },
-                title: { ru: '2016 год — 280-летие Красноуфимска', en: '2016 — 280th Anniversary of Krasnoufimsk' },
+                year: '2025',
+                tag: { ru: '• Новая дорога', en: '• New Road' },
+                badge: { ru: '🛣️ Трасса М-12 «Восток» • Красный Яр', en: '🛣️ M-12 Vostok Highway • Krasny Yar' },
+                title: { ru: '2025 год — Трасса М-12 и новая набережная', en: '2025 — The M-12 Highway and the New Embankment' },
                 desc: {
-                    ru: 'В 2016 году Красноуфимск отметил своё 280-летие. Масштабное преображение нижнего уровня набережной пришлось на 2020-е годы: проект «Красный Яр» победил во Всероссийском конкурсе лучших проектов создания комфортной городской среды, работы начались в 2025 году и по состоянию на октябрь 2026 года продолжаются. Доступность отдельных участков перед визитом лучше уточнять.',
-                    en: 'In 2016 Krasnoufimsk celebrated its 280th anniversary. The large-scale transformation of the lower embankment came in the 2020s: the Krasny Yar project won the All-Russian competition for comfortable urban-environment projects, work began in 2025 and was still under way in October 2026. Check which sections are open before visiting.'
+                    ru: '16 июля 2025 года открыли участок трассы М-12 «Восток» от Дюртюлей до Ачита длиной 275 км. Больше 40 км дороги проходят через Красноуфимский и Ачитский округа. В том же году начали благоустраивать нижний уровень набережной Уфы по проекту «Красный Яр», который победил во Всероссийском конкурсе в 2024 году. В октябре 2026 года работы ещё шли.',
+                    en: 'On 16 July 2025 the 275 km Dyurtyuli–Achit section of the M-12 Vostok highway opened. More than 40 km of it run through the Krasnoufimsk and Achit districts. The same year work began on the lower Ufa embankment under the Krasny Yar project, which had won a national competition in 2024. Work was still under way in October 2026.'
                 },
                 fact: {
-                    ru: 'Главная смотровая точка города — Дивья гора: с неё открывается панорама на излучину Уфы и исторический центр.',
-                    en: 'Divya Mountain is the town’s main viewpoint, overlooking the Ufa River bend and the historic centre.'
+                    ru: 'На нижнюю набережную город получил 220 млн рублей. По проекту там появятся смотровая площадка, литературный сквер, пирс и спортивные площадки.',
+                    en: 'The town received 220 million roubles for the lower embankment. The plans include a viewing platform, a literary garden, a pier and sports grounds.'
                 },
-                icon: '🎂',
+                photo: { src: 'images/epochs/reka-ufa.webp', w: 760, h: 541, author: { ru: 'Наталья Захарова', en: 'Natalya Zakharova' }, year: 2015, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D0%BA%D0%B0_%D0%A3%D1%84%D0%B0_%D1%83_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%B0.jpg', alt: { ru: 'Река Уфа у Красноуфимска', en: 'The Ufa River near Krasnoufimsk' }, caption: { ru: 'Река Уфа у Красноуфимска', en: 'The Ufa River near Krasnoufimsk' } },
+                icon: '🛣️',
                 mapTitle: { ru: 'Набережная «Красный Яр»', en: 'Krasny Yar Embankment' },
                 address: { ru: 'Набережная «Красный Яр» (ул. Труда)', en: 'Krasny Yar Embankment (Truda St.)' },
                 mapQuery: 'Красноуфимск улица Советская 1'
@@ -852,6 +948,7 @@
                     ru: 'За 290 лет Красноуфимск дал стране выдающихся агрономов, врачей, военных и деятелей культуры. Город-крепость стал городом-садом, хранящим память обо всех своих жителях.',
                     en: 'Over 290 years Krasnoufimsk gave Russia outstanding agronomists, doctors, military figures and cultural leaders. The fortress city became a garden city preserving the memory of all its people.'
                 },
+                photo: { src: 'images/epochs/staryy-gorod.webp', w: 1000, h: 585, own: true, year: 2025, alt: { ru: 'Улица со старыми домами ведёт к Свято-Троицкому собору', en: 'A street of old houses leading to Holy Trinity Cathedral' }, caption: { ru: 'Старые дома и Свято-Троицкий собор', en: 'Old houses and Holy Trinity Cathedral' } },
                 icon: '🎊',
                 mapTitle: { ru: 'Красноуфимск — центр города', en: 'Krasnoufimsk — city center' },
                 address: { ru: 'пл. Ленина, Красноуфимск (290 лет с 1736 года)', en: 'Lenina Sq., Krasnoufimsk (290 years since 1736)' },
@@ -869,6 +966,7 @@
                 siteLabel: { ru: 'Мемориальная доска', en: 'Memorial plaque' },
                 registryId: '661710757830005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757830005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757830005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Казачья изба', en: 'Cossack Hut' },
                 title: { ru: 'Казачья изба: колыбель крепости', en: 'Cossack Log Hut: Cradle of the Fortress' },
                 desc: { ru: 'Подлинный памятник деревянного зодчества эпохи основания города. На фасаде — официальная мемориальная доска «Первая казачья изба XVIII век». Сруб из уральской лиственницы (брёвна диаметром 35–40 см, рубка «в обло») — по местному преданию, без единого гвоздя. Её считают одной из старейших сохранившихся построек города.', en: 'An authentic log architecture monument from the fortress era. A historic plaque reads "First Cossack Hut of the 18th Century". Built from Ural larch (logs 35–40 cm thick, notched joints) — by local tradition, without a single nail. It is regarded as one of the oldest surviving buildings in town.' },
                 fact: { ru: 'На фасаде сохранена историческая табличка с QR-кодом, где изба названа первой казачьей избой Красноуфимска.', en: 'A historic QR plaque on the façade calls it Krasnoufimsk’s first Cossack hut.' },
@@ -883,10 +981,11 @@
                 siteLabel: { ru: 'Архитектурная доминанта станции', en: 'Architectural landmark of the station' },
                 registryId: '661710757820005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757820005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757820005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Вокзал', en: 'Railway Station' },
                 title: { ru: 'Вокзал Красноуфимска (мастерская А. В. Щусева)', en: 'Krasnoufimsk Station (Shchusev Workshop)' },
                 desc: { ru: 'Памятник архитектуры начала XX века, возведённый по проекту архитектурной мастерской академика А. В. Щусева — создателя Казанского вокзала в Москве. Построен в 1915 году для Казанбургской магистрали. Торжественные барочные фронтоны, арочные окна, высокие своды. Неподалёку, у локомотивного депо (ул. Угольная / Сухобского), установлен исторический паровоз-памятник «Лебедянка» (Л-1699).', en: 'An architectural landmark of the early 20th century designed by the workshop of academician Alexey Shchusev, built in 1915 for the Kazan–Yekaterinburg railway. Features Petrine Baroque pediments, grand arched windows, and nearby at the locomotive depot (Ugolnaya/Sukhobskogo St.), an authentic L-1699 steam locomotive monument.' },
                 fact: { ru: 'Мастерская Щусева разрабатывала ансамбль станций Казанбургской дороги, и Красноуфимский вокзал стал одним из красивейших на Урале. Первый паровоз пришёл в 1916 году, а станция открыта для движения в 1919-м. Сегодня станция относится к Ижевскому региону Горьковской железной дороги и расположена на казанском ходу Транссиба.', en: 'Shchusev’s workshop designed station ensembles for the Kazanburg line, making Krasnoufimsk station a crown jewel of Ural architecture. The first locomotive arrived in 1916 and the station opened to traffic in 1919. Today it belongs to the Izhevsk region of the Gorky Railway on the Kazan route of the Trans-Siberian.' },
-                photo: { w: 1000, h: 750, author: 'Александр Галаган', year: 2026, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA._%D0%96%D0%B5%D0%BB%D0%B5%D0%B7%D0%BD%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D1%8B%D0%B9_%D0%B2%D0%BE%D0%BA%D0%B7%D0%B0%D0%BB._2.jpg', alt: { ru: 'Вокзал Красноуфимска: белое здание с куполом, перед ним площадь с клумбой', en: 'Krasnoufimsk station: a white domed building behind a square with a flower bed' } },
+                photo: { w: 1000, h: 666, own: true, year: 2025, alt: { ru: 'Вокзал Красноуфимска летом, перед ним круглая клумба', en: 'Krasnoufimsk railway station in summer with a round flower bed' } },
                 address: { ru: 'ул. Станционная, 11', en: '11 Stantsionnaya St.' },
                 queryRu: 'Здание железнодорожного вокзала по плану архитектора А. В. Щусева, Красноуфимск', queryEn: 'Krasnoufimsk railway station Stantsionnaya 11'
             },
@@ -896,6 +995,7 @@
                 lat: '56.614400', lon: '57.764590',
                 style: { ru: 'Советский модернизм (здание Дома быта «Урал»)', en: 'Soviet modernism (former Ural service building)' },
                 siteLabel: { ru: 'Главный музей города • Музейный фонд РФ', en: 'Primary City Museum • State Museum Registry' },
+                short: { ru: 'Краеведческий музей', en: 'Museum of Local Lore' },
                 title: { ru: 'Краеведческий музей (ул. Советская, 42)', en: 'Museum of Local Lore (42 Sovetskaya St.)' },
                 desc: { ru: 'Музей основан земством в 1912 году; с 1998 года располагается в трёхэтажном кирпичном здании бывшего Дома быта «Урал». Хранит богатейшую палеонтологическую и историческую коллекцию: череп шерстистого носорога, бивни мамонта и пять подлинных зубных спиралей акулы-геликоприона возрастом около 290 млн лет (типовая коллекция А. Г. Бессонова № 1865 хранится в ЦНИГР им. Ф. Н. Чернышёва в Санкт-Петербурге).', en: 'Founded by the Zemstvo in 1912; since 1998 housed in the former Ural service building. Preserves rich paleontological and historic collections: woolly rhino skull, mammoth tusks, and five authentic Helicoprion shark tooth whorls about 290 million years old (the type collection No. 1865 is kept at the Chernyshev Central Geological Research Museum in St Petersburg).' },
                 fact: { ru: 'Зубные спирали геликоприона, переданные А. Г. Бессоновым А. П. Карпинскому в 1898 году, стали мировой научной сенсацией.', en: 'The Helicoprion tooth whorls passed by A. G. Bessonov to A. P. Karpinsky in 1898 became a worldwide scientific sensation.' },
@@ -909,10 +1009,11 @@
                 siteLabel: { ru: 'Историческое учебное здание', en: 'Historic school building' },
                 registryId: '661710757840005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757840005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757840005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Реальное училище', en: 'Real School' },
                 title: { ru: 'Бывшее реальное (промышленное) училище', en: 'Former Real (Industrial) School' },
                 desc: { ru: 'Реальное училище открылось в 1875 году; сначала занятия проходили во временном помещении. Здание на улице Ленина, 79 строили с 1875 года, а к 1881 году возвели часть запланированного корпуса. С 1880 года при директоре Н. А. Соковнине преподавали сельскохозяйственные и технические науки. В 1889 году училище преобразовали в промышленное, его директором стал И. И. Барсуков. В 1893–1899 годах здесь учился будущий маршал Б. М. Шапошников.', en: 'The Real School opened in temporary premises in 1875. Construction of the building at 79 Lenina Street began that year; part of the planned building was completed by 1881. Agricultural and technical subjects were taught from 1880 under N. A. Sokovnin. In 1889 it became an industrial school under I. I. Barsukov. Future marshal B. M. Shaposhnikov studied here in 1893–1899.' },
                 fact: { ru: 'Современная организация аграрного колледжа имеет адрес ул. Пролетарская, 62, но исторический корпус училища находится на ул. Ленина, 79 — при построении маршрута нужен именно этот адрес.', en: 'The modern Agrarian College organisation is addressed at 62 Proletarskaya St., but the historic school building is at 79 Lenina St.—use that address for directions.' },
-                photo: { w: 1000, h: 617, author: 'Toshishiro', year: 2026, license: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D0%B1%D1%8B%D0%B2%D1%88%D0%B5%D0%B3%D0%BE_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE_%D1%83%D1%87%D0%B8%D0%BB%D0%B8%D1%89%D0%B0.jpg', alt: { ru: 'Двухэтажное кирпичное здание бывшего промышленного училища', en: 'The two-storey brick building of the former industrial school' } },
+                photo: { w: 1000, h: 753, author: 'Toshishiro', year: 2026, license: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D0%B1%D1%8B%D0%B2%D1%88%D0%B5%D0%B3%D0%BE_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE_%D1%83%D1%87%D0%B8%D0%BB%D0%B8%D1%89%D0%B0_2.jpg', alt: { ru: 'Двухэтажное кирпичное здание бывшего промышленного училища', en: 'The two-storey brick building of the former industrial school' } },
                 address: { ru: 'ул. Ленина, д. 79', en: '79 Lenina St.' },
                 queryRu: 'Здание бывшего красноуфимского промышленного училища, где работали агрономы Н.А. Соковнин, Н.Л. Скалозубов, В.Н. Варгин, Красноуфимск', queryEn: 'Krasnoufimsk 79 Lenina former industrial school'
             },
@@ -923,6 +1024,7 @@
                 siteLabel: { ru: 'Памятник купеческого зодчества', en: 'Merchant Architectural Monument' },
                 registryId: '661710757950005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757950005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757950005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Дом К. А. Шевелина', en: 'K. A. Shevelin House' },
                 title: { ru: 'Доходный дом К. А. Шевелина', en: 'K. A. Shevelin Revenue House' },
                 desc: { ru: 'Двухэтажный кирпичный доходный дом К. А. Шевелина на ул. Рогозинниковых, 35 — образец жилой и коммерческой застройки уездного Красноуфимска конца XIX века.', en: 'The two-storey brick revenue house of K. A. Shevelin at 35 Rogozinnikovykh St. is an example of late-19th-century residential and commercial building in district-town Krasnoufimsk.' },
                 fact: { ru: 'На месте ориентируйтесь на адрес ул. Рогозинниковых, 35: в открытых источниках здание называют именно доходным домом К. А. Шевелина.', en: 'Use 35 Rogozinnikovykh St. for directions: open sources identify the building specifically as K. A. Shevelin\'s revenue house.' },
@@ -931,15 +1033,32 @@
                 queryRu: 'Красноуфимск Рогозинниковых 35', queryEn: 'Krasnoufimsk Rogozinnikovykh 35'
             },
             {
+                id: 'dom-senkevicha', lat: '56.619314', lon: '57.765335', hasMapMark: true, cat: 'architecture', icon: '🩺', year: '2-я пол. XIX в.',
+                style: { ru: 'Полукаменный городской дом', en: 'Half-Stone Town House' },
+                siteLabel: { ru: 'Частная клиника до 1918 года', en: 'Private Clinic until 1918' },
+                registryId: '661710757910005',
+                legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757910005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757910005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Дом врача Сенкевича', en: 'Dr Senkevich House' },
+                title: { ru: 'Дом врача Э. М. Сенкевича', en: 'House of Dr E. M. Senkevich' },
+                desc: { ru: 'Дом на углу улиц Октября и Мизерова построили во второй половине XIX века: низ каменный, верх деревянный. До 1918 года врач Э. М. Сенкевич держал здесь частную клинику со стационаром.', en: 'The house on the corner of Oktyabrya and Mizerova streets was built in the second half of the 19th century, with a stone lower floor and a wooden upper one. Until 1918 Dr E. M. Senkevich ran a private clinic with an inpatient ward here.' },
+                fact: { ru: 'Летом 1918 года в доме был штаб красногвардейского отряда Я. С. Анфалова. Об этом напоминает мемориальная доска.', en: 'In summer 1918 the house was the headquarters of Ya. S. Anfalov’s Red Guard detachment. A memorial plaque marks this.' },
+                photo: { w: 1000, h: 670, author: 'Toshishiro', year: 2026, license: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%B2%D1%80%D0%B0%D1%87%D0%B0_%D0%AD.%D0%9C._%D0%A1%D0%B5%D0%BD%D0%BA%D0%B5%D0%B2%D0%B8%D1%87%D0%B0_(%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA).jpg', alt: { ru: 'Угловой дом: каменный низ, деревянный верх', en: 'A corner house with a stone lower floor and a wooden upper one' } },
+                directUrl: 'https://yandex.ru/maps/org/dom_vracha_senkevicha_gde_letom_1918_goda_razmeshchalsya_shtab_krasnoufimskogo_krasnogvardeyskogo_otryada_pod_komandovaniyem_ya_s_anfalova/110887909860/',
+                address: { ru: 'ул. Октября, 29 / ул. Мизерова, 50', en: '29 Oktyabrya St. / 50 Mizerova St.' },
+                queryRu: 'Красноуфимск улица Октября 29', queryEn: 'Krasnoufimsk Oktyabrya street 29'
+            },
+            {
                 id: 'sobor', hasMapMark: true, cat: 'architecture', icon: '⛪', year: '1804 г.',
                 directUrl: 'https://yandex.ru/maps/org/sobor_troitsy_zhivonachalnoy_v_krasnoufimske/1031307372/',
                 lat: '56.621297', lon: '57.773395',
                 style: { ru: 'Переходный от барокко к классицизму', en: 'Transitional Baroque-to-Classicism' },
                 siteLabel: { ru: 'Действующий собор', en: 'Active cathedral' },
                 legalStatus: { ru: 'Историческое культовое здание; актуальные охранные реквизиты уточняйте в ЕГРОКН', en: 'Historic religious building; verify current protection details in the state register' },
+                short: { ru: 'Троицкий собор', en: 'Trinity Cathedral' },
                 title: { ru: 'Свято-Троицкий собор', en: 'Holy Trinity Cathedral' },
-                desc: { ru: 'Исторический собор переходного от барокко к классицизму стиля был построен к 1804 году. В прошлом его силуэт дополняла высокая ярусная колокольня; в советское время храм перестроили, а колокольню и купол утратили. Никольский престол освящён в 1804 году, главный Троицкий — в 1837 году. Сегодня храм действует и восстанавливается.', en: 'The historic Baroque-to-Classicism cathedral was built by 1804. Its former appearance included a tall tiered bell tower; the building was altered in Soviet times and the historic bell tower and dome were lost. The St Nicholas altar was consecrated in 1804 and the main Holy Trinity altar in 1837. Today it is an active church undergoing restoration.' },
+                desc: { ru: 'Исторический собор переходного от барокко к классицизму стиля был построен к 1804 году. В прошлом его силуэт дополняла высокая ярусная колокольня; в 1950-е годы купол и ярусы колокольни разобрали, а здание перестроили. Никольский престол освящён в 1804 году, главный Троицкий — в 1837 году. Сегодня купол и колокольня со шпилем стоят снова, храм действует.', en: 'The historic Baroque-to-Classicism cathedral was built by 1804. Its former appearance included a tall tiered bell tower; in the 1950s the dome and the bell tower tiers were taken down and the building was altered. The St Nicholas altar was consecrated in 1804 and the main Holy Trinity altar in 1837. Today the dome and the spired bell tower stand again and the church is active.' },
                 fact: { ru: 'В советские годы храм был закрыт и использовался как склад и цех; приход вновь зарегистрирован в 2001 году.', en: 'Closed in the Soviet years and used as a warehouse and workshop, the parish was re-registered in 2001.' },
+                photo: { w: 800, h: 1067, own: true, year: 2025, retouched: true, alt: { ru: 'Свято-Троицкий собор с колокольней и шпилем, на переднем плане цветы', en: 'Holy Trinity Cathedral with its bell tower and spire, flowers in front' } },
                 address: { ru: 'ул. Куйбышева, д. 5', en: '5 Kuybysheva St.' },
                 queryRu: 'Свято-Троицкий собор Красноуфимск Куйбышева 5', queryEn: 'Krasnoufimsk Holy Trinity Cathedral Kuybysheva 5'
             },
@@ -951,6 +1070,7 @@
                 siteLabel: { ru: 'Памятник архитектуры', en: 'Architectural Monument' },
                 registryId: '661710757920005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757920005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757920005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Храм А. Невского', en: 'A. Nevsky Church' },
                 title: { ru: 'Церковь святого Александра Невского', en: 'St. Alexander Nevsky Church' },
                 desc: { ru: 'Заложена в 1903 году по проекту архитектора Д. П. Рябова, выполненному безвозмездно, в память об императоре Александре II (решение думы — от 12 марта 1881 года), подрядчик Ф. Н. Мальков; освящена в 1914 году. Закрыта 6 января 1930 года; в советские годы здание спасло от сноса размещение краеведческого музея. Повторно освящена 8 сентября 1999 года архиепископом Викентием.', en: 'Laid in 1903 to the design of architect D. P. Ryabov, who worked free of charge, in memory of Emperor Alexander II (city duma decision of 12 March 1881), contractor F. N. Malkov; consecrated in 1914. Closed on 6 January 1930 and saved from demolition by housing the local museum; re-consecrated on 8 September 1999 by Archbishop Vikenty.' },
                 fact: { ru: 'В 1978–1979 годах здание отреставрировали, в мае 2008 года оно пострадало от пожара; приход действует с конца 1990-х годов.', en: 'The building was restored in 1978–1979 and damaged by fire in May 2008; the parish has operated since the late 1990s.' },
@@ -959,11 +1079,26 @@
                 queryRu: 'Красноуфимск церковь Александра Невского Мизерова 88', queryEn: 'Krasnoufimsk St Alexander Nevsky Church Mizerova 88'
             },
             {
+                id: 'innokentiy', lat: '56.629106', lon: '57.755432', hasMapMark: true, cat: 'architecture', icon: '⛪', year: '1886 г.',
+                style: { ru: 'Деревянное церковное зодчество', en: 'Wooden Church Architecture' },
+                siteLabel: { ru: 'Действующий храм на старом кладбище', en: 'Active Church in the Old Cemetery' },
+                registryId: '661710757850015',
+                legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757850015 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757850015 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Церковь Иннокентия', en: 'St Innocent Church' },
+                title: { ru: 'Церковь преподобного Иннокентия Вологодского', en: 'Church of St Innocent of Vologda' },
+                desc: { ru: 'Деревянную церковь построили в 1886 году, главный придел освятили в 1893-м. Подрядчиком был Ф. Н. Мальков. Боковые приделы появились позже, в 1978 и 1981 годах. Рядом сохранились ограда 1902 года и две кирпичные часовни.', en: 'The wooden church was built in 1886 and its main altar was consecrated in 1893. The contractor was F. N. Malkov. The side chapels were added later, in 1978 and 1981. The 1902 fence and two brick chapels survive nearby.' },
+                fact: { ru: 'В советское время храм не закрывали, но в 1934 году запретили колокольный звон. На этом кладбище похоронен земский врач М. И. Мизеров.', en: 'The church stayed open through the Soviet years, although bell-ringing was banned in 1934. The zemstvo doctor M. I. Mizerov is buried in this cemetery.' },
+                directUrl: 'https://yandex.ru/maps/org/tserkov_vo_imya_svyatogo_prepodobnogo_innokentiya_vologodskogo/1305277674/',
+                address: { ru: 'ул. Транспортная, 1А', en: '1A Transportnaya St.' },
+                queryRu: 'Красноуфимск храм Иннокентия Вологодского Транспортная 1А', queryEn: 'Krasnoufimsk Transportnaya street 1 church'
+            },
+            {
                 id: 'zemstvo', lat: '56.618921', lon: '57.772353', hasMapMark: true, cat: 'architecture', icon: '⚖️', year: '1912 г.',
                 style: { ru: 'Русский кирпичный стиль', en: 'Russian Brick style' },
                 siteLabel: { ru: 'Здание земского самоуправления', en: 'Zemstvo self-government building' },
                 registryId: '661710757880005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757880005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757880005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Земская управа', en: 'Zemstvo Board' },
                 title: { ru: 'Здание Земской управы (ул. Советская, 17)', en: 'Zemstvo Board Building (17 Sovetskaya St.)' },
                 desc: { ru: 'Монументальное здание из фигурного красного кирпича в русском стиле, возведённое около 1911–1912 годов для Красноуфимской земской управы (по одним данным — по проекту инженера И. И. Зелязе и архитектора К. А. Бернацкого, по другим — архитектора Кавадерова, подрядчик Ф. Н. Мальков). В январе 1918 года здесь проходил I уездный съезд Советов рабочих, солдатских и крестьянских депутатов. Сегодня — Дворец творчества детей и молодёжи.', en: 'Monumental red-brick civic building erected around 1911–1912 for the Krasnoufimsk Zemstvo Board (attributed either to engineer I. I. Zelyaze and architect K. A. Bernatsky, or to architect Kavaderov with contractor F. N. Malkov). In January 1918, the 1st District Congress of Soviets was held here. Today it houses the Youth Creative Center.' },
                 fact: { ru: 'Красноуфимское земство признавалось одним из самых передовых на Урале: открывало бесплатные больницы, школы, библиотеки и развивало агрономию.', en: 'The Krasnoufimsk Zemstvo was recognized as one of the most progressive in the Urals, pioneering rural hospitals, schools, and experimental agronomy.' },
@@ -978,9 +1113,11 @@
                 siteLabel: { ru: 'Памятник промышленной архитектуры', en: 'Industrial Heritage Monument' },
                 registryId: '661710757940005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757940005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757940005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Винокуренный завод', en: 'Distillery Building' },
                 title: { ru: 'Корпус винокуренного завода', en: 'Former Distillery Building' },
                 desc: { ru: 'Кирпичное здание начала XX века на ул. Мизерова, 66. В открытом списке наследия оно названо корпусом винокуренного завода; в краеведческих публикациях встречается и версия о винном погребе. Историческое назначение здания требует уточнения.', en: 'An early-20th-century brick building at 66 Mizerova St. An open heritage list calls it a distillery building; local histories also suggest it may have been a wine cellar. Its original purpose requires further research.' },
                 fact: { ru: 'В открытом списке наследия объект назван «Корпус винокуренного завода», а в путеводителях встречаются и другие названия; надёжный ориентир — адрес ул. Мизерова, 66.', en: 'An open heritage list calls it the “Distillery Building”, while guidebooks use other names; the reliable landmark is 66 Mizerova St.' },
+                photo: { w: 1000, h: 651, author: 'Toshishiro', year: 2026, license: 'CC0', page: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D1%80%D0%BF%D1%83%D1%81_%D0%B2%D0%B8%D0%BD%D0%BE%D0%BA%D1%83%D1%80%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%B2%D0%BE%D0%B4%D0%B0_(%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%83%D1%84%D0%B8%D0%BC%D1%81%D0%BA).jpg', alt: { ru: 'Краснокирпичный корпус винокуренного завода на улице Мизерова', en: 'The red-brick distillery building on Mizerova Street' } },
                 address: { ru: 'ул. Мизерова, 66', en: '66 Mizerova St.' },
                 directUrl: 'https://yandex.ru/maps/org/korpus_byvshego_vinokurennogo_zavoda/233245918377/',
                 queryRu: 'ул. Мизерова, 66, Красноуфимск, Свердловская область', queryEn: '66 Mizerova St., Krasnoufimsk'
@@ -993,6 +1130,7 @@
                 siteLabel: { ru: 'Комплекс земской медицины', en: 'Zemstvo medicine complex' },
                 registryId: '661710757870005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757870005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757870005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Земская больница', en: 'Zemstvo Hospital' },
                 title: { ru: 'Музей «Красноуфимская земская больница»', en: 'Krasnoufimsk Zemstvo Hospital Museum' },
                 desc: { ru: 'Уникальный комплекс земской больницы, построенный в 1886 году по проекту земского врача Матвея Ивановича Мизерова (1854–1913) на склоне Дивьей горы. Бревенчатые корпуса с резными карнизами стоят в парке «Целитель», заложенном Мизеровым в 1884 году. Больница работала здесь до 1976 года, а с 1988 года это музей «Красноуфимская земская больница» — филиал Свердловского областного музея истории медицины. Сегодня комплекс объединяет пять павильонов: рождения (бывший роддом 1908 года), земской медицины, народной медицины, советского периода и современной сельской медицины.', en: 'A unique zemstvo hospital complex built in 1886 to the design of zemstvo doctor Matvey Ivanovich Mizerov (1854–1913) on the slope of Divya Mountain. The preserved log pavilions stand in the Tselitel Park laid out by Mizerov in 1884. The hospital operated here until 1976; since 1988 it has been the Krasnoufimsk Zemstvo Hospital Museum, a branch of the Sverdlovsk Regional Museum of the History of Medicine. The museum complex now brings together five pavilions: childbirth (the former 1908 maternity hospital), zemstvo medicine, folk medicine, the Soviet period and modern rural medicine.' },
                 fact: { ru: 'Павильоны стоят в парке «Целитель» площадью около 2 га; режим работы музея и доступность павильонов лучше уточнить перед визитом.', en: 'The pavilions stand in Tselitel Park, which covers about 2 hectares; check the museum\'s opening hours and pavilion availability before visiting.' },
@@ -1001,14 +1139,15 @@
                 queryRu: 'Музей земская больница Мизерова Красноуфимск Свободы 16', queryEn: 'Krasnoufimsk Zemstvo Hospital Museum Svobody 16'
             },
             {
-                id: 'perekrestok-vremen', lat: '56.617580', lon: '57.770255', hasMapMark: true, cat: 'monuments', icon: '⏳', year: 'XXI в.',
-                style: { ru: 'Городская скульптура', en: 'City Sculpture' },
-                siteLabel: { ru: 'Арт-объект', en: 'Art Object' },
-                title: { ru: 'Арт-объект «Перекрёсток времён»', en: 'Crossroads of Times Art Object' },
-                desc: { ru: 'Городские часы на центральной площади, известные как «Красноуфимский Биг-Бен». По описанию городского туристического портала, часы на перекрёстке двух дорог символизируют переплетение времён в истории Красноуфимска; в тёмное время объект подсвечивается.', en: 'The city clock on the central square, known as the “Krasnoufimsk Big Ben”. According to the city tourism portal, the clock at the crossing of two roads symbolises the interweaving of eras in Krasnoufimsk\'s history; it is illuminated after dark.' },
-                fact: { ru: 'В картах объект также обозначен как «Перекрёсток времён» — по этому названию его удобно искать при построении маршрута.', en: 'Maps also label the object “Crossroads of Times”, a useful name when searching for directions.' },
+                id: 'perekrestok-vremen', lat: '56.617580', lon: '57.770255', hasMapMark: true, cat: 'monuments', icon: '⏳', year: 'XX в. – сегодня',
+                style: { ru: 'Городская площадь', en: 'Town Square' },
+                siteLabel: { ru: 'Главная площадь города', en: 'Main Town Square' },
+                short: { ru: 'Площадь и часы', en: 'Square and Clock' },
+                title: { ru: 'Центральная площадь и часы «Перекрёсток времён»', en: 'Central Square and the Crossroads of Times Clock' },
+                desc: { ru: 'Центральная площадь с памятником Ленину — место городских встреч и праздников. Рядом, на перекрёстке Советской и Мизерова, стоят городские часы, «Красноуфимский Биг-Бен». По описанию городского туристического портала, они символизируют переплетение времён в истории Красноуфимска. В темноте часы подсвечены.', en: 'The central square with its Lenin monument is the place for town gatherings and celebrations. The town clock, the “Krasnoufimsk Big Ben”, stands nearby at the crossing of Sovetskaya and Mizerova streets. According to the city tourism portal, it symbolises the interweaving of eras in Krasnoufimsk\'s history. The clock is lit after dark.' },
+                fact: { ru: 'На постаменте часов сделана надпись «Капсула времени». Историческая Торговая площадь была в другом месте, у Троицкого собора.', en: 'The clock pedestal bears the inscription “Time Capsule” in Russian. The historic Trade Square was elsewhere, by Trinity Cathedral.' },
                 photo: { w: 720, h: 960, author: 'Vyacheslav Bukharov', year: 2022, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Krasnoufimsk_(Feb_%2722)_-_5.jpg', alt: { ru: 'Городские часы с подсветкой зимним вечером', en: 'The illuminated city clock on a winter evening' } },
-                address: { ru: 'ул. Советская, д. 22 (сквер с городскими часами)', en: '22 Sovetskaya St. (City Clock Square)' },
+                address: { ru: 'Площадь Ленина, ул. Советская, 22', en: 'Lenina Square, 22 Sovetskaya St.' },
                 queryRu: 'Красноуфимск городские часы Перекрёсток времён Советская 22', queryEn: 'Krasnoufimsk city clock Crossroads of Times Sovetskaya 22',
                 directUrl: 'https://yandex.ru/maps/org/perekryostok_vremen/126384792809/'
             },
@@ -1017,6 +1156,7 @@
                 directUrl: 'https://yandex.ru/maps/org/pozharnaya_chast_73/51586748889/',
                 style: { ru: 'Послевоенное пожарное депо', en: 'Postwar Fire Station' },
                 siteLabel: { ru: 'Историческое пожарное депо', en: 'Historic Fire Station' },
+                short: { ru: 'Пожарная часть', en: 'Fire Station' },
                 title: { ru: 'Пожарная часть №73 (ул. Ленина, 100)', en: 'Fire Station No. 73 (100 Lenina St.)' },
                 desc: { ru: 'Участок под здание отведён 23 сентября 1949 года, пожарное депо сдано в эксплуатацию в 1953 году. Здание увенчано деревянной смотровой каланчой.', en: 'Land for this station was allocated on September 23, 1949; the fire station opened in 1953. The building is topped with a wooden watchtower.' },
                 fact: { ru: 'На втором этаже депо было предусмотрено жильё для семей пожарных.', en: 'The upper floor of the station was designed to accommodate firefighters and their families.' },
@@ -1031,28 +1171,20 @@
                 directUrl: 'https://yandex.ru/maps/org/gora_divya/224956940977/',
                 style: { ru: 'Городская гора и смотровая точка', en: 'Urban hill and viewpoint' },
                 siteLabel: { ru: 'Природная смотровая точка', en: 'Natural viewpoint' },
+                short: { ru: 'Дивья гора', en: 'Divya Mountain' },
                 title: { ru: 'Дивья гора', en: 'Divya Mountain' },
                 desc: { ru: 'Одна из заметных высот западной части Красноуфимска и природная смотровая точка: с открытых участков видны город и долина реки Уфы. На склоне находятся комплекс бывшей земской больницы и карьер, где А. Г. Бессонов нашёл зубные спирали геликоприона.', en: 'One of the prominent hills in western Krasnoufimsk and a natural viewpoint: its open areas overlook the town and the Ufa River valley. The former zemstvo hospital complex stands on the slope, as does the quarry where A. G. Bessonov found Helicoprion tooth whorls.' },
                 fact: { ru: 'Памятный знак Салавату Юлаеву находится не на Дивьей горе, а примерно в 2 км юго-западнее — на одноимённой улице.', en: 'The memorial marker to Salavat Yulaev is not on Divya Mountain; it is about 2 km to the south-west, on the street named after him.' },
+                photo: { w: 1000, h: 730, author: { ru: 'Братья Поповы', en: 'Popov Brothers' }, year: { ru: '1900-е', en: '1900s' }, license: 'PD', site: 'PastVu', page: 'https://pastvu.com/p/1178455', alt: { ru: 'Старая открытка: вид на город с Дивьей горы', en: 'An old postcard: the town seen from Divya Mountain' }, caption: { ru: 'Вид на город с Дивьей горы в начале XX века', en: 'The town from Divya Mountain in the early 20th century' } },
                 address: { ru: 'Дивья гора, западная часть города', en: 'Divya Mountain, western part of the town' },
                 queryRu: 'Гора Дивья, Красноуфимск', queryEn: 'Krasnoufimsk Divya Mountain'
-            },
-            {
-                id: 'ploschad', lat: '56.617826', lon: '57.771051', hasMapMark: true, cat: 'monuments', icon: '🚩', year: 'XX в. – сегодня',
-                directUrl: 'https://yandex.ru/maps/org/v_i_lenin/156209444666/',
-                style: { ru: 'Городской ансамбль и советский монументализм', en: 'Town Ensemble & Monumental Classicism' },
-                siteLabel: { ru: 'Главная городская площадь', en: 'Central Municipal Square' },
-                title: { ru: 'Центральная площадь города', en: 'Central Town Square' },
-                desc: { ru: 'Центральная площадь Красноуфимска с памятником Ленину — место городских встреч и праздников. Историческая Торговая площадь находилась у Троицкого собора, отдельно от современной центральной площади.', en: 'The central square of Krasnoufimsk, with its Lenin monument, is a place for town gatherings and celebrations. The historic Trade Square was located separately, by Trinity Cathedral.' },
-                fact: { ru: 'Бывшая Торговая площадь находилась у Троицкого собора.', en: 'The former Trade Square was located by Trinity Cathedral.' },
-                address: { ru: 'Площадь Ленина / ул. Советская', en: 'Lenina Square / Sovetskaya St.' },
-                queryRu: 'В.И. Ленин Красноуфимск', queryEn: 'Krasnoufimsk Lenin monument'
             },
             {
                 id: 'salavat-memorial', lat: '56.606363', lon: '57.739570', hasMapMark: true, cat: 'monuments', icon: '⚔️', year: '2008 г.',
                 directUrl: 'https://yandex.ru/maps/org/salavat_yulayev/174865061813/',
                 style: { ru: 'Мемориальный знак', en: 'Memorial Marker' },
                 siteLabel: { ru: 'Память о событиях Пугачёвского восстания', en: 'Memory of the Pugachev rebellion' },
+                short: { ru: 'Знак Салавату Юлаеву', en: 'Salavat Yulaev Marker' },
                 title: { ru: 'Памятный знак Салавату Юлаеву', en: 'Memorial Marker to Salavat Yulaev' },
                 desc: { ru: 'Памятный знак открыт 28 июня 2008 года на улице Салавата Юлаева к 450-летию вхождения Башкирии в состав России. Выбор места местное предание связывает с юртой Салавата Юлаева, которая якобы стояла здесь 12 января 1774 года, когда Красноуфимск перешёл к повстанцам без боя.', en: 'The memorial marker was unveiled on 28 June 2008 on Salavat Yulaev Street for the 450th anniversary of Bashkiria joining Russia. Local tradition links the choice of site with Salavat Yulaev\'s yurt, said to have stood here on 12 January 1774, when Krasnoufimsk passed to the rebels without a fight.' },
                 fact: { ru: 'Знак не находится на Дивьей горе: между горой и улицей Салавата Юлаева около 2 км по прямой.', en: 'The marker is not on Divya Mountain: the hill and Salavat Yulaev Street are about 2 km apart as the crow flies.' },
@@ -1065,6 +1197,7 @@
                 lat: '56.621350', lon: '57.773858',
                 style: { ru: 'Мемориальный комплекс', en: 'Memorial Complex' },
                 siteLabel: { ru: 'Главный воинский мемориал города', en: 'Central City War Memorial' },
+                short: { ru: 'Аллея Памяти', en: 'Alley of Memory' },
                 title: { ru: 'Аллея Памяти и Вечный огонь', en: 'Alley of Memory & Eternal Flame' },
                 desc: { ru: 'Мемориальный комплекс «Аллея Памяти» с Вечным огнём у площади Свято-Троицкого собора открыт 22 июня 2010 года, к 65-летию Победы. 15 февраля 2014 года комплекс дополнила стела воинам локальных войн «Время выбрало нас...». Это единый городской мемориал у собора, а не отдельная аллея бюстов.', en: 'The “Alley of Memory” memorial complex with the Eternal Flame near Holy Trinity Cathedral square opened on 22 June 2010 for the 65th anniversary of Victory. On 15 February 2014 it was joined by the “Time Chose Us...” stele to soldiers of local wars. This is one city memorial by the cathedral, not a separate alley of busts.' },
                 fact: { ru: 'С Красноуфимском связывают имена шести Героев Советского Союза: В. И. Винокурова, П. А. Кашпурова, И. И. Марьина, Н. Ф. Сухобского, Н. Х. Хазипова и С. И. Шершавина. В карточке они упомянуты как исторический контекст, без утверждения о ряде бюстов на этой территории.', en: 'Six Heroes of the Soviet Union are linked with Krasnoufimsk: V. I. Vinokurov, P. A. Kashpurov, I. I. Maryin, N. F. Sukhobsky, N. Kh. Khazipov and S. I. Shershavin. They are mentioned here as historical context, without claiming that a row of their busts stands on this site.' },
@@ -1076,6 +1209,7 @@
                 directUrl: 'https://yandex.ru/maps/org/parovoz_pamyatnik_l_1699/82387482330/',
                 style: { ru: 'Памятник железнодорожной техники', en: 'Railway Engineering Monument' },
                 siteLabel: { ru: 'Памятник у локомотивного депо', en: 'Locomotive Depot Memorial' },
+                short: { ru: 'Паровоз серии «Л»', en: 'L-Series Locomotive' },
                 title: { ru: 'Паровоз-памятник серии «Л» («Лебедянка»)', en: 'L-Series Steam Locomotive "Lebedyanka" Monument' },
                 desc: { ru: 'У локомотивного депо станции Красноуфимск установлен подлинный магистральный паровоз серии «Л» (номер Л-1699). Построен на Коломенском заводе в 1951 году; по данным краеведов, установлен как памятник у локомотивного депо в 1995 году, к 50-летию Великой Победы. Символ трудового и ратного подвига уральских железнодорожников.', en: 'An authentic L-series steam locomotive (L-1699) stands by the Krasnoufimsk locomotive depot. Built at Kolomna Plant in 1951 and, according to local historians, dedicated as a monument in 1995 for the 50th anniversary of Victory (symbolizing the railway workers’ wartime and labor achievements).' },
                 fact: { ru: '«Лебедянку» прозвали так в честь главного конструктора Л. С. Лебедянского — создателя нескольких поколений советских паровозов.', en: 'The "Lebedyanka" nickname honors lead designer L. S. Lebedyansky, who created several generations of Soviet steam locomotives.' },
@@ -1089,6 +1223,7 @@
                 siteLabel: { ru: 'Памятник истории', en: 'Historical Monument' },
                 registryId: '661710757890005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757890005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757890005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Дом Е. Д. Стасовой', en: 'E. D. Stasova House' },
                 title: { ru: 'Дом, где жила Е. Д. Стасова', en: 'House of E.D. Stasova' },
                 desc: { ru: 'Деревянное здание, в котором в годы Великой Отечественной войны находилась в эвакуации Елена Дмитриевна Стасова — видный деятель партии с 1898 года и соратница В. И. Ленина. Дом сохраняет память о жизни и работе известных личностей в уральском тылу.', en: 'A wooden building where Elena Stasova, a prominent party figure since 1898 and an associate of V.I. Lenin, lived in evacuation during the Great Patriotic War. The house preserves the memory of famous personalities in the Ural rear.' },
                 fact: { ru: 'Источники расходятся в датах пребывания Стасовой в Красноуфимске; известно, что она жила здесь в эвакуации в годы войны.', en: 'Sources differ on the dates of Stasova\'s stay in Krasnoufimsk; she lived here during her wartime evacuation.' },
@@ -1103,6 +1238,7 @@
                 lat: '56.552628', lon: '57.712260',
                 style: { ru: 'Инженерный неоклассицизм', en: 'Engineering Neoclassicism' },
                 siteLabel: { ru: 'Шедевр мостостроения • Памятник техники', en: 'Monument of Engineering & Architecture' },
+                short: { ru: 'Рябиновский виадук', en: 'Ryabinovsky Viaduct' },
                 title: { ru: 'Рябиновский железнодорожный виадук', en: 'Ryabinovsky Railway Viaduct' },
                 desc: { ru: 'Главный железнодорожный виадук Красноуфимского района, возведённый в 1915–1919 годах при прокладке магистрали Казань–Екатеринбург. Железобетонная многоарочная конструкция длиной 283,454 м. Строился в суровых условиях Первой мировой войны и стал триумфом инженерной мысли начала XX века.', en: 'The main railway viaduct of Krasnoufimsk district, built in 1915–1919 for the Kazan–Yekaterinburg railroad: a multi-arch reinforced concrete structure 283.454 m long. Erected under WWI conditions, it became a triumph of early 20th-century engineering.' },
                 fact: { ru: 'В окрестностях Красноуфимска сохранились исторические арочные виадуки — памятники инженерного искусства начала XX века. С октября 2008 года Рябиновский виадук законсервирован: поезда идут по новому мосту рядом.', en: 'Historic arched viaducts survive in the Krasnoufimsk area as monuments of early 20th-century engineering. Since October 2008 the Ryabinovsky Viaduct has been mothballed: trains now run over the new bridge nearby.' },
@@ -1110,12 +1246,27 @@
                 address: { ru: 'Красноуфимский округ, д. Рябиновка', en: 'Krasnoufimsky District, Ryabinovka village' },
                 queryRu: 'Рябиновский виадук Красноуфимск', queryEn: 'Ryabinovsky viaduct Krasnoufimsk'
             },
+            {
+                id: 'dolgiy-most', lat: '56.503936', lon: '57.626171', hasMapMark: true, cat: 'engineering', icon: '🌁', year: '1916–1918 гг.',
+                style: { ru: 'Арочный железнодорожный мост', en: 'Arched Railway Bridge' },
+                siteLabel: { ru: 'Действующий виадук', en: 'Working Viaduct' },
+                registryId: '662311380500005',
+                legalStatus: { ru: 'ОКН регионального значения; реестровый № 662311380500005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 662311380500005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Виадук «Долгий мост»', en: 'Dolgy Most Viaduct' },
+                title: { ru: 'Виадук «Долгий мост»', en: 'Dolgy Most (Long Bridge) Viaduct' },
+                desc: { ru: 'Арочный виадук через Широкий Лог на 1418-м километре линии Казань — Екатеринбург. Его построили в 1916–1918 годах. По нему до сих пор ходят поезда, в отличие от законсервированного Рябиновского виадука.', en: 'An arched viaduct across Shiroky Log at kilometre 1418 of the Kazan–Yekaterinburg line. It was built in 1916–1918. Trains still use it, unlike the mothballed Ryabinovsky Viaduct.' },
+                fact: { ru: 'По словам инженера П. В. Щусева, здесь впервые в стране измеряли температуру бетонных сводов термоэлементами.', en: 'According to the engineer P. V. Shchusev, this was the first place in the country where thermocouples were used to measure the temperature of concrete arches.' },
+                photo: { w: 960, h: 627, author: { ru: 'Александр Галаган', en: 'Alexander Galagan' }, year: 2026, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B0%D0%B4%D1%83%D0%BA_%D0%B2_%D1%83%D1%80%D0%BE%D1%87%D0%B8%D1%89%D0%B5_%D0%A8%D0%B8%D1%80%D0%BE%D0%BA%D0%B8%D0%B9_%D0%9B%D0%BE%D0%B3_%D1%83_%D0%BE._%D0%BF._1418_%D0%BA%D0%B8%D0%BB%D0%BE%D0%BC%D0%B5%D1%82%D1%80_%D0%BD%D0%B0_%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D0%B1%D1%83%D1%80%D0%B3%D1%81%D0%BA%D0%BE%D0%B9_%D0%B6%D0%B5%D0%BB%D0%B5%D0%B7%D0%BD%D0%BE%D0%B9_%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B5.jpg', alt: { ru: 'Арка виадука над зелёным логом, вдали лесистые холмы', en: 'A viaduct arch above a green valley with wooded hills beyond' } },
+                address: { ru: 'Красноуфимский округ, Широкий Лог, между Пудлинговым и Нижней Сараной', en: 'Krasnoufimsky District, Shiroky Log, between Pudlingovy and Nizhnyaya Sarana' },
+                queryRu: '56.503936, 57.626171', queryEn: '56.503936, 57.626171'
+            },
 
             // ── 4. ПРИРОДА И ГЕОЛОГИЯ ──────────────────────────────────────────
             {
                 id: 'naberezhnaya', lat: '56.622143', lon: '57.775834', hasMapMark: true, cat: 'nature', icon: '🌊', year: '2020–2026 гг.',
                 style: { ru: 'Современная эко-урбанистика', en: 'Contemporary Eco-Urbanism' },
                 siteLabel: { ru: 'Общественное пространство • проект «Красный Яр»', en: 'Public space • Krasny Yar project' },
+                short: { ru: 'Набережная Уфы', en: 'Ufa Embankment' },
                 title: { ru: 'Набережная реки Уфы и Красный Яр', en: 'Ufa River Embankment & Krasny Yar' },
                 desc: { ru: 'Историческая территория у крутого берега реки Уфы, где стояла крепость 1736 года. Нижний уровень набережной («Козий парк») благоустраивают по проекту «Красный Яр», победившему во Всероссийском конкурсе лучших проектов создания комфортной городской среды. По состоянию на октябрь 2026 года работы продолжаются, поэтому перед визитом уточняйте, какие участки открыты.', en: 'Historic ground by the steep bank of the Ufa River, where the 1736 fortress stood. The lower embankment level (Koziy Park) is being upgraded under the Krasny Yar project, a winner of the All-Russian competition for comfortable urban-environment projects. Work was still under way in October 2026, so check which sections are open before visiting.' },
                 fact: { ru: 'Проект предусматривает прогулочные зоны, смотровую площадку, модульную сцену, пирс, детские и спортивные площадки и озеленение; к октябрю 2026 года не все работы были завершены.', en: 'The project includes walking areas, a viewpoint, a modular stage, a pier, children’s and sports areas and landscaping; not all work had been completed by October 2026.' },
@@ -1128,6 +1279,7 @@
                 lat: '56.529961', lon: '57.715095',
                 style: { ru: 'Геологический памятник природы', en: 'Geological Natural Monument' },
                 siteLabel: { ru: 'Рифовые известняки пермского периода', en: 'Permian Reef Limestone Monument' },
+                short: { ru: 'Соколиный камень', en: 'Falcon Rock' },
                 title: { ru: 'Скала «Соколиный камень»', en: 'Falcon Rock (Sokoliny Kamen)' },
                 desc: { ru: 'Соколиный камень (его называют и Соколовским) — величественный скальный массив на правом берегу реки Уфы, в окрестностях посёлка Сарана. Это обнажение древнейшего кораллового и мшанкового рифа Пермского моря (~280–290 миллионов лет). Три скальных выхода высотой до 80 м, белые известняковые утёсы отвесно падают в воду. Памятник природы и популярная точка сплавов. Спирали ископаемой акулы Helicoprion bessonowi А. Г. Бессонов нашёл не здесь, а в карьере на склоне Дивьей горы в Красноуфимске и передал их А. П. Карпинскому в 1898 году.', en: 'Falcon Rock, also known as Sokolovsky Rock, is a majestic massif on the right bank of the Ufa River, near the settlement of Sarana — an exposed reef of the ancient Permian sea (~280–290 million years old). Three rock outcrops reach up to 80 m in height, with white limestone cliffs dropping vertically to the water. A protected natural monument and popular rafting spot. A. G. Bessonov found the Helicoprion bessonowi whorls not here but in a quarry on the slope of Divya Mountain in Krasnoufimsk, and passed them to A. P. Karpinsky in 1898.' },
                 fact: { ru: 'Памятник природы регионального значения площадью 200 га включает скальные выходы и окружающие леса; соблюдайте режим охраняемой территории.', en: 'This 200-hectare regional nature monument includes the rock outcrops and surrounding forests; please follow the protected-area rules.' },
@@ -1135,10 +1287,22 @@
                 queryRu: 'Соколиный Соколовский камень Красноуфимский район скала', queryEn: 'Sokoliniy Sokolovsky Rock Krasnoufimsk district cliff'
             },
             {
+                id: 'sopki', lat: '56.722300', lon: '57.787800', hasMapMark: true, cat: 'nature', icon: '🌾', year: 'Природа',
+                style: { ru: 'Холмы с горной степью', en: 'Hills with Mountain Steppe' },
+                siteLabel: { ru: 'Ботанический памятник природы с 1983 года', en: 'Botanical Nature Monument since 1983' },
+                short: { ru: 'Александровские сопки', en: 'Alexandrovskie Hills' },
+                title: { ru: 'Александровские сопки', en: 'Alexandrovskie Hills' },
+                desc: { ru: 'Три известняковых холма: Титечная (368 м), Остренькая (320 м) и Известная (302 м). На крутых южных склонах сохранились участки каменистой степи. Здесь растёт более 80 видов растений, среди них редкие и охраняемые.', en: 'Three limestone hills: Titechnaya (368 m), Ostrenkaya (320 m) and Izvestnaya (302 m). Patches of stony steppe survive on the steep southern slopes. More than 80 plant species grow here, some of them rare and protected.' },
+                fact: { ru: 'Эту степь в 1874–1875 годах описал ботаник П. Н. Крылов. А 11 июня 1774 года у сопок отряды Пугачёва сражались с правительственными войсками, поэтому холмы называют и Пугачёвскими.', en: 'The botanist P. N. Krylov described this steppe in 1874–1875. On 11 June 1774 Pugachev’s detachments fought government troops near the hills, so they are also called the Pugachev Hills.' },
+                address: { ru: 'Красноуфимский округ, 3–4 км к северо-западу от села Александровское', en: 'Krasnoufimsky District, 3–4 km north-west of Alexandrovskoye village' },
+                queryRu: 'Александровские сопки', queryEn: 'Александровские сопки'
+            },
+            {
                 id: 'braviy-kazak', lat: '56.622623', lon: '57.774121', hasMapMark: true, cat: 'monuments', icon: '⚔️', year: 'XXI в.',
                 directUrl: 'https://yandex.ru/maps/org/bravy_kazak/44501147207/',
                 style: { ru: 'Городская скульптура', en: 'City Sculpture' },
                 siteLabel: { ru: 'Памятник основателям', en: 'Founders Monument' },
+                short: { ru: '«Бравый казак»', en: 'Brave Cossack' },
                 title: { ru: 'Скульптура «Бравый казак»', en: 'Brave Cossack Sculpture' },
                 desc: { ru: 'Скульптурная композиция казака Красноуфимской крепости и инсталляция крепости на набережной. По описанию городского туристического портала, образ связан с историей казаков Красноуфимской крепости. Представитель изготовителя называл его собирательным: точных сведений об одежде и снаряжении недостаточно.', en: 'A sculptural composition of a Cossack of the Krasnoufimsk fortress, together with a fortress installation on the embankment. According to the city tourism portal, the figure refers to the Cossacks of Krasnoufimsk fortress. A representative of the maker described it as a composite image because precise details of their clothing and equipment are limited.' },
                 fact: { ru: 'Рядом со скульптурой находится пушка, изготовленная по историческим эскизам.', en: 'A cannon made from historical sketches stands near the sculpture.' },
@@ -1150,9 +1314,11 @@
                 directUrl: 'https://yandex.ru/maps/org/park_tselitel/59666097211/',
                 style: { ru: 'Исторический больничный парк', en: 'Historic hospital park' },
                 siteLabel: { ru: 'Парк при земской больнице', en: 'Park by the Zemstvo hospital' },
+                short: { ru: 'Парк «Целитель»', en: 'Tselitel Park' },
                 title: { ru: 'Парк «Целитель»', en: 'Tselitel Park' },
                 desc: { ru: 'Исторический парк при комплексе земской больницы на склоне Дивьей горы. Его заложил М. И. Мизеров в 1884 году как часть больничной среды; сегодня аллеи и старые деревья окружают музейные павильоны земской медицины.', en: 'The historic park of the zemstvo hospital complex on the slope of Divya Mountain. M. I. Mizerov laid it out in 1884 as part of the hospital environment; today its alleys and mature trees surround the zemstvo-medicine museum pavilions.' },
                 fact: { ru: 'Площадь парка — около 2 га; точка на карте относится именно к парку «Целитель», а не к отдельной охраняемой сосновой роще за городом.', en: 'The park covers about 2 hectares; the map point refers specifically to Tselitel Park, not to a separate protected pine grove outside the town.' },
+                photo: { w: 1000, h: 664, author: 'Anna Kudryavtseva', year: 2018, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D0%B1%D1%8B%D0%B2%D1%88%D0%B5%D0%B9_%D0%B7%D0%B5%D0%BC%D1%81%D0%BA%D0%BE%D0%B9_%D1%83%D0%B5%D0%B7%D0%B4%D0%BD%D0%BE%D0%B9_%D0%B1%D0%BE%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8B_(1).jpg', alt: { ru: 'Деревянный корпус земской больницы среди деревьев парка', en: 'A wooden zemstvo hospital building among the park trees' }, caption: { ru: 'Корпус земской больницы в парке «Целитель»', en: 'A zemstvo hospital building in Tselitel Park' } },
                 address: { ru: 'Парк «Целитель», у ул. Свободы, 16', en: 'Tselitel Park, by 16 Svobody St.' },
                 queryRu: 'парк Целитель Красноуфимск', queryEn: 'Krasnoufimsk Tselitel park'
             },
@@ -1161,9 +1327,11 @@
                 directUrl: 'https://yandex.ru/maps/org/akula_gelikoprion/218517186206/',
                 style: { ru: 'Арт-объект', en: 'Art Object' },
                 siteLabel: { ru: 'Современный арт-объект о палеонтологической находке', en: 'Modern art object about a paleontological discovery' },
+                short: { ru: 'Геликоприон', en: 'Helicoprion' },
                 title: { ru: 'Арт-объект «Акула Геликоприон»', en: 'Helicoprion Shark Art Object' },
                 desc: { ru: 'Оригинальная скульптура, посвящённая знаменитой ископаемой акуле Геликоприону. О пробной установке сообщалось в 2019 году; скульптура уже стояла на набережной в июне 2020 года. Зубные спирали Helicoprion bessonowi найдены краеведом А. Г. Бессоновым в карьере на склоне Дивьей горы, в 1898 году переданы академику А. П. Карпинскому и научно описаны им в 1899 году. Арт-объект напоминает, что 290 миллионов лет назад здесь плескалось тёплое Пермское море.', en: 'An original sculpture dedicated to the famous fossil shark Helicoprion. A trial installation was reported in 2019; the sculpture was already on the embankment in June 2020. The Helicoprion bessonowi tooth whorls were found by local historian A. G. Bessonov in a quarry on the slope of Divya Mountain, passed to Academician A. P. Karpinsky in 1898 and scientifically described by him in 1899.' },
                 fact: { ru: 'Больше ста лет палеонтологи всего мира спорили, где именно у акулы находилась эта зубная спираль (на носу, плавнике или в пасти).', en: 'For over a century, paleontologists worldwide debated where exactly the shark\'s tooth whorl was located (on its snout, fin, or in its jaw).' },
+                photo: { w: 1000, h: 625, author: 'Tanya', year: 2023, license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D0%B0%D0%BA%D1%83%D0%BB%D0%B5-%D0%B3%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%BF%D1%80%D0%B8%D0%BE%D0%BD%D1%83.png', alt: { ru: 'Скульптура акулы-геликоприона выныривает из мостовой набережной', en: 'The Helicoprion shark sculpture breaking through the embankment paving' } },
                 address: { ru: 'Набережная реки Уфы', en: 'Ufa River Embankment' },
                 queryRu: 'Акула Геликоприон Красноуфимск', queryEn: 'Krasnoufimsk Helicoprion Shark'
             },
@@ -1174,6 +1342,7 @@
                 siteLabel: { ru: 'Памятник истории Гражданской войны', en: 'Civil War Historical Monument' },
                 registryId: '661710757900005',
                 legalStatus: { ru: 'ОКН регионального значения; реестровый № 661710757900005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'Regional cultural heritage site; registry no. 661710757900005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Штаб Азина', en: 'Azin’s Headquarters' },
                 title: { ru: 'Штаб 28-й дивизии В. М. Азина', en: 'Headquarters of Azin\'s 28th Division' },
                 desc: { ru: 'Здание, в котором в 1919 году, в переломный момент Гражданской войны, размещался штаб 28-й стрелковой дивизии Второй армии Восточного фронта. Дивизией командовал легендарный Владимир Мартинович Азин — один из самых известных красных командиров Восточного фронта. Дом бывший Алексеева; памятная доска на фасаде.', en: 'The building where, in 1919, during a turning point of the Civil War, the headquarters of the 28th Rifle Division of the Second Army of the Eastern Front was located. The division was commanded by the legendary Vladimir Azin, a famous Red commander. Former Alekseev house, with a memorial plaque on the facade.' },
                 fact: { ru: 'В. М. Азин (настоящее имя Вольдемар Азиньш) прославился личной храбростью в боях за Урал. Здание штаба — объект культурного наследия областного значения (включено в Госсписок решением исполкома Свердловского облсовета от 18.02.1991 № 75). Его имя носит улица в Красноуфимске — бывшая Криулинская.', en: 'V. M. Azin (real name Voldemar Azinsh) was famous for his personal bravery in the battles for the Urals. The headquarters building is a regional cultural heritage site (state list decision of 18 Feb 1991 No. 75); a street in Krasnoufimsk, former Kriulinskaya, bears his name.' },
@@ -1185,12 +1354,14 @@
                 id: 'girl_airplane', lat: '56.622223', lon: '57.775552', hasMapMark: true, cat: 'monuments', icon: '✈️', year: '2019 г.',
                 style: { ru: 'Современная городская скульптура', en: 'Modern Urban Sculpture' },
                 siteLabel: { ru: 'Арт-объект', en: 'Art Object' },
-                title: { ru: 'Скульптура «Девочка с самолётиком»', en: '“Girl with an Airplane” Sculpture' },
+                short: { ru: 'Девочка с самолётиком', en: 'Girl with a Plane' },
+                title: { ru: 'Скульптура «Девочка с самолётиком»', en: '“Girl with a Plane” Sculpture' },
                 desc: { ru: 'Бронзовый арт-объект на набережной, установленный в 2019 году в честь уроженки Красноуфимска Ираиды Фёдоровны Вертипраховой — советской лётчицы и заслуженного пилота СССР. Фигура девочки с игрушечным самолётиком рассказывает о детской мечте, которой покорилось небо.', en: 'A bronze art object on the embankment, installed in 2019 in honour of Krasnoufimsk-born Iraida Fyodorovna Vertiprakhova, a Soviet aviator and Honoured Pilot of the USSR. The figure of a girl with a toy aeroplane tells of a childhood dream that reached the sky.' },
                 fact: { ru: 'В 2016 году памятную доску И. Ф. Вертипраховой открыли на доме по ул. Ухтомского, 23, где она жила в последние годы.', en: 'In 2016 a memorial plaque to I. F. Vertiprakhova was unveiled at 23 Ukhtomskogo St., where she lived in her final years.' },
+                photo: { w: 800, h: 800, own: true, year: 2025, alt: { ru: 'Бронзовая девочка в лётном шлеме поднимает самолётик', en: 'A bronze girl in a flying helmet holding up a toy plane' } },
                 address: { ru: 'Верхний уровень набережной реки Уфы, Красный Яр', en: 'Upper level of the Ufa River embankment, Krasny Yar' },
                 directUrl: 'https://yandex.ru/maps/org/devochka_s_samolyotikom/173709599756/',
-                queryRu: 'Скульптура Девочка с самолетиком Красноуфимск', queryEn: 'Krasnoufimsk Girl with an Airplane sculpture'
+                queryRu: 'Скульптура Девочка с самолетиком Красноуфимск', queryEn: 'Krasnoufimsk Girl with a Plane sculpture'
             }
         ,
             {
@@ -1199,6 +1370,7 @@
                 siteLabel: { ru: 'Историческое место', en: 'Historical Site' },
                 registryId: '661710817800005',
                 legalStatus: { ru: 'Часовня — ОКН регионального значения; реестровый № 661710817800005 в открытом списке наследия — актуальность и границы проверяйте в ЕГРОКН', en: 'The chapel is a regional cultural heritage site; registry no. 661710817800005 in the open heritage list — verify current details and boundaries in the state register' },
+                short: { ru: 'Камешек', en: 'Kameshek' },
                 title: { ru: 'Камешек: часовня Иосифа Песнописца и место дозорной башни', en: 'Kameshek: Chapel of St Joseph the Hymnographer & Watchtower Site' },
                 desc: { ru: 'Возвышенный берег Уфы на Камешке, где стоит кирпичная часовня Иосифа Песнописца, построенная после 1875 года и восстановленная в 2012–2015 годах. По краеведческим описаниям, прежде здесь находилась дозорная башня Красноуфимской крепости, с которой вели наблюдение за рекой и подступами к поселению. Связь места с Пугачёвым относится к местному преданию.', en: 'The high Ufa bank at Kameshek, where the brick Chapel of St Joseph the Hymnographer stands. Built after 1875, it was restored in 2012–2015. Local-history accounts place a watchtower of the Krasnoufimsk fortress here, overlooking the river and approaches to the settlement. The Pugachev connection is local tradition.' },
                 fact: { ru: 'По описаниям краеведов, крепость имела несколько деревянных башен, соединённых высоким тыном, и бастионы с пушками на каменном гребне Камешек. До наших дней дошли лишь единичные деревянные постройки крепостного времени, их датировка уточняется.', en: 'According to local historians, the fortress had several wooden towers linked by a high palisade, plus cannon-armed bastions on the Kameshek rocky ridge. Only a few timber buildings of the fortress era survive, and their dating is still being refined.' },

@@ -2397,7 +2397,7 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
             border-color: color-mix(in srgb, var(--season-bright, var(--main-color)) 38%, transparent);
         }
 
-        body.dark-mode .day-place-map-link:hover {
+        body.dark-mode .day-place-map-link:is(:hover, :focus, :focus-visible, :active) {
             background: var(--main-color);
             color: #ffffff;
         }
@@ -2517,6 +2517,15 @@ body.dark-mode .city-hub-card.is-warn .city-hub-value {
 
         body:not(.dark-mode) :is(.budget-total-label, .day-place-map-link) {
             color: color-mix(in srgb, var(--main-color) 80%, #000000);
+        }
+        /* Плашка при наведении, фокусе с клавиатуры или нажатии заливается
+           цветом темы: надпись в этот момент должна быть белой. Правило
+           выше специфичнее базового :hover и перекрывало его, а состояния
+           :focus/:active не были покрыты вовсе — после тапа на телефоне
+           «залипшая» плашка оставалась с тёмным текстом на синем фоне. */
+        body:not(.dark-mode) .day-place-map-link:is(:hover, :focus, :focus-visible, :active) {
+            background: var(--main-color);
+            color: #ffffff;
         }
 
         /* ==========================================================================
@@ -3525,9 +3534,10 @@ body.dark-mode .passport-modal-footer { background-color: var(--bg-card); }
     padding: 14px;
     border: 1px solid var(--border-card);
     border-radius: 20px;
-    background: var(--bg-card);
+    background: #ffffff;
     box-shadow: 0 40px 90px -40px rgba(15, 23, 42, .7);
 }
+body.dark-mode .kuf-viewer-shell { background: #1a1f24; }
 .kuf-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kuf-viewer-title { min-width: 0; margin: 0; color: var(--text-main); font-size: 14px; font-weight: 800; }
 .kuf-viewer-tools { display: flex; align-items: center; gap: 6px; }

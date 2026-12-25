@@ -1117,8 +1117,8 @@ function findNearestRailStation(city) {
                     "en": "14:45 — Holy Trinity Cathedral and the Alley of Memory; observe the cathedral’s visitor rules."
                 },
                 {
-                    "ru": "16:00 — Доступные участки набережной Уфы и арт-объекты; открытие нижнего уровня уточните перед визитом.",
-                    "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
+                    "ru": "16:00 — Набережная Уфы и скульптуры: «Девочка с самолётиком», «Акула Геликоприон», «Бравый казак»; открытие нижнего уровня уточните перед визитом.",
+                    "en": "16:00 — The Ufa embankment and its sculptures: Girl with a Plane, Helicoprion Shark and Brave Cossack; check lower-level access before visiting."
                 },
                 {
                     "ru": "18:00 — Свободное время; при однодневной поездке — отъезд.",
@@ -1152,8 +1152,8 @@ function findNearestRailStation(city) {
                     "en": "14:45 — Holy Trinity Cathedral and the Alley of Memory; observe the cathedral’s visitor rules."
                 },
                 {
-                    "ru": "16:00 — Доступные участки набережной Уфы и арт-объекты; открытие нижнего уровня уточните перед визитом.",
-                    "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
+                    "ru": "16:00 — Набережная Уфы и скульптуры: «Девочка с самолётиком», «Акула Геликоприон», «Бравый казак»; открытие нижнего уровня уточните перед визитом.",
+                    "en": "16:00 — The Ufa embankment and its sculptures: Girl with a Plane, Helicoprion Shark and Brave Cossack; check lower-level access before visiting."
                 },
                 {
                     "ru": "18:00 — Свободное время и отдых.",
@@ -1177,16 +1177,24 @@ function findNearestRailStation(city) {
                     "en": "11:00 — Historic railway station; view locomotive L-1699 near the depot only from publicly accessible areas."
                 },
                 {
-                    "ru": "13:00 — Обед и переезд к центру города.",
-                    "en": "13:00 — Lunch and return to the town centre."
+                    "ru": "12:10 — Церковь Иннокентия Вологодского, Транспортная, 1А: деревянный храм у вокзала, который не закрывался в советские годы; осмотр снаружи.",
+                    "en": "12:10 — St Innocent Church, 1A Transportnaya St.: a wooden church by the station that stayed open through the Soviet years; view from outside."
+                },
+                {
+                    "ru": "12:50 — Дом Е. Д. Стасовой, Пролетарская, 101: в этом доме в годы войны жила в эвакуации соратница Ленина; осмотр снаружи.",
+                    "en": "12:50 — Elena Stasova’s house, 101 Proletarskaya St.: Lenin’s associate lived here in evacuation during the war; view from outside."
+                },
+                {
+                    "ru": "13:30 — Обед и переезд к центру города.",
+                    "en": "1:30 PM — Lunch and return to the town centre."
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
                     "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
-                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и корпус винокуренного завода на ул. Мизерова: осмотр снаружи.",
+                    "en": "4:00 PM — Shevelin’s revenue house at 35 Rogozinnikovykh St. and the distillery building on Mizerova St.: view from outside."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -1220,8 +1228,8 @@ function findNearestRailStation(city) {
                     "en": "14:45 — Holy Trinity Cathedral and the Alley of Memory; observe the cathedral’s visitor rules."
                 },
                 {
-                    "ru": "16:00 — Доступные участки набережной Уфы и арт-объекты; открытие нижнего уровня уточните перед визитом.",
-                    "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
+                    "ru": "16:00 — Набережная Уфы и скульптуры: «Девочка с самолётиком», «Акула Геликоприон», «Бравый казак»; открытие нижнего уровня уточните перед визитом.",
+                    "en": "16:00 — The Ufa embankment and its sculptures: Girl with a Plane, Helicoprion Shark and Brave Cossack; check lower-level access before visiting."
                 },
                 {
                     "ru": "18:00 — Свободное время и отдых.",
@@ -1245,16 +1253,24 @@ function findNearestRailStation(city) {
                     "en": "11:00 — Historic railway station; view locomotive L-1699 near the depot only from publicly accessible areas."
                 },
                 {
-                    "ru": "13:00 — Обед и переезд к центру города.",
-                    "en": "13:00 — Lunch and return to the town centre."
+                    "ru": "12:10 — Церковь Иннокентия Вологодского, Транспортная, 1А: деревянный храм у вокзала, который не закрывался в советские годы; осмотр снаружи.",
+                    "en": "12:10 — St Innocent Church, 1A Transportnaya St.: a wooden church by the station that stayed open through the Soviet years; view from outside."
+                },
+                {
+                    "ru": "12:50 — Дом Е. Д. Стасовой, Пролетарская, 101: в этом доме в годы войны жила в эвакуации соратница Ленина; осмотр снаружи.",
+                    "en": "12:50 — Elena Stasova’s house, 101 Proletarskaya St.: Lenin’s associate lived here in evacuation during the war; view from outside."
+                },
+                {
+                    "ru": "13:30 — Обед и переезд к центру города.",
+                    "en": "1:30 PM — Lunch and return to the town centre."
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
                     "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
-                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и корпус винокуренного завода на ул. Мизерова: осмотр снаружи.",
+                    "en": "4:00 PM — Shevelin’s revenue house at 35 Rogozinnikovykh St. and the distillery building on Mizerova St.: view from outside."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -1272,6 +1288,10 @@ function findNearestRailStation(city) {
                 {
                     "ru": "10:30 — Музей «Красноуфимская земская больница», ул. Свободы, 16; режим работы и доступность павильонов уточните заранее.",
                     "en": "10:30 — Zemstvo Hospital Museum, 16 Svobody St.; check opening hours and pavilion availability in advance."
+                },
+                {
+                    "ru": "11:45 — Дом врача Э. М. Сенкевича, ул. Мизерова, 50: дом земского врача; осмотр снаружи.",
+                    "en": "11:45 — Dr Senkevich’s house, 50 Mizerova St.: the zemstvo doctor’s home; view from outside."
                 },
                 {
                     "ru": "12:30 — Прогулка по парку «Целитель» у больницы с соблюдением правил музея.",
@@ -1317,8 +1337,8 @@ function findNearestRailStation(city) {
                     "en": "14:45 — Holy Trinity Cathedral and the Alley of Memory; observe the cathedral’s visitor rules."
                 },
                 {
-                    "ru": "16:00 — Доступные участки набережной Уфы и арт-объекты; открытие нижнего уровня уточните перед визитом.",
-                    "en": "16:00 — Accessible sections of the Ufa embankment and public art; check lower-level access before visiting."
+                    "ru": "16:00 — Набережная Уфы и скульптуры: «Девочка с самолётиком», «Акула Геликоприон», «Бравый казак»; открытие нижнего уровня уточните перед визитом.",
+                    "en": "16:00 — The Ufa embankment and its sculptures: Girl with a Plane, Helicoprion Shark and Brave Cossack; check lower-level access before visiting."
                 },
                 {
                     "ru": "18:00 — Свободное время и отдых.",
@@ -1342,16 +1362,24 @@ function findNearestRailStation(city) {
                     "en": "11:00 — Historic railway station; view locomotive L-1699 near the depot only from publicly accessible areas."
                 },
                 {
-                    "ru": "13:00 — Обед и переезд к центру города.",
-                    "en": "13:00 — Lunch and return to the town centre."
+                    "ru": "12:10 — Церковь Иннокентия Вологодского, Транспортная, 1А: деревянный храм у вокзала, который не закрывался в советские годы; осмотр снаружи.",
+                    "en": "12:10 — St Innocent Church, 1A Transportnaya St.: a wooden church by the station that stayed open through the Soviet years; view from outside."
+                },
+                {
+                    "ru": "12:50 — Дом Е. Д. Стасовой, Пролетарская, 101: в этом доме в годы войны жила в эвакуации соратница Ленина; осмотр снаружи.",
+                    "en": "12:50 — Elena Stasova’s house, 101 Proletarskaya St.: Lenin’s associate lived here in evacuation during the war; view from outside."
+                },
+                {
+                    "ru": "13:30 — Обед и переезд к центру города.",
+                    "en": "1:30 PM — Lunch and return to the town centre."
                 },
                 {
                     "ru": "14:30 — Бывшее реальное и промышленное училище, ул. Ленина, 79: осмотр здания снаружи.",
                     "en": "14:30 — Former Real and Industrial School, 79 Lenina St.: view the building from outside."
                 },
                 {
-                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и прогулка по историческим улицам.",
-                    "en": "16:00 — K. A. Shevelin’s revenue house, 35 Rogozinnikovykh St., and a walk along historic streets."
+                    "ru": "16:00 — Доходный дом К. А. Шевелина, ул. Рогозинниковых, 35, и корпус винокуренного завода на ул. Мизерова: осмотр снаружи.",
+                    "en": "4:00 PM — Shevelin’s revenue house at 35 Rogozinnikovykh St. and the distillery building on Mizerova St.: view from outside."
                 },
                 {
                     "ru": "17:30 — Свободное время и отъезд либо отдых.",
@@ -1369,6 +1397,10 @@ function findNearestRailStation(city) {
                 {
                     "ru": "10:30 — Музей «Красноуфимская земская больница», ул. Свободы, 16; режим работы и доступность павильонов уточните заранее.",
                     "en": "10:30 — Zemstvo Hospital Museum, 16 Svobody St.; check opening hours and pavilion availability in advance."
+                },
+                {
+                    "ru": "11:45 — Дом врача Э. М. Сенкевича, ул. Мизерова, 50: дом земского врача; осмотр снаружи.",
+                    "en": "11:45 — Dr Senkevich’s house, 50 Mizerova St.: the zemstvo doctor’s home; view from outside."
                 },
                 {
                     "ru": "12:30 — Прогулка по парку «Целитель» у больницы с соблюдением правил музея.",
@@ -1408,12 +1440,12 @@ function findNearestRailStation(city) {
                     "en": "13:30 — Lunch and travel to the centre."
                 },
                 {
-                    "ru": "15:00 — Часовня Иосифа Песнописца на Камешке; режим посещения уточните у прихода.",
-                    "en": "15:00 — Chapel of St Joseph the Hymnographer at Kameshek; confirm visiting hours with the parish."
+                    "ru": "15:00 — Часовня Иосифа Песнописца на Камешке; по дороге посмотрите краснокирпичный храм Александра Невского на ул. Мизерова. Режим посещения часовни уточните у прихода.",
+                    "en": "3:00 PM — Chapel of St Joseph the Hymnographer on Kameshek; on the way, see the red-brick Alexander Nevsky Church on Mizerova St. Check chapel visiting hours with the parish."
                 },
                 {
-                    "ru": "16:30 — Прогулка по открытым участкам набережной или повторное посещение выбранного музея, если он открыт.",
-                    "en": "16:30 — Walk along open parts of the embankment or revisit a museum if open."
+                    "ru": "16:30 — Прогулка по набережной: скульптура «Бравый казак» и виды на реку Уфу; доступность нижнего уровня уточните заранее.",
+                    "en": "4:30 PM — A walk along the embankment: the Brave Cossack sculpture and views of the Ufa River; check lower-level access in advance."
                 },
                 {
                     "ru": "18:00 — Свободное время; при четырёхдневной поездке — отъезд.",
@@ -1422,7 +1454,7 @@ function findNearestRailStation(city) {
             ]
         }
     ]
-};
+};;
 
         /* =========================================================================
            2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
@@ -1492,7 +1524,7 @@ function findNearestRailStation(city) {
                 weatherBtnRefresh: 'Обновить',
                 footerLinkHome: 'Главная страница',
                 footerLinkTimeline: 'Лента времени',
-                footerLinkSights: '27 объектов',
+                footerLinkSights: '30 объектов',
                 footerLinkRoutes: 'Пешие гиды',
                 footerLinkGuide: 'Памятка туриста',
                 footerLinkQuiz: 'Викторина',
@@ -1605,7 +1637,7 @@ function findNearestRailStation(city) {
                 weatherBtnRefresh: 'Refresh',
                 footerLinkHome: 'Main page',
                 footerLinkTimeline: 'Timeline',
-                footerLinkSights: '27 places',
+                footerLinkSights: '30 places',
                 footerLinkRoutes: 'Walking guides',
                 footerLinkGuide: 'Tourist memo',
                 footerLinkQuiz: 'Historical quiz',
@@ -4206,8 +4238,15 @@ function findNearestRailStation(city) {
             { id: 'watchtower', re: /часовн.*иосиф|камешк|chapel of st joseph|kameshek/i, ru: 'Камешек', en: 'Kameshek' },
             { id: 'gelikoprion', re: /геликоприон|helicoprion/i, ru: 'Геликоприон', en: 'Helicoprion' },
             { id: 'braviy-kazak', re: /бравый казак|brave cossack/i, ru: 'Бравый казак', en: 'Brave Cossack' },
-            { id: 'perekrestok-vremen', re: /перекрёсток времён|crossroads of times/i, ru: 'Часы города', en: 'Town Clock' },
-            { id: 'ploschad', re: /центральн.*площад|central square/i, ru: 'Площадь', en: 'Central Square' }
+            { id: 'perekrestok-vremen', re: /перекрёсток времён|crossroads of times|центральн.*площад|central square/i, ru: 'Площадь и часы', en: 'Square and Clock' },
+            { id: 'girl-airplane', re: /девочк.*самол[её]т|girl with a plane/i, ru: 'Девочка с самолётиком', en: 'Girl with a Plane' },
+            { id: 'innokentiy', re: /иннокент|innokent/i, ru: 'Церковь Иннокентия', en: 'St Innocent Church' },
+            { id: 'dom-stasovoy', re: /стасов|stasov/i, ru: 'Дом Стасовой', en: 'Stasova House' },
+            { id: 'dom-senkevicha', re: /сенкевич|senkevich/i, ru: 'Дом Сенкевича', en: 'Senkevich House' },
+            { id: 'gorupra', re: /винокурен|distiller/i, ru: 'Винокуренный завод', en: 'Distillery Building' },
+            { id: 'sopki', re: /сопк|alexandrovski|aleksandrovski/i, ru: 'Александровские сопки', en: 'Alexandrovskiye Sopki' },
+            { id: 'alexnevsky', re: /александра невского|александро-невск|alexander nevsky/i, ru: 'Храм Александра Невского', en: 'Alexander Nevsky Church' },
+            { id: 'viaduct', re: /виадук|viaduct/i, ru: 'Рябиновский виадук', en: 'Ryabinovsky Viaduct' },
         ];
 
         function findProgramPlaceSightLinks(text) {
@@ -4223,11 +4262,60 @@ function findNearestRailStation(city) {
             return links;
         }
 
+        /* Дедупликация программы: один и тот же объект не должен предлагаться к
+           посещению дважды в разных днях. Строка, где все объекты уже встречались
+           ранее, убирается целиком (это повтор), а у остальных строк плашки
+           «…на карте» ведут только к ещё не показанным объектам. Строки без
+           объектов (дорога, еда, свободное время, предостережения) остаются. */
+        function dedupeProgramSights(program) {
+            const seen = new Set();
+            const restTitle = { ru: 'Свободный день', en: 'Free day' };
+            const restPlace = {
+                ru: 'Свободный день: вернитесь к понравившимся местам или отдохните перед следующей прогулкой.',
+                en: 'Free day: revisit the places you liked or rest before your next walk.'
+            };
+            program.forEach(day => {
+                const kept = [];
+                let hadSights = false;
+                let keptSights = false;
+                (day.places || []).forEach(p => {
+                    // Матчим по обоим языкам: в одном из текстов объект может
+                    // называться иначе («вокзал» в RU, «station building» в EN).
+                    const links = findProgramPlaceSightLinks(((p.ru || '') + ' ' + (p.en || '')).trim());
+                    if (links.length) hadSights = true;
+                    const fresh = links.filter(l => !seen.has(l.id));
+                    if (links.length && !fresh.length) return;
+                    fresh.forEach(l => seen.add(l.id));
+                    p._programLinks = fresh;
+                    if (fresh.length) keptSights = true;
+                    kept.push(p);
+                });
+                if (hadSights && !keptSights) {
+                    // Все посещения этого дня уже были в предыдущих днях —
+                    // помечаем день свободным, чтобы ниже собрать такие дни
+                    // в один блок вместо стены одинаковых заглушек.
+                    day.title = restTitle;
+                    day.places = [{ ru: restPlace.ru, en: restPlace.en }];
+                } else {
+                    if (!kept.length) {
+                        kept.push({ ru: restPlace.ru, en: restPlace.en });
+                    }
+                    day.places = kept;
+                }
+            });
+
+        }
+
         function getActiveProgramList() {
             const daysKey = Math.min(4, Math.max(1, tripDays));
-            const program = [...(ITINERARY_PROGRAMS[daysKey] || ITINERARY_PROGRAMS[3])];
-            if (tripDays > 4) {
-                const extraTemplates = [
+            const source = ITINERARY_PROGRAMS[daysKey] || ITINERARY_PROGRAMS[3];
+            // Работаем с копиями строк: правки программы не должны менять исходные константы.
+            let program = source.map(day => ({
+                dayNum: day.dayNum,
+                title: day.title,
+                places: day.places.map(p => ({ ru: p.ru, en: p.en }))
+            }));
+            const extraTemplates = [
     {
         "title": {
             "ru": "Купеческий Красноуфимск",
@@ -4256,7 +4344,7 @@ function findNearestRailStation(city) {
         "places": [
             {
                 "ru": "Прогулка по открытым участкам набережной Уфы: скульптуры геликоприона и девочки с самолётиком.",
-                "en": "Walk along open parts of the Ufa embankment: the Helicoprion and Girl with an Airplane sculptures."
+                "en": "Walk along open parts of the Ufa embankment: the Helicoprion and Girl with a Plane sculptures."
             },
             {
                 "ru": "Найдите композицию «Бравый казак» и сравните её с историей крепости в карточках сайта.",
@@ -4429,12 +4517,79 @@ function findNearestRailStation(city) {
         ]
     }
 ];
+            if (tripDays > 4) {
                 for (let d = 5; d <= tripDays; d++) {
                     const tpl = extraTemplates[d - 5];
-                    program.push({ dayNum: d, title: tpl.title, places: tpl.places });
+                    program.push({ dayNum: d, title: tpl.title, places: tpl.places.map(p => ({ ru: p.ru, en: p.en })) });
                 }
+                program = buildLongTripProgram(program, extraTemplates);
             }
+            dedupeProgramSights(program);
             return program;
+        }
+
+        /* Длинная поездка (5+ дней): собираем все уникальные посещения из
+           городских дней и шаблонов и распределяем их по дням «по чуть-чуть» —
+           чем больше дней, тем меньше осмотров в каждом; при малом числе дней
+           они остаются насыщенными. Предпоследний день — выезд к виадукам,
+           последний — день отъезда. Повторов объектов не возникает по
+           построению: каждое посещение попадает в программу ровно один раз. */
+        function buildLongTripProgram(program, extraTemplates) {
+            const seenIds = new Set();
+            const visits = [];
+            const stripTime = s => (s || '').replace(/^\d{1,2}:\d{2}\s*—\s*/, '');
+            const harvest = places => (places || []).forEach(p => {
+                const links = findProgramPlaceSightLinks(((p.ru || '') + ' ' + (p.en || '')).trim());
+                if (!links.length) return;
+                const fresh = links.filter(l => !seenIds.has(l.id));
+                if (!fresh.length) return;
+                fresh.forEach(l => seenIds.add(l.id));
+                visits.push({ ru: stripTime(p.ru), en: stripTime(p.en) });
+            });
+            program.forEach(day => harvest(day.places));
+            extraTemplates.forEach(tpl => harvest(tpl.places));
+
+            const chunkDays = Math.max(1, tripDays - 2);
+            const days = [];
+            const base = Math.floor(visits.length / chunkDays);
+            const rem = visits.length % chunkDays;
+            let idx = 0;
+            for (let c = 0; c < chunkDays && idx < visits.length; c++) {
+                const size = base + (c < rem ? 1 : 0);
+                const part = visits.slice(idx, idx + size);
+                idx += size;
+                const places = part.map(v => ({ ru: v.ru, en: v.en }));
+                places.push({
+                    ru: 'Свободное время в центре; порядок точек и транспорт выберите по карте.',
+                    en: 'Free time in the centre; choose the order of stops and transport using a map.'
+                });
+                days.push({
+                    dayNum: c + 1,
+                    title: { ru: `Достопримечательности города, часть ${c + 1}`, en: `Town sights, part ${c + 1}` },
+                    places
+                });
+            }
+            days.push({
+                dayNum: days.length + 1,
+                title: { ru: 'Выезд к Рябиновским виадукам', en: 'Trip to the Ryabinovsky Viaducts' },
+                places: [
+                    {
+                        ru: 'Автомобильный выезд к ж/д виадукам в лесистой излучине реки Сараны (около 48 км от города, маршрут — в разделе «Маршруты»): арки над рекой лучше всего получаются на утренних снимках.',
+                        en: 'Drive to the railway viaducts in the wooded Sarana river bend (about 48 km from town; the route is in the Routes section): the arches photograph best in the morning light.'
+                    },
+                    {
+                        ru: 'Дорога занимает около часа в одну сторону; выезжайте с запасом, возвращайтесь засветло и не подходите к путям за ограждения.',
+                        en: 'The drive takes about an hour each way; leave with time to spare, return before dark and stay behind the track fencing.'
+                    }
+                ]
+            });
+            const departure = extraTemplates[extraTemplates.length - 1];
+            days.push({
+                dayNum: days.length + 1,
+                title: departure.title,
+                places: departure.places.map(p => ({ ru: p.ru, en: p.en }))
+            });
+            return days;
         }
 
         function updateOneDayLongTripNotice(city) {
@@ -4469,7 +4624,9 @@ function findNearestRailStation(city) {
             let html = '';
             program.forEach(day => {
                 const dayTitle = day.title[currentLang] || day.title.ru;
-                const badgeText = (currentLang === 'ru') ? `День ${day.dayNum}` : `Day ${day.dayNum}`;
+                const badgeText = day.badge
+                    ? (day.badge[currentLang] || day.badge.ru)
+                    : ((currentLang === 'ru') ? `День ${day.dayNum}` : `Day ${day.dayNum}`);
 
                 html += `
                     <div class="day-block">
@@ -4482,7 +4639,7 @@ function findNearestRailStation(city) {
 
                 day.places.forEach(p => {
                     const placeText = p[currentLang] || p.ru;
-                    const sightLinks = findProgramPlaceSightLinks(placeText);
+                    const sightLinks = Array.isArray(p._programLinks) ? p._programLinks : findProgramPlaceSightLinks(placeText);
                     const mapLinksHtml = sightLinks.length
                         ? `<span class="day-place-map-links">${sightLinks.map(lnk =>
                             `<a class="day-place-map-link" href="index.html?sight=${encodeURIComponent(lnk.id)}#sights-map-card" data-planner-map-sight="${escapeHtml(lnk.id)}" title="${currentLang === 'en' ? 'Open on the full-screen town map' : 'Открыть объект на полноэкранной карте'}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(lnk.label)}</span></a>`
@@ -5181,7 +5338,7 @@ function findNearestRailStation(city) {
             filterToggle: 'Фильтры',
             filtersShow: 'Показать фильтры',
             filtersHide: 'Скрыть фильтры',
-            filters: { all: 'Все (27)', architecture: 'Архитектура (12)', monuments: 'Памятники (9)', nature: 'Природа (4)', engineering: 'Виадуки и Ж/⁠Д (2)' },
+            filters: { all: 'Все (30)', architecture: 'Архитектура (14)', monuments: 'Памятники (8)', nature: 'Природа (5)', engineering: 'Виадуки и Ж/⁠Д (3)' },
             mapLabel: 'Полноэкранная интерактивная карта достопримечательностей Красноуфимска',
             loadingTitle: 'Готовим карту…',
             loadingCaption: 'Локальная карта и метки загружаются. Первый запуск может занять несколько секунд.',
@@ -5207,7 +5364,7 @@ function findNearestRailStation(city) {
             filterToggle: 'Filters',
             filtersShow: 'Show filters',
             filtersHide: 'Hide filters',
-            filters: { all: 'All (27)', architecture: 'Architecture (12)', monuments: 'Monuments (9)', nature: 'Nature (4)', engineering: 'Viaducts & Rail (2)' },
+            filters: { all: 'All (30)', architecture: 'Architecture (14)', monuments: 'Monuments (8)', nature: 'Nature (5)', engineering: 'Viaducts & Rail (3)' },
             mapLabel: 'Full-screen interactive map of Krasnoufimsk attractions',
             loadingTitle: 'Preparing the map…',
             loadingCaption: 'Loading the local map and markers. The first launch may take a few seconds.',
@@ -5296,7 +5453,8 @@ function findNearestRailStation(city) {
             'XVIII в.': '18th century', 'XVIII в. / кон. XIX в.': '18th / late 19th century',
             'кон. XIX в.': 'late 19th century', 'XIX в.': '19th century', 'XVIII–XX вв.': '18th–20th centuries',
             '2020-е гг.': '2020s', '1890-е гг.': '1890s', '1880-е гг.': '1880s', '1949–1950-е гг.': '1949–1950s',
-            '1774 г. / памятный знак': '1774 / memorial marker', '~290 млн лет': '~290 million years', 'Природа': 'Nature'
+            '1774 г. / памятный знак': '1774 / memorial marker', '~290 млн лет': '~290 million years', 'Природа': 'Nature',
+            '2-я пол. XIX в.': 'late 19th century', 'нач. XX в.': 'early 20th century', 'XXI в.': '21st century'
         };
         const value = String(year);
         if (exact[value]) return exact[value];
@@ -5402,7 +5560,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=239', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=241', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
@@ -5473,17 +5631,7 @@ function findNearestRailStation(city) {
                 mapArchive = decodeEmbeddedArchive();
             } else {
                 const url = new URL('assets/maps/krasnoufimsk.pmtiles', document.baseURI).href;
-                const response = await fetch(url, { priority: 'low' });
-                if (!response.ok || response.status !== 200) throw new Error('The offline map archive is unavailable');
-                const blob = await response.blob();
-                if (blob.size < 127) throw new Error('The map archive is incomplete');
-                const header = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
-                if (String.fromCharCode.apply(null, Array.from(header.slice(0, 7))) !== 'PMTiles' || header[7] !== 3) {
-                    throw new Error('The map archive is invalid');
-                }
-                mapArchive = new window.pmtiles.PMTiles(new window.pmtiles.FileSource(
-                    new File([blob], 'krasnoufimsk.pmtiles', { type: 'application/octet-stream' })
-                ));
+                mapArchive = await window.KufSightsMapTheme.openArchive(url);
             }
             if (!mapArchive) throw new Error('The map archive could not be opened');
             return mapArchive;
@@ -5521,9 +5669,9 @@ function findNearestRailStation(city) {
         const next = makeBaseLayer();
         if (!next) return;
         try {
-            if (baseLayer) map.removeLayer(baseLayer);
+            const previous = baseLayer;
             baseLayer = next;
-            baseLayer.addTo(map);
+            window.KufSightsMapTheme.replaceBaseLayer(map, previous, next);
             showBasemapNotice(false);
         } catch (e) {
             showBasemapNotice(true);
@@ -5688,7 +5836,8 @@ function findNearestRailStation(city) {
         }
         try { target.closePopup(); } catch (e) {}
         try { target.options.zoomSnap = 0; } catch (e) {}
-        target.fitBounds(window.L.latLngBounds(points), {
+        const bounds = window.L.latLngBounds(points);
+        const fitOptions = {
             paddingTopLeft: [30, 30],
             paddingBottomRight: [30, 30],
             maxZoom: 15,
@@ -5696,7 +5845,17 @@ function findNearestRailStation(city) {
             // Avoid a same-zoom panBy(0) rounding the home center after resize.
             reset: !animate,
             duration: animate ? 0.45 : 0
-        });
+        };
+        // Нижняя граница масштаба зависит от размера карты: после поворота экрана считаем её заново.
+        const allowOverview = function () {
+            if (window.KufSightsMapTheme) window.KufSightsMapTheme.allowFit(target, bounds, fitOptions);
+        };
+        allowOverview();
+        if (!target.kufOverviewReady) {
+            target.kufOverviewReady = true;
+            target.on('resize zoomend', allowOverview);
+        }
+        target.fitBounds(bounds, fitOptions);
         return true;
     }
 
@@ -5846,10 +6005,10 @@ function findNearestRailStation(city) {
                 return !!(el && el.closest('#planner-map-host[aria-hidden="true"]'));
             },
             min: 0.5,
-            // Жёсткий максимальный линейный масштаб полноэкранной карты — 4000 %.
-            max: 40,
+            // Жёсткий максимальный линейный масштаб полноэкранной карты — 9000 %.
+            max: 90,
             step: 0.25,
-            stepLarge: 0.5,
+            stepLarge: 1,
             stepLargeFrom: 4,
             getMap: function () { return map; },
             fitHome: function (mapInstance, animate) {
@@ -6195,7 +6354,7 @@ function renderPlannerPrintSheet() {
     ` : '';
 
     const daysHtml = d.programList.map(day => {
-        const badge = d.isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+        const badge = day.badge ? (day.badge[d.isEn ? 'en' : 'ru'] || day.badge.ru) : (d.isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`);
         const title = day.title[currentLang] || day.title.ru;
         const rowsHtml = day.places.map(p => {
             const clean = stripEmojiForPdf(p[currentLang] || p.ru);
@@ -6408,7 +6567,7 @@ function executePlannerPdf() {
 
     // Программа по дням с выделенной временной колонкой
     const programBlocks = getActiveProgramList().map(day => {
-        const badge = isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`;
+        const badge = day.badge ? (day.badge[isEn ? 'en' : 'ru'] || day.badge.ru) : (isEn ? `DAY ${day.dayNum}` : `ДЕНЬ ${day.dayNum}`);
         const title = day.title[currentLang] || day.title.ru;
         const rows = day.places.map(p => {
             const clean = stripEmojiForPdf(p[currentLang] || p.ru);

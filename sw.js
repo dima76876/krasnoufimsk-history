@@ -1,7 +1,8 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-23) */
-const CACHE = 'kuf-history-v245-review7';
+const CACHE = 'kuf-history-v245-review10';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
-const NAVIGATION_TIMEOUT_MS = 3000;
+// Столько ждём сеть, если страница ещё не сохранена на устройстве.
+const NAVIGATION_TIMEOUT_MS = 15000;
 const FONT_FILES = [
   'inter-cyrillic-ext-wght-normal.woff2',
   'inter-cyrillic-ext-wght-italic.woff2',
@@ -23,29 +24,143 @@ const CORE = [
   '/assets/shared.min.js', '/assets/index-data.min.js', '/assets/index.min.js', '/assets/planner.min.js',
   '/images/og_banner.jpg', '/images/qr_code_site.png', '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
   '/images/unsplash-960.webp', '/images/bg_winter-960.webp', '/images/bg_spring-960.webp', '/images/bg_summer-960.webp',
-  '/images/sights/kazachya-izba.webp', '/images/sights/vokzal.webp', '/images/sights/uchilische.webp', '/images/sights/alexnevsky.webp', '/images/sights/zemstvo.webp',
-  '/images/sights/mizerov.webp', '/images/sights/perekrestok-vremen.webp', '/images/sights/viaduct.webp', '/images/sights/watchtower.webp',
+  '/images/epochs/gelikoprion.webp', '/images/epochs/gerb-1783.webp', '/images/epochs/gimnaziya.webp', '/images/epochs/gostinye-ryady.webp', '/images/epochs/kameshek.webp',
+  '/images/epochs/navodnenie-1914.webp', '/images/epochs/nevskiy-1913.webp', '/images/epochs/obelisk.webp', '/images/epochs/pervyy-poezd.webp', '/images/epochs/reka-ufa.webp',
+  '/images/epochs/sobor-1910.webp', '/images/epochs/sobor-noch.webp', '/images/epochs/staryy-gorod.webp', '/images/epochs/vokzal-2001.webp', '/images/epochs/zemskaya-marka.webp',
+  '/images/epochs/zemskaya-uprava.webp', '/images/routes/istoricheskoe-yadro.webp', '/images/routes/khramy.webp', '/images/routes/krepost.webp', '/images/routes/meditsina.webp',
+  '/images/routes/panorama.webp', '/images/routes/viaduki.webp', '/images/sights/alexnevsky.webp', '/images/sights/divizionnaya.webp', '/images/sights/dolgiy-most.webp',
+  '/images/sights/dom-senkevicha.webp', '/images/sights/gelikoprion.webp', '/images/sights/girl_airplane.webp', '/images/sights/gorupra.webp', '/images/sights/kazachya-izba.webp',
+  '/images/sights/mizerov.webp', '/images/sights/perekrestok-vremen.webp', '/images/sights/sobor.webp', '/images/sights/sosnovye-bory.webp', '/images/sights/uchilische.webp',
+  '/images/sights/viaduct.webp', '/images/sights/vokzal.webp', '/images/sights/watchtower.webp', '/images/sights/zemstvo.webp', '/images/sights/thumbs/alexnevsky.webp',
+  '/images/sights/thumbs/divizionnaya.webp', '/images/sights/thumbs/dolgiy-most.webp', '/images/sights/thumbs/dom-senkevicha.webp', '/images/sights/thumbs/gelikoprion.webp', '/images/sights/thumbs/girl_airplane.webp',
+  '/images/sights/thumbs/gorupra.webp', '/images/sights/thumbs/kazachya-izba.webp', '/images/sights/thumbs/mizerov.webp', '/images/sights/thumbs/perekrestok-vremen.webp', '/images/sights/thumbs/sobor.webp',
+  '/images/sights/thumbs/sosnovye-bory.webp', '/images/sights/thumbs/uchilische.webp', '/images/sights/thumbs/viaduct.webp', '/images/sights/thumbs/vokzal.webp', '/images/sights/thumbs/watchtower.webp',
+  '/images/sights/thumbs/zemstvo.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
   '/vendor/pdfmake.min.js', '/vendor/vfs_fonts.js'
 ];
 
+// Контрольные суммы файлов, которые почти не меняются. Если заменить такой файл,
+// сумму нужно обновить: это проверяет CI (.github/workflows/ci.yml).
+const STATIC_HASHES = {
+  '/assets/fonts/inter-cyrillic-ext-wght-italic.woff2': '39689184132e9fba',
+  '/assets/fonts/inter-cyrillic-ext-wght-normal.woff2': 'ca157063339ac4ad',
+  '/assets/fonts/inter-cyrillic-wght-italic.woff2': '47d42151dff6d13f',
+  '/assets/fonts/inter-cyrillic-wght-normal.woff2': '71d5ee93cc1e9f1d',
+  '/assets/fonts/inter-latin-wght-italic.woff2': '7291b5970da22374',
+  '/assets/fonts/inter-latin-wght-normal.woff2': '3100e775e8616cd2',
+  '/assets/fonts/inter-ruble-wght-normal.woff2': 'c00a569864445343',
+  '/assets/fonts/playfair-display-cyrillic-wght-italic.woff2': '51b2dac698333379',
+  '/assets/fonts/playfair-display-cyrillic-wght-normal.woff2': 'c108681cba6a9820',
+  '/assets/fonts/playfair-display-latin-wght-italic.woff2': '54af24bd0f911f0f',
+  '/assets/fonts/playfair-display-latin-wght-normal.woff2': 'e0c764a8e9e1cce9',
+  '/images/apple-touch-icon.png': 'fae2346dac7f39dd',
+  '/images/bg_spring-960.webp': '849417bc1697ccfe',
+  '/images/bg_spring.webp': 'ec269b373289f5b4',
+  '/images/bg_summer-960.webp': '9766469ece8c04fc',
+  '/images/bg_summer.webp': '1f4b560a3ad6dd8e',
+  '/images/bg_winter-960.webp': 'a97ba07768d3a524',
+  '/images/bg_winter.webp': 'ac17d2bb2e087e98',
+  '/images/epochs/gelikoprion.webp': '7cd4224aa12dca98',
+  '/images/epochs/gerb-1783.webp': '2b920c7761440915',
+  '/images/epochs/gimnaziya.webp': '711479eb4855580d',
+  '/images/epochs/gostinye-ryady.webp': '0c5a688dc0b4b1ef',
+  '/images/epochs/kameshek.webp': '3ebe3423adb531f4',
+  '/images/epochs/navodnenie-1914.webp': 'a1edbf2a0fb2a0f6',
+  '/images/epochs/nevskiy-1913.webp': 'c28a26b04136bfb6',
+  '/images/epochs/obelisk.webp': 'b867d424052b1843',
+  '/images/epochs/pervyy-poezd.webp': '5892c6142726fcea',
+  '/images/epochs/reka-ufa.webp': 'de0042df2683c4ca',
+  '/images/epochs/sobor-1910.webp': '809f17dcd01b6dc0',
+  '/images/epochs/sobor-noch.webp': 'b5695999bf902179',
+  '/images/epochs/staryy-gorod.webp': 'f03aeb732158517e',
+  '/images/epochs/vokzal-2001.webp': '7e0bd55065a97cb1',
+  '/images/epochs/zemskaya-marka.webp': 'b2527f5b6b39c401',
+  '/images/epochs/zemskaya-uprava.webp': '91be5e0f85869511',
+  '/images/favicon.ico': 'faf26b645cad5de4',
+  '/images/favicon.png': 'aaf4a6accd286c16',
+  '/images/icon-512.png': '5a2fba22b185bcb2',
+  '/images/og_banner.jpg': 'eca8d04f1b19bc03',
+  '/images/qr_code_site.png': 'd9ff810f696b3e8e',
+  '/images/routes/istoricheskoe-yadro.webp': 'efcd7d0b586e19e6',
+  '/images/routes/khramy.webp': 'b0f417540cf76062',
+  '/images/routes/krepost.webp': '4d15ecf7ec8941d7',
+  '/images/routes/meditsina.webp': '20c24a96c3185d36',
+  '/images/routes/panorama.webp': 'c9a968ffc3f8cdab',
+  '/images/routes/viaduki.webp': '3ff09a39c629013e',
+  '/images/sights/alexnevsky.webp': 'a42a22ce07744815',
+  '/images/sights/divizionnaya.webp': '9c5c07bfb6f52a8b',
+  '/images/sights/dolgiy-most.webp': '5b432ed5c8f85063',
+  '/images/sights/dom-senkevicha.webp': '14e5276c90a0f46f',
+  '/images/sights/gelikoprion.webp': '5d7f88b66736ef56',
+  '/images/sights/girl_airplane.webp': 'df8f5c89c6f85556',
+  '/images/sights/gorupra.webp': 'b9d811460d226c05',
+  '/images/sights/kazachya-izba.webp': 'c74c5018b3bf4867',
+  '/images/sights/mizerov.webp': '415959f493d4b8dd',
+  '/images/sights/perekrestok-vremen.webp': '5a8f42c4963e952c',
+  '/images/sights/sobor.webp': 'd0c6b304d54ed95d',
+  '/images/sights/sosnovye-bory.webp': 'f9b426c083bbdbed',
+  '/images/sights/thumbs/alexnevsky.webp': '976c78baf414a1a3',
+  '/images/sights/thumbs/divizionnaya.webp': '655d92fada63353e',
+  '/images/sights/thumbs/dolgiy-most.webp': 'c6d5e37e2a3e823f',
+  '/images/sights/thumbs/dom-senkevicha.webp': 'a0d8d4520c0db4f4',
+  '/images/sights/thumbs/gelikoprion.webp': '1d196d28c4942ecd',
+  '/images/sights/thumbs/girl_airplane.webp': 'e88ff99ea01b7195',
+  '/images/sights/thumbs/gorupra.webp': '6964cd113c3c5e88',
+  '/images/sights/thumbs/kazachya-izba.webp': '4005566f433815de',
+  '/images/sights/thumbs/mizerov.webp': 'fd26df4dc0210858',
+  '/images/sights/thumbs/perekrestok-vremen.webp': 'abfd48cf52db2c7a',
+  '/images/sights/thumbs/sobor.webp': '6ebc58dd37347b8a',
+  '/images/sights/thumbs/sosnovye-bory.webp': '498d8e00283115b3',
+  '/images/sights/thumbs/uchilische.webp': 'c67355b98484c2e6',
+  '/images/sights/thumbs/viaduct.webp': '95445a3ec10db2db',
+  '/images/sights/thumbs/vokzal.webp': '4e6b14cdc5fca3f3',
+  '/images/sights/thumbs/watchtower.webp': '325870a319002ec5',
+  '/images/sights/thumbs/zemstvo.webp': 'd1a1ed2e29f89ad2',
+  '/images/sights/uchilische.webp': 'd3ee56fcba5802fc',
+  '/images/sights/viaduct.webp': 'be0d3dd874c0f4ad',
+  '/images/sights/vokzal.webp': 'd9982339861c524d',
+  '/images/sights/watchtower.webp': '874d7a44969de343',
+  '/images/sights/zemstvo.webp': 'ec80c39c49ffb5e0',
+  '/images/unsplash-960.webp': 'de5c517e6994c5b1',
+  '/images/unsplash.webp': '11ef19d4ca6699d6',
+  '/vendor/leaflet.css': '3fcc175dd39dea86',
+  '/vendor/leaflet.js': 'db49d009c841f5ca',
+  '/vendor/pdfmake.min.js': '21af5bb8ba1561f9',
+  '/vendor/pmtiles.js': '367c19f8936d1d6c',
+  '/vendor/protomaps-leaflet.js': 'cad32252699683c3',
+  '/vendor/vfs_fonts.js': '271e1b64fb048b40'
+};
+
+async function openPreviousCaches() {
+  const keys = (await caches.keys()).filter(key => key !== CACHE);
+  return Promise.all(keys.map(key => caches.open(key)));
+}
+
+async function findUnchangedCopy(previous, url) {
+  try {
+    for (const cache of previous) {
+      const saved = await cache.match(url, { ignoreSearch: true, ignoreVary: true });
+      if (!saved || saved.status !== 200) continue;
+      const digest = await crypto.subtle.digest('SHA-256', await saved.clone().arrayBuffer());
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hash.startsWith(STATIC_HASHES[url])) return saved;
+    }
+  } catch (err) { /* прежняя копия повреждена: скачаем файл заново */ }
+  return null;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Обновлённые ресурсы скачиваем заново, минуя прежний HTTP-кэш.
-    // Остальные неизменённые файлы можно получить из HTTP-кэша браузера.
-    const refreshedCoreAssets = new Set([
-      '/', '/index.html', '/planner.html', '/404.html', '/manifest.json',
-      '/assets/shared.min.css', '/assets/index.min.css', '/assets/index-print.css',
-      '/assets/planner.min.css', '/assets/planner-print.min.css', '/assets/sights-map-theme.min.css',
-      '/assets/shared.min.js', '/assets/index-data.min.js',
-      '/assets/index.min.js', '/assets/planner.min.js',
-      '/images/favicon.ico', '/images/favicon.png', '/images/icon-512.png', '/images/apple-touch-icon.png',
-      '/images/og_banner.jpg', '/images/qr_code_site.png',
-      '/images/unsplash.webp', '/images/bg_winter.webp', '/images/bg_spring.webp', '/images/bg_summer.webp',
-      '/images/unsplash-960.webp', '/images/bg_winter-960.webp', '/images/bg_spring-960.webp', '/images/bg_summer-960.webp'
-    ]);
-    await Promise.allSettled(CORE.map(url => cache.add(refreshedCoreAssets.has(url) ? new Request(url, { cache: 'reload' }) : url)));
+    // GitHub Pages при каждой выкладке меняет ETag у всех файлов, поэтому браузер
+    // скачивал заново все 6,7 МБ. Неизменённые файлы берём из прежней копии.
+    const previous = await openPreviousCaches();
+    await Promise.allSettled(CORE.map(async url => {
+      const kept = STATIC_HASHES[url] && await findUnchangedCopy(previous, url);
+      if (kept) return cache.put(url, kept);
+      return cache.add(new Request(url, { cache: 'reload', priority: 'low' }));
+    }));
     await self.skipWaiting();
   })());
 });
@@ -105,10 +220,11 @@ self.addEventListener('message', event => {
 
 async function handlePmtilesRequest(request) {
   const cache = await caches.open(CACHE);
+  const rangeHeader = request.headers.get('range');
+  // Карта ещё не сохранена: отдаём нужный кусок из сети, не дожидаясь всех 12 МБ.
+  if (rangeHeader && !(await cache.match(PMTILES_PATH, { ignoreSearch: true, ignoreVary: true }))) return fetch(request);
   const fullResponse = await getFullPmtilesResponse(cache);
   if (!fullResponse || fullResponse.status !== 200) return fullResponse;
-
-  const rangeHeader = request.headers.get('range');
   if (!rangeHeader) return fullResponse;
 
   const blob = await fullResponse.clone().blob();
@@ -212,22 +328,38 @@ async function offlineDocumentFallback(cache, request, url) {
   });
 }
 
-async function networkFirstDocument(request, url, finishBackground) {
-  const cachePromise = caches.open(CACHE).catch(() => null);
+// Номера версий подключённых файлов: по ним видно, подходит ли страница к сохранённым скриптам.
+function assetVersions(html) {
+  return (html.match(/[\w.-]+\?v=\d+/g) || []).sort().join();
+}
+
+async function refreshDocument(cache, request, saved) {
+  const fresh = await fetch(request, { cache: 'no-cache' });
+  if (!fresh || fresh.status !== 200) return;
+  const [before, after] = await Promise.all([saved.text(), fresh.clone().text()]);
+  if (before === after) return;
+  // Вышла новая версия сайта: её страницы и скрипты вместе поставит новый Service Worker.
+  // Свежую страницу со старыми скриптами не смешиваем.
+  if (assetVersions(before) !== assetVersions(after)) return;
+  await saveSuccessfulResponse(cache, request, fresh);
+}
+
+/* Сохранённая страница открывается сразу, сеть проверяем в фоне. Раньше открытие
+   ждало ответа сети до трёх секунд. */
+async function cachedDocumentFirst(request, url, finishBackground) {
+  const cache = await caches.open(CACHE).catch(() => null);
+  const saved = cache && await cache.match(request, { ignoreSearch: true, ignoreVary: true }).catch(() => null);
+  if (saved) {
+    finishBackground(refreshDocument(cache, request, saved.clone()));
+    return saved;
+  }
   try {
-    // Всегда сначала проверяем сеть; no-cache заставляет перепроверить HTTP-кэш.
     const fresh = await fetchNoCacheWithTimeout(request, NAVIGATION_TIMEOUT_MS);
-    if (fresh && fresh.ok && fresh.status === 200) {
-      // Не задерживаем показ HTML записью в Cache API: отдаём network response,
-      // а Service Worker сохраняет его в фоне (waitUntil продлевает жизнь события).
-      finishBackground(cachePromise.then(cache => saveSuccessfulResponse(cache, request, fresh)));
-    } else {
-      finishBackground(Promise.resolve());
-    }
+    // Копию сохраняем в фоне, показ страницы её не ждёт.
+    finishBackground(saveSuccessfulResponse(cache, request, fresh));
     return fresh;
   } catch (err) {
     finishBackground(Promise.resolve());
-    const cache = await cachePromise;
     return offlineDocumentFallback(cache, request, url);
   }
 }
@@ -295,7 +427,7 @@ self.addEventListener('fetch', event => {
     url.pathname === '/' || /\.html?$/i.test(url.pathname);
   if (isHtml) {
     const finishBackground = createBackgroundCompletion(event);
-    event.respondWith(networkFirstDocument(request, url, finishBackground));
+    event.respondWith(cachedDocumentFirst(request, url, finishBackground));
     return;
   }
 

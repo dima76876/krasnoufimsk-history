@@ -167,14 +167,14 @@
     <noscript><link rel="stylesheet" href="assets/shared.min.css?v=235"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/planner.min.css?v=241" fetchpriority="high">
+    <link rel="stylesheet" href="assets/planner.min.css?v=243" fetchpriority="high">
     <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=237">
     <link rel="stylesheet" href="assets/planner-print.min.css?v=237" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=250" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=250" defer></script>
+    <script src="assets/shared.min.js?v=253" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=258" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -947,7 +947,7 @@
         <div class="footer-links">
             <a href="index.html" class="footer-link" data-lang="footerLinkHome">Главная страница</a>
             <a href="index.html#timeline" class="footer-link" data-lang="footerLinkTimeline">Лента времени</a>
-            <a href="index.html#sights" class="footer-link" data-lang="footerLinkSights">27 объектов</a>
+            <a href="index.html#sights" class="footer-link" data-lang="footerLinkSights">30 объектов</a>
             <a href="index.html#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
             <a href="index.html#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
             <a href="index.html#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
@@ -1069,24 +1069,24 @@
             <button type="button" class="planner-map-filter-toggle" id="planner-map-filter-toggle"
                     aria-expanded="false" aria-controls="planner-map-filter-bar" hidden>
                 <span class="planner-map-filter-toggle-icon" aria-hidden="true">☷</span>
-                <span id="planner-map-filter-toggle-label">Фильтры: Все (27)</span>
+                <span id="planner-map-filter-toggle-label">Фильтры: Все (30)</span>
                 <span class="planner-map-filter-toggle-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="sights-map-filter-bar planner-map-filter-bar" id="planner-map-filter-bar" role="group" aria-label="Фильтры объектов карты">
                 <button type="button" class="map-filter-btn active" data-cat="all" aria-pressed="true">
-                    <span class="cat-filter-ico" aria-hidden="true">🌟</span><span data-filter-label>Все (27)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌟</span><span data-filter-label>Все (30)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="architecture" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🏛️</span><span data-filter-label>Архитектура (12)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🏛️</span><span data-filter-label>Архитектура (14)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="monuments" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🚩</span><span data-filter-label>Памятники (9)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🚩</span><span data-filter-label>Памятники (8)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="nature" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🌿</span><span data-filter-label>Природа (4)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌿</span><span data-filter-label>Природа (5)</span>
                 </button>
                 <button type="button" class="map-filter-btn" data-cat="engineering" aria-pressed="false">
-                    <span class="cat-filter-ico" aria-hidden="true">🌉</span><span data-filter-label>Виадуки и Ж/⁠Д (2)</span>
+                    <span class="cat-filter-ico" aria-hidden="true">🌉</span><span data-filter-label>Виадуки и Ж/⁠Д (3)</span>
                 </button>
             </div>
             <div class="kuf-viewer-stage planner-map-stage" id="planner-map-stage" data-viewer-stage>

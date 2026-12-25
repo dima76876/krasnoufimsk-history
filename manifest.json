@@ -29,29 +29,7 @@
       "purpose": "any"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/images/screenshots/screenshot-home-mobile.jpg",
-      "sizes": "412x823",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Главная страница: интерактивный путеводитель «Красноуфимск: Сквозь эпохи»"
-    },
-    {
-      "src": "/images/screenshots/screenshot-planner-mobile.jpg",
-      "sizes": "412x823",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Планировщик поездки: маршрут, бюджет и памятка"
-    },
-    {
-      "src": "/images/screenshots/screenshot-home-desktop.jpg",
-      "sizes": "1280x720",
-      "type": "image/jpeg",
-      "form_factor": "wide",
-      "label": "Главная страница на большом экране"
-    }
-  ],
+  "screenshots": [],
   "shortcuts": [
     {
       "name": "Планировщик поездки",

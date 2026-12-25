@@ -5,7 +5,7 @@
    ========================================================================== */
 // 90 вопросов. Лежат здесь, а не в index-data.js: первому экрану они не нужны.
 const quizDataMaster = [
-    // --- EASY (20 вопросов, в игру идёт 10) ---
+    // --- EASY (22 вопроса, в игру идёт 10) ---
     { difficulty: 'easy', q: { ru: 'На какой реке стоит город Красноуфимск?', en: 'On which river is Krasnoufimsk located?' }, options: [{ t: { ru: 'Уфа', en: 'Ufa' }, correct: true }, { t: { ru: 'Волга', en: 'Volga' }, correct: false }, { t: { ru: 'Кама', en: 'Kama' }, correct: false }, { t: { ru: 'Чусовая', en: 'Chusovaya' }, correct: false }], explainer: { ru: 'Город расположен на живописной реке Уфа.', en: 'The city is located on the picturesque Ufa River.' } },
     { difficulty: 'easy', q: { ru: 'В каком году была основана Красноуфимская крепость?', en: 'In what year was the Krasnoufimsk fortress founded?' }, options: [{ t: { ru: '1736', en: '1736' }, correct: true }, { t: { ru: '1703', en: '1703' }, correct: false }, { t: { ru: '1812', en: '1812' }, correct: false }, { t: { ru: '1945', en: '1945' }, correct: false }], explainer: { ru: 'Крепость основана в 1736 году.', en: 'Founded in 1736.' } },
     { difficulty: 'easy', q: { ru: 'Какое ископаемое животное стало одним из символов города (его зубную спираль нашли здесь)?', en: 'What fossil animal became a symbol of the city (its tooth whorl was found here)?' }, options: [{ t: { ru: 'Геликоприон', en: 'Helicoprion' }, correct: true }, { t: { ru: 'Мамонт', en: 'Mammoth' }, correct: false }, { t: { ru: 'Динозавр', en: 'Dinosaur' }, correct: false }, { t: { ru: 'Саблезубый тигр', en: 'Sabertooth tiger' }, correct: false }], explainer: { ru: 'Знаменитая зубная спираль акулы геликоприона была найдена в Красноуфимске.', en: 'The famous tooth whorl of the Helicoprion shark was found here.' } },
@@ -27,7 +27,9 @@ const quizDataMaster = [
     { difficulty: 'easy', q: { ru: 'Какого цвета поле на историческом гербе Красноуфимска 1783 года?', en: 'What colour is the field of Krasnoufimsk\'s historic 1783 coat of arms?' }, options: [{ t: { ru: 'Зелёное', en: 'Green' }, correct: true }, { t: { ru: 'Голубое', en: 'Blue' }, correct: false }, { t: { ru: 'Червлёное', en: 'Gules' }, correct: false }, { t: { ru: 'Золотое', en: 'Gold' }, correct: false }], explainer: { ru: '17 июля 1783 года Екатерина II утвердила герб: серебряный сокол на зелёном поле — знак изобилия этих птиц в окрестных лесах.', en: 'On 17 July 1783 Catherine II approved the arms: a silver falcon on a green field, a sign of the abundance of these birds nearby.' } },
     { difficulty: 'easy', q: { ru: 'Как называется центральная площадь города с памятником Ленину?', en: 'What is the central square with the Lenin monument called?' }, options: [{ t: { ru: 'Площадь Ленина', en: 'Lenina Square' }, correct: true }, { t: { ru: 'Соборная площадь', en: 'Sobornaya Square' }, correct: false }, { t: { ru: 'Площадь Азина', en: 'Azina Square' }, correct: false }, { t: { ru: 'Торговая площадь', en: 'Torgovaya Square' }, correct: false }], explainer: { ru: 'Центральная площадь носит имя Ленина, а историческая Торговая площадь находилась отдельно — у Троицкого собора.', en: 'The central square is named after Lenin, while the historic Torgovaya Square stood separately, by the Trinity Cathedral.' } },
 
-    // --- MEDIUM (30 вопросов, в игру идёт 15) ---
+    { difficulty: 'easy', q: { ru: 'Какая деревянная церковь Красноуфимска продолжала работать в советские годы, ни разу не закрывшись?', en: 'Which wooden church of Krasnoufimsk stayed open through the entire Soviet era, never closing?' }, options: [{ t: { ru: 'Церковь Иннокентия Вологодского', en: 'St Innocent of Vologda Church' }, correct: true }, { t: { ru: 'Свято-Троицкий собор', en: 'Holy Trinity Cathedral' }, correct: false }, { t: { ru: 'Храм Александра Невского', en: 'Alexander Nevsky Church' }, correct: false }, { t: { ru: 'Часовня Иосифа Песнописца', en: 'Chapel of St Joseph the Hymnographer' }, correct: false }], explainer: { ru: 'Церковь Иннокентия Вологодского (1886 год, Транспортная ул., 1А) в советское время не закрывали, хотя в 1934 году запретили колокольный звон.', en: 'The wooden church of St Innocent (built 1886, 1A Transportnaya St.) was never closed in Soviet times, though bell ringing was banned in 1934.' } },
+    { difficulty: 'easy', q: { ru: 'Какая деятельница революционного движения, соратница Ленина, жила в эвакуации в Красноуфимске в годы Великой Отечественной войны?', en: 'Which revolutionary activist, an associate of Lenin, lived in Krasnoufimsk in evacuation during the Great Patriotic War?' }, options: [{ t: { ru: 'Елена Стасова', en: 'Elena Stasova' }, correct: true }, { t: { ru: 'Надежда Крупская', en: 'Nadezhda Krupskaya' }, correct: false }, { t: { ru: 'Клара Цеткин', en: 'Clara Zetkin' }, correct: false }, { t: { ru: 'Александра Коллонтай', en: 'Alexandra Kollontai' }, correct: false }], explainer: { ru: 'В деревянном доме на Пролетарской, 101 в годы войны жила в эвакуации Елена Дмитриевна Стасова — деятель партии с 1898 года.', en: 'During the war, Elena D. Stasova, a party activist since 1898, lived in evacuation in the wooden house at 101 Proletarskaya St.' } },
+    // --- MEDIUM (33 вопроса, в игру идёт 15) ---
     { difficulty: 'medium', q: { ru: 'Для защиты от чьих набегов была построена Красноуфимская крепость?', en: 'Whose raids was the fortress built to guard against?' }, options: [{ t: { ru: 'Восставших башкирских отрядов', en: 'Bashkir rebel detachments' }, correct: true }, { t: { ru: 'Шведских королевских войск', en: 'Swedish royal army corps' }, correct: false }, { t: { ru: 'Монгольских конных туменов', en: 'Mongol mounted tumens' }, correct: false }, { t: { ru: 'Казахских степных отрядов', en: 'Kazakh steppe detachments' }, correct: false }], explainer: { ru: 'Она защищала уральские заводы от набегов восставших племен.', en: 'It protected Ural plants from rebel tribes.' } },
     { difficulty: 'medium', q: { ru: 'Кем была основана Красноуфимская крепость в 1736 году по предписанию Оренбургской экспедиции?', en: 'Who founded the Krasnoufimsk fortress in 1736 under orders of the Orenburg Expedition?' }, options: [{ t: { ru: 'Полковником А. И. Тевкелевым', en: 'Colonel A. I. Tevkelev' }, correct: true }, { t: { ru: 'Атаманом Ермаком Тимофеевичем', en: 'Ataman Yermak Timofeyevich' }, correct: false }, { t: { ru: 'Никитой Демидовым', en: 'Nikita Demidov' }, correct: false }, { t: { ru: 'Емельяном Пугачевым', en: 'Yemelyan Pugachev' }, correct: false }], explainer: { ru: 'Именно полковник Алексей Иванович Тевкелев заложил крепость летом 1736 года.', en: 'Colonel Alexey Ivanovich Tevkelev founded the fortress in summer 1736.' } },
     { difficulty: 'medium', q: { ru: 'В каком году Красноуфимск получил статус уездного города Пермского наместничества?', en: 'In what year did Krasnoufimsk receive the status of a district town of the Perm Viceroyalty?' }, options: [{ t: { ru: '1781', en: '1781' }, correct: true }, { t: { ru: '1736', en: '1736' }, correct: false }, { t: { ru: '1812', en: '1812' }, correct: false }, { t: { ru: '1905', en: '1905' }, correct: false }], explainer: { ru: 'По указу Екатерины II в 1781 году крепость стала городом.', en: 'By Catherine II decree in 1781, it became a city.' } },
@@ -59,7 +61,10 @@ const quizDataMaster = [
     { difficulty: 'medium', q: { ru: 'Кто из будущих маршалов учился в Красноуфимском реальном училище?', en: 'Which future marshal studied at the Krasnoufimsk real school?' }, options: [{ t: { ru: 'Б. М. Шапошников', en: 'B. M. Shaposhnikov' }, correct: true }, { t: { ru: 'Г. К. Жуков', en: 'G. K. Zhukov' }, correct: false }, { t: { ru: 'К. К. Рокоссовский', en: 'K. K. Rokossovsky' }, correct: false }, { t: { ru: 'А. М. Василевский', en: 'A. M. Vasilevsky' }, correct: false }], explainer: { ru: 'В 1893–1899 годах здесь учился Борис Михайлович Шапошников — будущий маршал и начальник Генерального штаба.', en: 'Boris Shaposhnikov, later a marshal and Chief of the General Staff, studied here in 1893–1899.' } },
     { difficulty: 'medium', q: { ru: 'Сколько Героев Советского Союза связано с Красноуфимском?', en: 'How many Heroes of the Soviet Union are linked to Krasnoufimsk?' }, options: [{ t: { ru: 'Шесть', en: 'Six' }, correct: true }, { t: { ru: 'Два', en: 'Two' }, correct: false }, { t: { ru: 'Четыре', en: 'Four' }, correct: false }, { t: { ru: 'Девять', en: 'Nine' }, correct: false }], explainer: { ru: 'С городом связывают имена шести Героев Советского Союза, среди них В. И. Винокуров, Н. Ф. Сухобский и С. И. Шершавин.', en: 'Six Heroes of the Soviet Union are linked with the town, among them V. I. Vinokurov, N. F. Sukhobsky and S. I. Shershavin.' } },
 
-    // --- HARD (40 вопросов, в игру идёт 20) ---
+    { difficulty: 'medium', q: { ru: 'Чем прославился врач Э. М. Сенкевич, чей дом сохранился на углу улиц Октября и Мизерова?', en: 'What made Dr E. M. Senkevich, whose house survives at the corner of Oktyabrya and Mizerova streets, famous?' }, options: [{ t: { ru: 'Держал здесь частную клинику со стационаром', en: 'He ran a private clinic with inpatient beds here' }, correct: true }, { t: { ru: 'Основал первую земскую больницу уезда', en: 'He founded the district zemstvo hospital' }, correct: false }, { t: { ru: 'Нашёл черепа геликоприонов в карьере', en: 'He found Helicoprion skulls in a quarry' }, correct: false }, { t: { ru: 'Руководил постройкой ж/д виадуков', en: 'He supervised the building of the railway viaducts' }, correct: false }], explainer: { ru: 'До 1918 года в доме врача Сенкевича работала частная клиника со стационаром; летом 1918-го здесь размещался штаб красногвардейского отряда Я. С. Анфалова.', en: 'Until 1918 Dr Senkevich ran a private clinic with inpatient beds in this house; in summer 1918 it hosted the HQ of the Anfalov Red Guard detachment.' } },
+    { difficulty: 'medium', q: { ru: 'Сколько холмов в природном комплексе Александровские сопки?', en: 'How many hills make up the Alexandrovskiye Sopki natural complex?' }, options: [{ t: { ru: 'Три', en: 'Three' }, correct: true }, { t: { ru: 'Два', en: 'Two' }, correct: false }, { t: { ru: 'Четыре', en: 'Four' }, correct: false }, { t: { ru: 'Пять', en: 'Five' }, correct: false }], explainer: { ru: 'Сопок три: Титечная (368 м), Остренькая (320 м) и Известная (302 м); на крутых южных склонах сохранилась каменистая степь.', en: 'There are three: Titichnaya (368 m), Ostrenkaya (320 m) and Izvestnaya (302 m); rocky steppe survives on their steep southern slopes.' } },
+    { difficulty: 'medium', q: { ru: 'Как в открытом списке наследия названо кирпичное здание на ул. Мизерова, 66?', en: 'How is the brick building at 66 Mizerova St. listed in the open heritage register?' }, options: [{ t: { ru: 'Корпус винокуренного завода', en: 'A distillery building' }, correct: true }, { t: { ru: 'Дом купца Шевелина', en: 'Merchant Shevelin\'s house' }, correct: false }, { t: { ru: 'Пожарное депо', en: 'A fire depot' }, correct: false }, { t: { ru: 'Дом врача Сенкевича', en: 'Dr Senkevich\'s house' }, correct: false }], explainer: { ru: 'Здание начала XX века названо корпусом винокуренного завода; в публикациях встречается и версия о винном погребе — историческое назначение уточняется.', en: 'The early-20th-century building is listed as a distillery; publications also call it a wine cellar, so its historic purpose is still being clarified.' } },
+    // --- HARD (43 вопроса, в игру идёт 20) ---
     { difficulty: 'hard', q: { ru: 'Что утратил Свято-Троицкий собор в советские годы?', en: 'What did the Holy Trinity Cathedral lose in Soviet times?' }, options: [{ t: { ru: 'Колокольню и купол', en: 'The bell tower and dome' }, correct: true }, { t: { ru: 'Трапезную и притвор', en: 'The refectory and porch' }, correct: false }, { t: { ru: 'Фрески и иконостас', en: 'The frescoes and iconostasis' }, correct: false }, { t: { ru: 'Ограду и ворота', en: 'The fence and gates' }, correct: false }], explainer: { ru: 'Храм перестроили: высокая ярусная колокольня и купол были утрачены, а приход вновь зарегистрировали только в 2001 году.', en: 'The church was rebuilt: its tall tiered bell tower and dome were lost, and the parish was registered again only in 2001.' } },
     { difficulty: 'hard', q: { ru: 'Что изначально означало название урочища «Красный Яр», давшее имя крепости?', en: 'What did the original name of the site "Krasny Yar" mean?' }, options: [{ t: { ru: 'Красивый крутой берег Уфы', en: 'A beautiful steep bank of the Ufa' }, correct: true }, { t: { ru: 'Цвет местной кирпичной глины', en: 'The color of local red clay' }, correct: false }, { t: { ru: 'Революционное знамя казаков', en: 'A revolutionary flag of Cossacks' }, correct: false }, { t: { ru: 'Обилие ягод шиповника на скалах', en: 'Abundance of rosehips on the rocks' }, correct: false }], explainer: { ru: 'Слово «яр» в славянских говорах означает высокий крутой берег или обрыв над рекой, а «красный» — красивый и статный.', en: 'The word "yar" in old Slavic dialects denotes a high steep river bluff, while "krasny" traditionally meant beautiful.' } },
     { difficulty: 'hard', q: { ru: 'Отряд какого сподвижника Емельяна Пугачёва вошёл в Красноуфимск в январе 1774 года?', en: 'Which Pugachev associate led the detachment that entered Krasnoufimsk in January 1774?' }, options: [{ t: { ru: 'Салават Юлаев', en: 'Salavat Yulaev' }, correct: true }, { t: { ru: 'Степан Разин', en: 'Stepan Razin' }, correct: false }, { t: { ru: 'Ермак Тимофеевич', en: 'Yermak Timofeyevich' }, correct: false }, { t: { ru: 'Кондратий Булавин', en: 'Kondraty Bulavin' }, correct: false }], explainer: { ru: '12 января 1774 года отряд Салавата Юлаева вошёл в Красноуфимск без боя: гарнизон и казаки присягнули Пугачёву. Салават пробыл в городе около трёх дней, назначил атаманом М. Попова, а 15 января выступил на Кунгур. В феврале и марте 1774 года под крепостью шли бои с правительственными войсками.', en: 'On 12 January 1774 Salavat Yulaev\'s detachment entered Krasnoufimsk without a fight: the garrison and local Cossacks swore loyalty to Pugachev. Salavat stayed about three days, appointed M. Popov ataman and marched on Kungur on 15 January; battles near the fortress followed in February and March 1774.' } },
@@ -74,7 +79,7 @@ const quizDataMaster = [
     { difficulty: 'hard', q: { ru: 'Каков геологический возраст знаменитого природного памятника «Соколиный камень» на реке Уфе?', en: 'What is the geological age of the "Falcon Rock" (Sokoliny Kamen) natural monument on the Ufa River?' }, options: [{ t: { ru: '280–290 млн лет', en: '280–290 million years' }, correct: true }, { t: { ru: '10 тысяч лет (морена)', en: '10,000 years (glacial moraine)' }, correct: false }, { t: { ru: '2 млн лет (базальт)', en: '2 million years (volcanic basalt)' }, correct: false }, { t: { ru: '500 лет (наносы)', en: '500 years (sand deposits)' }, correct: false }], explainer: { ru: 'Соколиный камень — обнажение рифовых известняков Пермского моря возрастом ~280–290 млн лет: три скальных выхода высотой до 80 м на правом берегу Уфы, в окрестностях посёлка Сарана, ниже Красноуфимска по течению. Памятник природы и популярная точка сплавов Красноуфимск — Сарана — Марийские Ключики.', en: 'Falcon Rock exposes Permian reef limestones about 280–290 million years old: three outcrops up to 80 m high on the right bank of the Ufa near the settlement of Sarana, downstream of Krasnoufimsk. It is a nature monument and a popular stop on rafting routes.' } },
     { difficulty: 'hard', q: { ru: 'Где в Красноуфимске установлен памятный знак Салавату Юлаеву?', en: 'Where is the memorial marker to Salavat Yulaev in Krasnoufimsk?' }, options: [{ t: { ru: 'На улице Салавата Юлаева', en: 'On Salavat Yulaev Street' }, correct: true }, { t: { ru: 'На вершине Дивьей горы', en: 'On the summit of Divya Mountain' }, correct: false }, { t: { ru: 'На центральной площади', en: 'On the central square' }, correct: false }, { t: { ru: 'У железнодорожного вокзала', en: 'By the railway station' }, correct: false }], explainer: { ru: 'Памятный знак открыт 28 июня 2008 года на улице Салавата Юлаева. По местному преданию, именно там 12 января 1774 года стояла юрта Салавата; на вершине Дивьей горы такого знака нет.', en: 'The marker was unveiled on 28 June 2008 on Salavat Yulaev Street. Local tradition says Salavat’s yurt stood there on 12 January 1774; there is no such marker on the summit of Divya Mountain.' } },
     { difficulty: 'hard', q: { ru: 'Что говорит официальная историческая справка города о числе памятников истории и архитектуры в Красноуфимске?', en: 'What does the city’s official historical note say about the number of historical and architectural monuments in Krasnoufimsk?' }, options: [{ t: { ru: '15 региональных и 15 местных памятников', en: '15 regional and 15 local monuments' }, correct: true }, { t: { ru: 'Только 3 памятника регионального значения', en: 'Only 3 monuments of regional significance' }, correct: false }, { t: { ru: 'Более 100 объектов федерального значения', en: 'More than 100 sites of federal significance' }, correct: false }, { t: { ru: 'Памятники официально не учитываются', en: 'Monuments are not officially recorded' }, correct: false }], explainer: { ru: 'Официальная историческая справка городского округа называет 15 памятников истории и архитектуры регионального значения и 15 памятников и обелисков местного значения. Это датированный подсчёт по указанной методике, а не актуальная выписка из ЕГРОКН.', en: 'The city’s official historical note lists 15 historical and architectural monuments of regional significance and 15 monuments/obelisks of local significance. This is a dated count by that methodology, not a current registry extract.' } },
-    { difficulty: 'hard', q: { ru: 'К какому юбилею со дня основания Красноуфимской крепости приурочен проект «Красноуфимск: Сквозь эпохи»?', en: 'To which anniversary of the Krasnoufimsk fortress is this project dedicated in 2026?' }, options: [{ t: { ru: '290-летию крепости', en: '290th anniversary of the fortress' }, correct: true }, { t: { ru: '200-летию статуса города', en: '200th anniversary of town status' }, correct: false }, { t: { ru: '350-летию первого поселения', en: '350th anniversary of the first settlement' }, correct: false }, { t: { ru: '150-летию реального училища', en: '150th anniversary of the Real School' }, correct: false }], explainer: { ru: 'В 2026 году исполняется ровно 290 лет с 1736 года, когда в урочище Красный Яр была построена крепость — место для неё в апреле 1734 года выбрал отряд полковника А. И. Тевкелева.', en: 'In 2026 Krasnoufimsk marks exactly 290 years since 1736, when the fortress was built at the Krasny Yar site chosen in April 1734 by Colonel A. I. Tevkelev\'s detachment.' } },
+    { difficulty: 'hard', q: { ru: 'К какому юбилею со дня основания Красноуфимской крепости приурочен проект «Красноуфимск: Сквозь эпохи»?', en: 'To which anniversary of the Krasnoufimsk fortress is this project dedicated in 2026?' }, options: [{ t: { ru: '290-летию крепости', en: '290th anniversary of the fortress' }, correct: true }, { t: { ru: '200-летию статуса города', en: '200th anniversary of town status' }, correct: false }, { t: { ru: '350-летию первого поселения', en: '350th anniversary of the first settlement' }, correct: false }, { t: { ru: '150-летию реального училища', en: '150th anniversary of the Real School' }, correct: false }], explainer: { ru: 'В 2026 году исполняется ровно 290 лет с 1736 года, когда в урочище Красный Яр по распоряжению Оренбургской экспедиции построили крепость — точку отсчёта истории города.', en: 'In 2026 Krasnoufimsk marks exactly 290 years since 1736, when the fortress was built at the Krasny Yar site by order of the Orenburg expedition — the starting point of the town\'s history.' } },
     { difficulty: 'hard', q: { ru: 'Как называется скала высотой до 80 м на правом берегу Уфы, в окрестностях посёлка Сарана?', en: 'What is the name of the cliff up to 80 m high on the right bank of the Ufa, near the settlement of Sarana?' }, options: [{ t: { ru: 'Соколиный камень', en: 'Falcon Rock' }, correct: true }, { t: { ru: 'Дивья гора над Уфой', en: 'Divya Mountain above the Ufa' }, correct: false }, { t: { ru: 'Красный Яр у старой крепости', en: 'Krasny Yar by the old fortress' }, correct: false }, { t: { ru: 'Владиславлева гора у реки', en: 'Vladislavleva Mountain by the river' }, correct: false }], explainer: { ru: 'Соколиный камень, он же Соколовский, — рифовые известняки пермского периода возрастом ~280–290 млн лет ниже Красноуфимска по течению. Одно из красивейших природных мест округи.', en: 'Falcon Rock, also known as Sokolovsky Rock, consists of Permian reef limestones about 280–290 million years old, downstream of the town. One of the most beautiful natural spots in the district.' } },
     { difficulty: 'hard', q: { ru: 'В каком году построили здание железнодорожного вокзала Красноуфимска?', en: 'In what year was the Krasnoufimsk railway station building completed?' }, options: [{ t: { ru: 'В 1915 году', en: '1915' }, correct: true }, { t: { ru: 'В 1890 году', en: '1890' }, correct: false }, { t: { ru: 'В 1930 году', en: '1930' }, correct: false }, { t: { ru: 'В 1905 году', en: '1905' }, correct: false }], explainer: { ru: 'Здание вокзала построили в 1915 году по проекту архитектурной мастерской А. В. Щусева — автора Казанского вокзала в Москве и Мавзолея Ленина. Первый паровоз пришёл в Красноуфимск в 1916-м, а станцию открыли для движения в 1919-м.', en: 'The station building was completed in 1915 to a design by the workshop of Alexey Shchusev, architect of Kazansky Railway Station in Moscow and Lenin’s Mausoleum. The first locomotive reached Krasnoufimsk in 1916, and the station opened to traffic in 1919.' } },
     { difficulty: 'hard', q: { ru: 'В каком году в Красноуфимске построили земскую больницу по проекту М. И. Мизерова?', en: 'In what year was the zemstvo hospital in Krasnoufimsk built to M. I. Mizerov’s design?' }, options: [{ t: { ru: 'В 1886 году', en: 'In 1886' }, correct: true }, { t: { ru: 'В 1875 году', en: 'In 1875' }, correct: false }, { t: { ru: 'В 1905 году', en: 'In 1905' }, correct: false }, { t: { ru: 'В 1915 году', en: 'In 1915' }, correct: false }], explainer: { ru: 'Матвей Иванович Мизеров работал в Красноуфимске с 1880 года; в 1886 году была построена земская больница по его проекту.', en: 'Matvey Ivanovich Mizerov worked in Krasnoufimsk from 1880; the zemstvo hospital was built to his design in 1886.' } },
@@ -100,6 +105,10 @@ const quizDataMaster = [
     { difficulty: 'hard', q: { ru: 'Какова протяжённость автомобильного маршрута «Рябиновский виадук — виадук Саранинский Лог»?', en: 'How long is the drive between the Ryabinovsky and Saraninsky Log viaducts?' }, options: [{ t: { ru: 'Около 48 км', en: 'About 48 km' }, correct: true }, { t: { ru: 'Около 18 км', en: 'About 18 km' }, correct: false }, { t: { ru: 'Около 96 км', en: 'About 96 km' }, correct: false }, { t: { ru: 'Около 120 км', en: 'About 120 km' }, correct: false }], explainer: { ru: 'Маршрут «Железнодорожные виадуки» рассчитан для автомобиля: около 48 км и примерно 1 час 10 минут в пути без осмотра.', en: 'The "Railway Viaducts" route is calculated for a car: about 48 km and roughly 1 hour 10 minutes without stops.' } },
     { difficulty: 'hard', q: { ru: 'Сколько подлинных зубных спиралей геликоприона хранит краеведческий музей?', en: 'How many genuine Helicoprion tooth whorls does the museum keep?' }, options: [{ t: { ru: 'Пять спиралей', en: 'Five whorls' }, correct: true }, { t: { ru: 'Одну спираль', en: 'One whorl' }, correct: false }, { t: { ru: 'Три спирали', en: 'Three whorls' }, correct: false }, { t: { ru: 'Двенадцать спиралей', en: 'Twelve whorls' }, correct: false }], explainer: { ru: 'В коллекции музея — череп шерстистого носорога, бивни мамонта и пять подлинных спиралей возрастом около 290 млн лет.', en: 'The museum holds a woolly rhinoceros skull, mammoth tusks and five genuine whorls about 290 million years old.' } },
     { difficulty: 'hard', q: { ru: 'Кто проектировал Рябиновский и Пудлинговский виадуки?', en: 'Who designed the Ryabinovsky and Pudlingovsky viaducts?' }, options: [{ t: { ru: 'Инженеры-мостовики', en: 'Bridge engineers' }, correct: true }, { t: { ru: 'Мастерская А. В. Щусева', en: 'A. V. Shchusev\'s workshop' }, correct: false }, { t: { ru: 'Архитектор Д. П. Рябов', en: 'Architect D. P. Ryabov' }, correct: false }, { t: { ru: 'Техники Земской управы', en: 'Zemstvo uprava technicians' }, correct: false }], explainer: { ru: 'Виадуки — железобетонные арочные мосты; их проектировали инженеры-мостовики, а не мастерская Щусева, создававшая вокзал.', en: 'The viaducts are reinforced-concrete arch bridges designed by bridge engineers, not by Shchusev\'s workshop that built the station.' } },
+
+    { difficulty: 'hard', q: { ru: 'Какой земский врач Красноуфимска похоронен на кладбище у церкви Иннокентия?', en: 'Which zemstvo doctor of Krasnoufimsk is buried in the churchyard of St Innocent\'s church?' }, options: [{ t: { ru: 'М. И. Мизеров', en: 'M. I. Mizerov' }, correct: true }, { t: { ru: 'Э. М. Сенкевич', en: 'E. M. Senkevich' }, correct: false }, { t: { ru: 'А. Г. Бессонов', en: 'A. G. Bessonov' }, correct: false }, { t: { ru: 'П. Н. Крылов', en: 'P. N. Krylov' }, correct: false }], explainer: { ru: 'У храма Иннокентия Вологодского погребён М. И. Мизеров — врач, заложивший в 1884 году парк «Целитель».', en: 'M. I. Mizerov, the doctor who laid out Tselitel Park in 1884, is buried by the church of St Innocent of Vologda.' } },
+    { difficulty: 'hard', q: { ru: 'Почему Александровские сопки называют также Пугачёвскими?', en: 'Why are the Alexandrovskiye Sopki also called the Pugachev Hills?' }, options: [{ t: { ru: '11 июня 1774 года у сопок шёл бой отрядов Пугачёва с правительственными войсками', en: 'On 11 June 1774 Pugachev\'s detachments fought government troops by the hills' }, correct: true }, { t: { ru: 'Пугачёв скрывался в пещерах сопок зимой 1774 года', en: 'Pugachev hid in the caves of the hills in the winter of 1774' }, correct: false }, { t: { ru: 'Казаки сопок присягнули Пугачёву в 1773 году', en: 'The Cossacks of the hills swore allegiance to Pugachev in 1773' }, correct: false }, { t: { ru: 'В 1774 году на Титечной стоял лагерь Пугачёва', en: 'In 1774 Pugachev kept his camp on Titichnaya Hill' }, correct: false }], explainer: { ru: 'Бой у сопок произошёл 11 июня 1774 года; каменистую степь на склонах в 1874–1875 годах описал ботаник П. Н. Крылов.', en: 'The battle by the hills took place on 11 June 1774; the rocky steppe on the slopes was described by the botanist P. N. Krylov in 1874-1875.' } },
+    { difficulty: 'hard', q: { ru: 'Кто был подрядчиком строительства деревянной церкви Иннокентия в 1886 году?', en: 'Who was the contractor for building the wooden church of St Innocent in 1886?' }, options: [{ t: { ru: 'Ф. Н. Мальков', en: 'F. N. Malkov' }, correct: true }, { t: { ru: 'А. В. Щусев', en: 'A. V. Shchusev' }, correct: false }, { t: { ru: 'М. И. Мизеров', en: 'M. I. Mizerov' }, correct: false }, { t: { ru: 'Я. С. Анфалов', en: 'Ya. S. Anfalov' }, correct: false }], explainer: { ru: 'Церковь построили в 1886 году, главный придел освятили в 1893-м; рядом сохранились ограда 1902 года и две кирпичные часовни.', en: 'The church was built in 1886 and its main chapel consecrated in 1893; the 1902 fence and two brick chapels survive nearby.' } },,
 ];
 
 let quizData = [];
@@ -934,25 +943,50 @@ function renderDiplomaAsset(onReady) {
         ctx.save();
         ctx.translate(W / 2, 225);
         ctx.scale(isLeft ? -1 : 1, 1);
-        ctx.strokeStyle = 'rgba(142, 97, 24, 0.58)';
+        ctx.strokeStyle = 'rgba(142, 97, 24, 0.55)';
         ctx.fillStyle = 'rgba(160, 112, 28, 0.30)';
-        ctx.lineWidth = 2.6;
+        // основной стебель с лёгким изгибом
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(275, 0);
-        ctx.bezierCurveTo(390, -12, 570, -12, 760, 0);
+        ctx.moveTo(275, 2);
+        ctx.bezierCurveTo(400, -14, 580, -14, 762, -2);
         ctx.stroke();
-        for (let i = 0; i < 8; i++) {
-            const x = 330 + i * 52;
-            const y = -5 - Math.sin(i / 7 * Math.PI) * 5;
+        // тонкая эхо-линия придаёт гравюрность
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(302, 9);
+        ctx.bezierCurveTo(420, -4, 580, -4, 748, 6);
+        ctx.stroke();
+        // парные листья уменьшаются к внешнему концу ветви
+        for (let i = 0; i < 10; i++) {
+            const tt = i / 9;
+            const x = 318 + tt * 434;
+            const y = -Math.sin(tt * Math.PI) * 7;
+            const s = 17 - tt * 7;
             ctx.beginPath();
-            ctx.ellipse(x, y - 13, 18, 6, -0.38, 0, Math.PI * 2);
+            ctx.ellipse(x, y - s * 0.72, s, s * 0.36, -0.42, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
             ctx.beginPath();
-            ctx.ellipse(x + 23, y + 12, 18, 6, 0.38, 0, Math.PI * 2);
+            ctx.ellipse(x + 21, y + s * 0.62, s * 0.92, s * 0.33, 0.40, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
         }
+        // ягоды у основания
+        ctx.fillStyle = 'rgba(150, 102, 20, 0.5)';
+        [[340, 8], [364, 14], [354, -12], [388, 4]].forEach(pt => {
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        // завиток у внутреннего конца
+        ctx.strokeStyle = 'rgba(142, 97, 24, 0.55)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(780, 0, 4, 0, Math.PI * 2);
+        ctx.arc(266, 5, 9, Math.PI * 0.15, Math.PI * 1.55);
+        ctx.stroke();
+        // точка на внешнем конце
+        ctx.fillStyle = 'rgba(160, 112, 28, 0.45)';
+        ctx.beginPath();
+        ctx.arc(778, -2, 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
@@ -964,11 +998,31 @@ function renderDiplomaAsset(onReady) {
     const crestX = W / 2;
     drawCoatOfArmsImage(crestX, 98, 154, 1);
 
-    // Лента основания под гербом
+    // Лента-основание под гербом: боковые хвостовики с вырезом и центральный бант
     ctx.save();
-    ctx.fillStyle = '#78350f';
+    [-1, 1].forEach(side => {
+        const innerX = crestX + side * 150;
+        const outerX = crestX + side * 196;
+        ctx.fillStyle = '#5d250b';
+        ctx.beginPath();
+        ctx.moveTo(innerX, 303);
+        ctx.lineTo(outerX, 303);
+        ctx.lineTo(outerX - side * 12, 319);
+        ctx.lineTo(outerX, 335);
+        ctx.lineTo(innerX, 335);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+    });
+    const bandGrad = ctx.createLinearGradient(crestX, 294, crestX, 330);
+    bandGrad.addColorStop(0, '#92400e');
+    bandGrad.addColorStop(0.55, '#78350f');
+    bandGrad.addColorStop(1, '#5d250b');
+    ctx.fillStyle = bandGrad;
     ctx.beginPath();
-    ctx.roundRect(crestX - 150, 298, 300, 30, 7);
+    ctx.roundRect(crestX - 158, 294, 316, 36, 9);
     ctx.fill();
     ctx.strokeStyle = '#d4af37';
     ctx.lineWidth = 2;
@@ -977,8 +1031,10 @@ function renderDiplomaAsset(onReady) {
     ctx.font = 'bold 17px "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#fff8d5';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     const ribbonText = currentLang === 'en' ? '★ 1736 • KRASNOUFIMSK ★' : '★ 1736 • КРАСНОУФИМСК ★';
-    ctx.fillText(ribbonText, crestX, 319);
+    ctx.fillText(ribbonText, crestX, 313);
+    ctx.textBaseline = 'alphabetic';
     ctx.restore();
 
     // 5. Текстовые блоки диплома
@@ -1043,14 +1099,33 @@ function renderDiplomaAsset(onReady) {
     ctx.fillStyle = '#0f172a';
     ctx.fillText(`❦  ${finalName}  ❦`, W / 2, 685);
 
-    // Золотой каллиграфический росчерк под именем
+    // Золотой каллиграфический росчерк: двойная дуга, завитки и центральный ромб
     ctx.save();
     ctx.strokeStyle = '#c59b27';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(W / 2 - 340, 720);
-    ctx.quadraticCurveTo(W / 2, 730, W / 2 + 340, 720);
+    ctx.moveTo(W / 2 - 360, 716);
+    ctx.quadraticCurveTo(W / 2, 734, W / 2 + 360, 716);
     ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 336, 722);
+    ctx.quadraticCurveTo(W / 2, 742, W / 2 + 336, 722);
+    ctx.stroke();
+    ctx.lineWidth = 2.2;
+    [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.arc(W / 2 + side * 368, 714, 11, 0, Math.PI * 1.5, side === -1);
+        ctx.stroke();
+    });
+    ctx.fillStyle = '#b48608';
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 724);
+    ctx.lineTo(W / 2 + 8, 732);
+    ctx.lineTo(W / 2, 740);
+    ctx.lineTo(W / 2 - 8, 732);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
 
     // Развернутая торжественная формулировка заслуги
@@ -1291,7 +1366,6 @@ function renderDiplomaAsset(onReady) {
     drawSealCaption(currentLang === 'en' ? 'MERIT AWARD' : 'ЗНАК КАЧЕСТВА', 40, 86);
 
     ctx.restore();
-
     // --- Правая колонка: Официальный блок проекта ---
     ctx.save();
     ctx.textAlign = 'right';
@@ -1330,7 +1404,9 @@ function renderDiplomaAsset(onReady) {
     const safeName = (finalName.split('').map(ch => translit[ch] ?? ch).join('').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'Explorer').slice(0, 60);
     const safeDiff = diff.toUpperCase();
     const diplomaFileName = `Diplom_Krasnoufimsk_${safeDiff}_${safeName}.jpg`;
+
     const diplomaDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
     cachedDiplomaAsset = { sig, dataUrl: diplomaDataUrl, fileName: diplomaFileName, finalName };
     return cachedDiplomaAsset;
 }
@@ -1872,7 +1948,7 @@ function getUnifiedMemoData(isRu) {
     const routes = [1, 2, 3].map(n => ({
         num: n,
         title: dict['r' + n + 'Title'],
-        meta: `${dict.rTime} ${dict['r' + n + 'TimeVal']}   |   ${dict.rDist} ${dict['r' + n + 'DistVal']}`,
+        meta: `${n === 3 ? dict.rModeCar : dict.rModeWalk}: ${dict['r' + n + 'TimeVal']} ${dict.rNonstop}   |   ${dict.rDist} ${dict['r' + n + 'DistVal']}`,
         points: `${dict.rPoints} ${dict['r' + n + 'PointsVal'].replace(/ → /g, ' — ')}`,
         desc: dict['r' + n + 'Desc']
     }));
@@ -1937,7 +2013,7 @@ function getUnifiedMemoData(isRu) {
         qrHint: isRu ? 'Наведите камеру' : 'Scan with camera',
         chronicleTitle: isRu ? 'ХРОНИКА И ВЕХИ ГОРОДА' : 'CHRONICLE & HISTORICAL MILESTONES',
         chronicle,
-        routesTitle: isRu ? '3 ТУРИСТИЧЕСКИХ МАРШРУТА' : '3 SIGHTSEEING ROUTES',
+        routesTitle: isRu ? '3 МАРШРУТА ИЗ 6 НА САЙТЕ' : '3 OF THE 6 SITE ROUTES',
         routes,
         sightsTitle: isRu ? 'ТОП-5 МЕСТ ДЛЯ ПОСЕЩЕНИЯ' : 'TOP 5 MUST-VISIT CHECKLIST',
         topSights,
@@ -1949,8 +2025,8 @@ function getUnifiedMemoData(isRu) {
         photoSpots,
         onlineTitle: isRu ? 'ИССЛЕДУЙТЕ КРАСНОУФИМСК ОНЛАЙН' : 'EXPLORE KRASNOUFIMSK ONLINE',
         onlineDesc: isRu
-            ? 'Интерактивная лента времени (21 эпоха), 27 объектов на карте, викторина, паспорт и планировщик:'
-            : 'Interactive timeline (21 epochs), 27 sights on the map, quiz, explorer passport and planner:',
+            ? 'Интерактивная лента времени (23 эпохи), 30 объектов на карте, викторина, паспорт и планировщик:'
+            : 'Interactive timeline (23 epochs), 30 sights on the map, quiz, explorer passport and planner:',
         onlineUrl: 'https://krasnoufimsk-history.site/',
         credit: isRu
             ? 'Красноуфимск • Сквозь эпохи  |  Выполнен в ходе индивидуального проекта • 2026'
@@ -2366,15 +2442,15 @@ const PASSPORT_BADGES = [
         id: 'all_sights_master',
         icon: '🏛️',
         title: { ru: '«Главный краевед Урала»', en: 'Master Ural Historian' },
-        desc: { ru: 'Изучить все 27 достопримечательностей города в каталоге (27 из 27)', en: 'Explore all 27 city sights and monuments in the catalogue (27/27)' },
+        desc: { ru: 'Изучить все 30 достопримечательностей города в каталоге (30 из 30)', en: 'Explore all 30 city sights and monuments in the catalogue (30/30)' },
         target: sightsData.length
     },
     {
         id: 'chrono_master',
         icon: '📜',
         title: { ru: '«Повелитель всех эпох»', en: 'Master of All Epochs' },
-        desc: { ru: 'Изучить 21 историческую эпоху на ленте времени от 1736 до 2026 года (21 из 21)', en: 'Explore all 21 historical epochs on timeline from 1736 to 2026 (21/21)' },
-        target: 21
+        desc: { ru: 'Изучить все 23 эпохи на ленте времени от 1736 до 2026 года (23 из 23)', en: 'Explore all 23 historical epochs on timeline from 1736 to 2026 (23/23)' },
+        target: eventsData.length
     },
     {
         id: 'quiz_erudite',
@@ -2401,7 +2477,7 @@ const PASSPORT_BADGES = [
         id: 'railway_trio',
         icon: '🚂',
         title: { ru: '«Магистраль виадуков»', en: 'Railway & Viaducts Trio' },
-        desc: { ru: 'Изучить все 3 ж/д объекта: вокзал (мастерская Щусева), паровоз Л-1699 и вековой виадук (3 из 3)', en: 'Explore all 3 railway landmarks: Shchusev workshop station, L-1699 train & viaduct (3/3)' },
+        desc: { ru: 'Изучить 3 ж/д объекта: вокзал (мастерская Щусева), паровоз Л-1699 и Рябиновский виадук (3 из 3)', en: 'Explore 3 railway landmarks: Shchusev workshop station, L-1699 train & Ryabinovsky Viaduct (3/3)' },
         target: 3
     },
     {
@@ -2415,8 +2491,8 @@ const PASSPORT_BADGES = [
         id: 'nature_wonders',
         icon: '🌲',
         title: { ru: '«Заповедный Красноуфимск»', en: 'Wild Nature Wonders' },
-        desc: { ru: 'Изучить 4 природных места: набережную Уфы, Дивью гору, Соколиный камень и парк «Целитель» (4 из 4)', en: 'Explore 4 nature sites: Ufa embankment, Divya Mountain, Falcon Rock & Tselitel Park (4/4)' },
-        target: 4
+        desc: { ru: 'Изучить 5 природных мест: набережную Уфы, Дивью гору, Соколиный камень, парк «Целитель» и Александровские сопки (5 из 5)', en: 'Explore 5 nature sites: Ufa embankment, Divya Mountain, Falcon Rock, Tselitel Park & the Alexandrovskiye Sopki (5/5)' },
+        target: 5
     },
     {
         id: 'map_explorer',
@@ -2429,8 +2505,22 @@ const PASSPORT_BADGES = [
         id: 'zemstvo_healer',
         icon: '🩺',
         title: { ru: '«Наследие Мизерова»', en: 'Mizerov Medical Heritage' },
-        desc: { ru: 'Изучить комплекс земской медицины: музей земской больницы и парк «Целитель» (2 из 2)', en: 'Explore the zemstvo medicine complex: the Zemstvo Hospital Museum and Tselitel Park (2/2)' },
-        target: 2
+        desc: { ru: 'Изучить комплекс земской медицины: музей больницы, парк «Целитель» и дом врача Сенкевича (3 из 3)', en: 'Explore the zemstvo medicine complex: the Zemstvo Hospital Museum, Tselitel Park and Dr Senkevich\'s house (3/3)' },
+        target: 3
+    },
+    {
+        id: 'temples_trio',
+        icon: '⛪',
+        title: { ru: '«Три храма Красноуфимска»', en: 'Three Churches of Krasnoufimsk' },
+        desc: { ru: 'Изучить три действующих храма: Свято-Троицкий собор, храм Александра Невского и церковь Иннокентия (3 из 3)', en: 'Explore three active churches: Trinity Cathedral, Alexander Nevsky Church and St Innocent\'s Church (3/3)' },
+        target: 3
+    },
+    {
+        id: 'town_stories',
+        icon: '📖',
+        title: { ru: '«Здания с судьбами»', en: 'Buildings with Stories' },
+        desc: { ru: 'Изучить дом Е. Д. Стасовой, корпус винокуренного завода и штаб 28-й дивизии Азина (3 из 3)', en: 'Explore Elena Stasova\'s house, the distillery building and Azin\'s 28th Division HQ (3/3)' },
+        target: 3
     },
     {
         id: 'guide_reader',
@@ -2443,10 +2533,20 @@ const PASSPORT_BADGES = [
         id: 'honorary_citizen',
         icon: '👑',
         title: { ru: '«Почётный гражданин»', en: 'Honorary Citizen' },
-        desc: { ru: 'Завоевать все 11 основных достижений Красноуфимска (11 из 11)', en: 'Complete all 11 core achievements of Krasnoufimsk (11/11)' },
-        target: 11
+        desc: { ru: 'Завоевать все 13 основных достижений Красноуфимска (13 из 13)', en: 'Complete all 13 core achievements of Krasnoufimsk (13/13)' },
+        target: 13
     }
 ];
+
+// Номера эпох сменились вместе с составом ленты: отметки прежней ленты из 21 эпохи
+// переносятся один раз. 1755 год (event2) из ленты убран, поэтому его здесь нет.
+const TIMELINE_VERSION = 2;
+const TIMELINE_V1_TO_V2 = {
+    event1: 'event1', event3: 'event2', event4: 'event3', event5: 'event4', event6: 'event5',
+    event7: 'event7', event8: 'event8', event9: 'event9', event10: 'event10', event11: 'event13',
+    event12: 'event14', event13: 'event15', event14: 'event16', event15: 'event18', event16: 'event17',
+    event17: 'event19', event18: 'event20', event19: 'event21', event20: 'event22', event21: 'event23'
+};
 
 let isPassportLoaded = false;
 let passportState = {
@@ -2484,6 +2584,12 @@ function loadPassportState() {
     if (!Array.isArray(passportState.progress.timeline_viewed)) {
         passportState.progress.timeline_viewed = [];
     }
+    if (passportState.progress.timeline_version !== TIMELINE_VERSION) {
+        passportState.progress.timeline_viewed = passportState.progress.timeline_viewed.map(id => TIMELINE_V1_TO_V2[id]);
+        passportState.progress.timeline_version = TIMELINE_VERSION;
+    }
+    const epochIds = new Set(eventsData.map((_, index) => `event${index + 1}`));
+    passportState.progress.timeline_viewed = [...new Set(passportState.progress.timeline_viewed)].filter(id => epochIds.has(id));
     if (!Array.isArray(passportState.progress.seasons_viewed)) {
         passportState.progress.seasons_viewed = [];
     }
@@ -2494,7 +2600,8 @@ function loadPassportState() {
     const mergedSightIds = {
         'ambulatoria': 'mizerov',
         'memorial-boards': 'uchilische',
-        'alleya-geroev': 'alleya-pamyati'
+        'alleya-geroev': 'alleya-pamyati',
+        'ploschad': 'perekrestok-vremen'
     };
     const validSightIds = new Set(sightsData.map(sight => sight.id));
     const normalizeSightProgress = ids => [...new Set(ids.map(id => mergedSightIds[id] || id))].filter(id => validSightIds.has(id));
@@ -2509,6 +2616,7 @@ function savePassportState() {
     if (!isPassportLoaded) {
         loadPassportState();
     }
+    passportState.progress.timeline_version = TIMELINE_VERSION;
     try {
         safeStorageSet(PASSPORT_STORAGE_KEY, JSON.stringify(passportState));
     } catch (e) {
@@ -2560,7 +2668,7 @@ window.trackTimelineEpoch = function(eventId) {
         passportState.progress.timeline_viewed.push(eventId);
         savePassportState();
     }
-    if (passportState.progress.timeline_viewed.length >= 21 && typeof unlockAchievement === 'function') {
+    if (passportState.progress.timeline_viewed.length >= eventsData.length && typeof unlockAchievement === 'function') {
         unlockAchievement('chrono_master');
     }
 };
@@ -2599,10 +2707,10 @@ function unlockAchievement(id) {
     // Проверка главного достижения «Почётный гражданин»
     if (id !== 'honorary_citizen') {
         const countOthers = Object.keys(passportState.unlocked).filter(k => k !== 'honorary_citizen').length;
-        if (countOthers >= 11 && !passportState.unlocked['honorary_citizen']) {
+        if (countOthers >= 13 && !passportState.unlocked['honorary_citizen']) {
             setTimeout(() => {
                 const others = Object.keys(passportState.unlocked).filter(k => k !== 'honorary_citizen').length;
-                if (others >= 11) unlockAchievement('honorary_citizen');
+                if (others >= 13) unlockAchievement('honorary_citizen');
             }, 1200);
         }
     }
@@ -2690,17 +2798,17 @@ function updatePassportProgressHeader() {
 
 function getPassportRank(unlockedCount, lang) {
     if (lang === 'en') {
-        if (unlockedCount >= 12) return '👑 Honorary Citizen';
-        if (unlockedCount >= 11) return '⚔️ Master Historian';
-        if (unlockedCount >= 9) return '🏅 Krasnoufimsk Connoisseur';
-        if (unlockedCount >= 6) return '🧭 Experienced Explorer';
+        if (unlockedCount >= 14) return '👑 Honorary Citizen';
+        if (unlockedCount >= 13) return '⚔️ Master Historian';
+        if (unlockedCount >= 10) return '🏅 Krasnoufimsk Connoisseur';
+        if (unlockedCount >= 7) return '🧭 Experienced Explorer';
         if (unlockedCount >= 3) return '🎒 Curious Tourist';
         return '🏛️ City Guest';
     }
-    if (unlockedCount >= 12) return '👑 Почётный гражданин';
-    if (unlockedCount >= 11) return '⚔️ Мастер краеведения';
-    if (unlockedCount >= 9) return '🏅 Знаток Красноуфимска';
-    if (unlockedCount >= 6) return '🧭 Опытный исследователь';
+    if (unlockedCount >= 14) return '👑 Почётный гражданин';
+    if (unlockedCount >= 13) return '⚔️ Мастер краеведения';
+    if (unlockedCount >= 10) return '🏅 Знаток Красноуфимска';
+    if (unlockedCount >= 7) return '🧭 Опытный исследователь';
     if (unlockedCount >= 3) return '🎒 Любознательный турист';
     return '🏛️ Гость города';
 }
@@ -2776,7 +2884,13 @@ function renderPassportBadges() {
                 const cur = ['naberezhnaya', 'divizionnaya', 'sokoliy-kamen', 'sosnovye-bory'].filter(id => sViewed.includes(id)).length;
                 progressText = `[${cur}/${b.target}] ${lockedTag}`;
             } else if (b.id === 'zemstvo_healer') {
-                const cur = ['mizerov', 'sosnovye-bory'].filter(id => sViewed.includes(id)).length;
+                const cur = ['mizerov', 'sosnovye-bory', 'dom-senkevicha'].filter(id => sViewed.includes(id)).length;
+                progressText = `[${cur}/${b.target}] ${lockedTag}`;
+            } else if (b.id === 'temples_trio') {
+                const cur = ['sobor', 'alexnevsky', 'innokentiy'].filter(id => sViewed.includes(id)).length;
+                progressText = `[${cur}/${b.target}] ${lockedTag}`;
+            } else if (b.id === 'town_stories') {
+                const cur = ['dom-stasovoy', 'gorupra', 'shtab-azina'].filter(id => sViewed.includes(id)).length;
                 progressText = `[${cur}/${b.target}] ${lockedTag}`;
             } else if (b.id === 'honorary_citizen') {
                 const cur = Object.keys(passportState.unlocked).filter(k => k !== 'honorary_citizen').length;
@@ -2935,16 +3049,28 @@ window.trackSightExplored = function(sightId) {
         unlockAchievement('cossack_fortress');
     }
 
-    // 4. Заповедный Красноуфимск (набережная, Дивья гора, Соколиный камень, парк «Целитель»)
-    const natureIds = ['naberezhnaya', 'divizionnaya', 'sokoliy-kamen', 'sosnovye-bory'];
+    // 4. Заповедный Красноуфимск (набережная, Дивья гора, Соколиный камень, парк «Целитель», сопки)
+    const natureIds = ['naberezhnaya', 'divizionnaya', 'sokoliy-kamen', 'sosnovye-bory', 'sopki'];
     if (natureIds.every(id => sViewed.includes(id))) {
         unlockAchievement('nature_wonders');
     }
 
-    // 5. Комплекс медицины Мизерова (музей больницы и парк «Целитель»)
-    const mizerovIds = ['mizerov', 'sosnovye-bory'];
+    // 5. Комплекс медицины Мизерова (музей больницы, парк «Целитель», дом врача Сенкевича)
+    const mizerovIds = ['mizerov', 'sosnovye-bory', 'dom-senkevicha'];
     if (mizerovIds.every(id => sViewed.includes(id))) {
         unlockAchievement('zemstvo_healer');
+    }
+
+    // 6. Три храма Красноуфимска (собор, храм Невского, церковь Иннокентия)
+    const templeIds = ['sobor', 'alexnevsky', 'innokentiy'];
+    if (templeIds.every(id => sViewed.includes(id))) {
+        unlockAchievement('temples_trio');
+    }
+
+    // 7. Здания с судьбами (дом Стасовой, винокуренный завод, штаб Азина)
+    const storiesIds = ['dom-stasovoy', 'gorupra', 'shtab-azina'];
+    if (storiesIds.every(id => sViewed.includes(id))) {
+        unlockAchievement('town_stories');
     }
 };
 

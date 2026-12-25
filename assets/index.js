@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=243';
+        s.src = 'assets/index-quiz.min.js?v=250';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -251,7 +251,7 @@
 
         // ТЕКСТЫ ДЛЯ 11 КАРТОЧЕК ЭПОХ (ДВУЯЗЫЧНЫЕ)
         // =========================================================================
-        // ЛЕНТА ВРЕМЕНИ — 21 КЛЮЧЕВАЯ ЭПОХАЛЬНАЯ ВЕХА ИСТОРИИ КРАСНОУФИМСКА (1736–2026)
+        // ЛЕНТА ВРЕМЕНИ — 23 КЛЮЧЕВЫЕ ВЕХИ ИСТОРИИ КРАСНОУФИМСКА (1736–2026)
         // =========================================================================
 
         /* ==========================================================================
@@ -312,8 +312,8 @@
                 try { const u = new URL(window.location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u); } catch (e) {}
             }
             const localizedMeta = lang === 'en'
-                ? { title: 'Krasnoufimsk: Through the Ages — Interactive Guide', description: 'Krasnoufimsk: Through the Ages is an interactive guide to a Ural town: 21 epochs from the 1736 fortress, routes, viaducts, a map and a local-history quiz.', ogDescription: 'An interactive local-history journey from the Cossack fortress of 1736 to the present day: 21 epochs, curated routes, historic viaducts and a quiz.', locale: 'en_US', url: 'https://krasnoufimsk-history.site/' }
-                : { title: 'Красноуфимск: Сквозь эпохи — Интерактивный путеводитель', description: 'Красноуфимск: Сквозь эпохи — интерактивный путеводитель по городу Урала: 21 эпоха от крепости 1736 г., маршруты, виадуки, карта и краеведческая игра.', ogDescription: 'Интерактивное краеведческое путешествие сквозь века: от казачьей крепости 1736 года до современности. 21 эпоха, готовые маршруты, вековые виадуки и викторина знатока.', locale: 'ru_RU', url: 'https://krasnoufimsk-history.site/' };
+                ? { title: 'Krasnoufimsk: Through the Ages — Interactive Guide', description: 'Krasnoufimsk: Through the Ages is an interactive guide to a Ural town: 23 epochs from the 1736 fortress, routes, viaducts, a map and a local-history quiz.', ogDescription: 'An interactive local-history journey from the Cossack fortress of 1736 to the present day: 23 epochs, curated routes, historic viaducts and a quiz.', locale: 'en_US', url: 'https://krasnoufimsk-history.site/' }
+                : { title: 'Красноуфимск: Сквозь эпохи — Интерактивный путеводитель', description: 'Красноуфимск: Сквозь эпохи — интерактивный путеводитель по городу Урала: 23 эпохи от крепости 1736 г., маршруты, виадуки, карта и краеведческая игра.', ogDescription: 'Интерактивное краеведческое путешествие сквозь века: от казачьей крепости 1736 года до современности. 23 эпохи, готовые маршруты, вековые виадуки и викторина знатока.', locale: 'ru_RU', url: 'https://krasnoufimsk-history.site/' };
             const setMeta = (selector, value) => { const el = document.querySelector(selector); if (el) el.setAttribute('content', value); };
             setMeta('meta[name="description"]', localizedMeta.description);
             setMeta('meta[property="og:title"]', localizedMeta.title);
@@ -353,6 +353,11 @@
                 }
             });
             renderPrintMemo(lang);
+            // Точки маршрутов называются так же, как объекты в каталоге.
+            document.querySelectorAll('.route-point[data-route-sight]').forEach(el => {
+                const sight = el.childElementCount ? null : sightsData.find(s => s.id === el.dataset.routeSight);
+                if (sight && el.textContent !== sight.short[lang]) el.textContent = sight.short[lang];
+            });
 
             // Сохраняем и переводим актуальную подсказку установки, а не возвращаем её к инструкции для iPhone.
             updatePwaHintLanguage();
@@ -495,6 +500,52 @@
         let currentEventIndex = 0;
         const totalEvents = eventsData.length;
 
+        /* Подпись снимка: автор и лицензия обязательны по условиям CC BY-SA. */
+        const PHOTO_LICENSES = {
+            'CC BY-SA 4.0': { ru: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ru', en: 'https://creativecommons.org/licenses/by-sa/4.0/deed.en' },
+            'CC0': { ru: 'https://creativecommons.org/publicdomain/zero/1.0/deed.ru', en: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en' }
+        };
+
+        function renderPhotoCredit(photo) {
+            const ru = currentLang === 'ru';
+            if (photo.own) {
+                const retouched = photo.retouched ? (ru ? ', ретушь' : ', retouched') : '';
+                return `${ru ? 'Фото автора проекта' : 'Photo by the project author'}, ${photo.year}${retouched}`;
+            }
+            const external = 'target="_blank" rel="noopener noreferrer"';
+            const parts = [];
+            if (photo.author) parts.push(`${ru ? 'Фото' : 'Photo'}: ${photo.author[currentLang] || photo.author}, ${photo.year[currentLang] || photo.year}`);
+            parts.push(`<a href="${photo.page}" ${external}>${photo.site || 'Wikimedia Commons'}</a>`);
+            const licenseUrl = PHOTO_LICENSES[photo.license];
+            parts.push(licenseUrl
+                ? `<a href="${licenseUrl[currentLang]}" ${external}>${photo.license}</a>`
+                : (ru ? 'общественное достояние' : 'public domain'));
+            return parts.join(' • ');
+        }
+
+        function renderSightPhoto(sight) {
+            const photo = sight.photo;
+            if (!photo) return '';
+            return `
+                            <figure class="sight-photo">
+                                <img src="images/sights/${sight.id}.webp" width="${photo.w}" height="${photo.h}" alt="${photo.alt[currentLang]}" loading="lazy" decoding="async">
+                                <figcaption>${photo.caption ? `<strong>${photo.caption[currentLang]}</strong>` : ''}${renderPhotoCredit(photo)}</figcaption>
+                            </figure>`;
+        }
+
+        /* Снимок эпохи: либо фото объекта из каталога (photo.sight), либо отдельный файл. */
+        function renderEpochPhoto(ev) {
+            if (!ev.photo) return '';
+            const sight = ev.photo.sight ? sightsData.find(s => s.id === ev.photo.sight) : null;
+            const photo = sight ? sight.photo : ev.photo;
+            const src = sight ? `images/sights/${sight.id}.webp` : photo.src;
+            return `
+                    <figure class="epoch-photo${ev.photo.plate ? ' epoch-photo--plate' : photo.h > photo.w * .9 ? ' epoch-photo--tall' : ''}">
+                        <img src="${src}" width="${photo.w}" height="${photo.h}" alt="${photo.alt[currentLang]}" loading="lazy" decoding="async">
+                        <figcaption><strong>${ev.photo.caption[currentLang]}</strong>${renderPhotoCredit(photo)}</figcaption>
+                    </figure>`;
+        }
+
         function renderCards() {
             const container = document.getElementById('events-container');
             if (!container) return;
@@ -515,7 +566,7 @@
                     <div class="card-header-bar">
                         <span class="epoch-badge">${ev.badge[currentLang]}</span>
                     </div>
-                    <h3>${ev.title[currentLang]}</h3>
+                    <h3>${ev.title[currentLang]}</h3>${renderEpochPhoto(ev)}
                     <p class="event-desc">${ev.desc[currentLang]}</p>
                     
                     <div class="historical-fact-box">
@@ -549,6 +600,10 @@
             });
 
             container.innerHTML = html;
+            // Файл не загрузился: карточка остаётся целой, просто без снимка.
+            container.querySelectorAll('.epoch-photo img').forEach(img => {
+                img.addEventListener('error', () => img.closest('.epoch-photo').remove(), { once: true });
+            });
             // После перерисовки (в том числе при смене языка) регистрируем новые
             // карточки в том же наблюдателе, не создавая параллельные observer'ы.
             initScrollReveal();
@@ -935,7 +990,7 @@
            ========================================================================== */
         /* ----------------------------------------------------------------------
            v217: «ЧИСТЫЙ АДРЕС» ПОСЛЕ ПЕРЕХОДА
-           Раньше после плавной прокрутки к разделу («27 объектов», «Пешие гиды»,
+           Раньше после плавной прокрутки к разделу («30 объектов», «Пешие гиды»,
            «Викторина») или после открытия объекта на карте из планировщика
            в адресной строке оставался #hash / ?sight=..., и обновление страницы
            (F5) снова кидало вниз — к карте или к тому же разделу.
@@ -1528,7 +1583,7 @@
         }
 
         // =========================================================================
-        // КАТАЛОГ 27 ОБЪЕКТОВ (данные — в index-data.js, факты проверены 2026-10-19)
+        // КАТАЛОГ 30 ОБЪЕКТОВ (данные — в index-data.js, факты проверены 2026-10-19)
         // =========================================================================
         let currentSightCategory = 'all';
         let currentSightId = 'kazachya-izba';
@@ -1632,7 +1687,7 @@
             const exact = {
                 'не позднее 2020 г.': 'by 2020', 'XX в. – сегодня': '20th century – present', '1940-е гг.': '1940s', 'XVIII в.': '18th century', 'XVIII в. / кон. XIX в.': '18th / late 19th century', 'кон. XIX в.': 'late 19th century', 'XIX в.': '19th century', 'XVIII–XX вв.': '18th–20th centuries',
                 '2020-е гг.': '2020s', '1890-е гг.': '1890s', '1880-е гг.': '1880s', '1949–1950-е гг.': '1949–1950s',
-                '1774 г. / памятный знак': '1774 / memorial marker', '~290 млн лет': '~290 million years', 'Природа': 'Nature'
+                '1774 г. / памятный знак': '1774 / memorial marker', '~290 млн лет': '~290 million years', 'Природа': 'Nature', '2-я пол. XIX в.': 'late 19th century', 'нач. XX в.': 'early 20th century', 'XXI в.': '21st century'
             };
             if (exact[year]) return exact[year];
             return year.replace(/(\d{4})-е/g, '$1s').replace(/\s*гг\./g, '').replace(/\s*г\./g, '').replace('млн лет', 'million years');
@@ -1729,6 +1784,34 @@
             list.innerHTML = html;
         }
 
+        /* Плитка каталога: все объекты выбранной категории сразу. */
+        function renderSightsGrid(list) {
+            const grid = document.getElementById('sights-grid');
+            if (!grid) return;
+            grid.setAttribute('aria-label', currentLang === 'en' ? 'Places in the catalogue' : 'Объекты каталога');
+            grid.innerHTML = list.map(s => `
+                <button type="button" class="sight-tile sight-tile--${s.cat}${s.photo ? ' has-photo' : ''}" data-grid-sight="${s.id}" aria-pressed="${s.id === currentSightId}" title="${s.title[currentLang]}">
+                    ${s.photo ? `<img src="images/sights/thumbs/${s.id}.webp" width="360" height="270" alt="" loading="lazy" decoding="async">` : `<span class="sight-tile-icon" aria-hidden="true">${s.icon}</span>`}
+                    <span class="sight-tile-label"><span class="sight-tile-name">${s.short[currentLang]}</span><span class="sight-tile-year">${localizeSightYear(s.year)}</span></span>
+                </button>`).join('');
+            grid.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+            grid.scrollLeft = 0;
+        }
+
+        function syncSightsGridSelection() {
+            const grid = document.getElementById('sights-grid');
+            if (!grid) return;
+            grid.querySelectorAll('.sight-tile').forEach(tile => {
+                tile.setAttribute('aria-pressed', String(tile.dataset.gridSight === currentSightId));
+            });
+            // На телефоне плитка прокручивается вбок: выбранный объект остаётся на виду.
+            requestAnimationFrame(() => {
+                const tile = grid.querySelector('[aria-pressed="true"]');
+                if (!tile || grid.scrollWidth <= grid.clientWidth + 1) return;
+                grid.scrollTo({ left: tile.offsetLeft - (grid.clientWidth - tile.offsetWidth) / 2 });
+            });
+        }
+
         function updateSightsDropdownMenu() {
             const select = document.getElementById('sights-select-dropdown');
             const filtered = (currentSightCategory === 'all')
@@ -1748,9 +1831,10 @@
 
             const searchInput = document.getElementById('sights-search-input');
             if (searchInput) {
-                searchInput.placeholder = (currentLang === 'en') ? 'Search 27 attractions...' : 'Поиск объекта...';
+                searchInput.placeholder = (currentLang === 'en') ? 'Search 30 attractions...' : 'Поиск объекта...';
             }
 
+            renderSightsGrid(filtered);
             renderSightsCustomOptions(sightsCustomSearchQuery);
             updateSightsCustomTrigger();
         }
@@ -1785,7 +1869,7 @@
 
         function scrollToSiteMapAndFocus(id) {
             // v217: просим карту открыть именно этот объект — это отменяет
-            // стартовый общий охват всех 27 меток (см. applyFocusedSightsView).
+            // стартовый общий охват всех 30 меток (см. applyFocusedSightsView).
             sightsFocusSightId = id;
             const mapCard = document.getElementById('sights-map-card');
             if (mapCard) {
@@ -1851,7 +1935,7 @@
         }
 
         function getSightsPmtilesSource() {
-            // FileSource использует локальную копию: из fetch для сайта и Base64 для file://.
+            // Для сайта архив открывает openArchive в shared.js, для file:// он берётся из Base64.
             return sightsPmtilesArchive || SIGHTS_PMTILES_URL;
         }
 
@@ -1883,11 +1967,11 @@
             if (sightsBaseLayer && sightsBaseLayerKey === nextKey) return;
             const nextLayer = createSightsBaseLayer();
             if (!nextLayer) return;
-            if (sightsBaseLayer) sightsMap.removeLayer(sightsBaseLayer);
+            const previousLayer = sightsBaseLayer;
             sightsBaseLayer = nextLayer;
             sightsBaseLayerKey = nextKey;
             if (document.querySelector('.map-load-notice')) watchSightsBaseLayer();
-            sightsBaseLayer.addTo(sightsMap);
+            window.KufSightsMapTheme.replaceBaseLayer(sightsMap, previousLayer, nextLayer);
             const mapEl = document.getElementById('sights-leaflet-map');
             if (mapEl) mapEl.classList.remove('map-base-unavailable');
         }
@@ -1938,15 +2022,7 @@
                         if (!window.KRASNOUFIMSK_PMTILES_BASE64) await loadLocalScript('assets/maps/krasnoufimsk.pmtiles.base64.js');
                         createEmbeddedSightsPmtilesArchive();
                     } else {
-                        // Один полный ответ исключает разрывы множества Range-запросов.
-                        // Service Worker сохраняет этот же файл для офлайн-режима.
-                        const response = await fetch(SIGHTS_PMTILES_URL, { priority: 'low' });
-                        if (!response.ok || response.status !== 200) throw new Error('Map archive failed to load');
-                        const blob = await response.blob();
-                        if (blob.size < 127) throw new Error('Map archive is incomplete');
-                        const header = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
-                        if (String.fromCharCode(...header.slice(0, 7)) !== 'PMTiles' || header[7] !== 3) throw new Error('Invalid map archive');
-                        sightsPmtilesArchive = new window.pmtiles.PMTiles(new window.pmtiles.FileSource(new File([blob], 'krasnoufimsk.pmtiles', { type: 'application/octet-stream' })));
+                        sightsPmtilesArchive = await window.KufSightsMapTheme.openArchive(SIGHTS_PMTILES_URL);
                     }
                     if (!sightsPmtilesArchive) throw new Error('Map archive unavailable');
                 }
@@ -2248,8 +2324,10 @@
             if (!card || !('IntersectionObserver' in window)) { initSightsMap(); return; }
             const obs = new IntersectionObserver(entries => {
                 if (entries.some(e => e.isIntersecting)) { obs.disconnect(); initSightsMap(); }
-            }, { rootMargin: '600px 0px' });
+            }, { rootMargin: '1200px 0px' });
             obs.observe(card);
+            // Библиотеки и архив карты готовим заранее: к разделу человек приходит, когда она уже открыта.
+            window.KufSightsMapTheme.whenPageIsCalm(() => { loadLeaflet().catch(() => {}); });
         }
 
         let pendingSightsMapInit = null;
@@ -2285,13 +2363,16 @@
                     maxBounds: SIGHTS_MAP_BOUNDS,
                     maxBoundsViscosity: 0.85,
                     scrollWheelZoom: false,
-                    // Дробный зум: иначе общий охват 27 объектов прилипает к целому
+                    // Дробный зум: иначе общий охват 30 объектов прилипает к целому
                     // уровню и по краям остаются заметные пустые поля.
                     zoomSnap: 0,
                     zoomDelta: 1,
                     attributionControl: true
                 });
                 sightsMap.attributionControl.setPrefix(false);
+                // Нижняя граница масштаба зависит от размера карты: на странице и во весь экран она разная.
+                allowSightsOverview();
+                sightsMap.on('resize zoomend', allowSightsOverview);
                 // Экземпляр карты доступен снаружи этого блока: он нужен окну
                 // полноэкранного просмотра (KufViewer, режим mode: 'map').
                 window.sightsMap = sightsMap;
@@ -2361,7 +2442,7 @@
                     disablePopupPointerDuringTransition(event.popup, 'kuf-popup-leaving');
                 });
 
-                // Полностью локальный векторный PMTiles-пакет территории всех 27 объектов.
+                // Полностью локальный векторный PMTiles-пакет территории всех 30 объектов.
                 // Данные до zoom 15; при большем зуме Leaflet/Protomaps масштабирует
                 // имеющиеся тайлы. Это не появление новых деталей местного архива.
                 sightsBaseLayer = createSightsBaseLayer();
@@ -2602,12 +2683,19 @@
             sightsMap.invalidateSize({ pan: false });
             const points = Object.values(sightsMarkersMap).map(marker => marker.getLatLng());
             if (points.length) {
+                allowSightsOverview();
                 sightsMap.fitBounds(L.latLngBounds(points), getSightsMapFitOptions(sightsMap, false));
             }
         };
 
-        /* Единый «домашний» вид карты: все 27 объектов — и центр города, и
+        /* Единый «домашний» вид карты: все 30 объектов — и центр города, и
            загородные метки (виадуки в сторону Пудлингового на юге). */
+        function allowSightsOverview() {
+            if (!sightsMap || !window.KufSightsMapTheme) return;
+            const all = L.latLngBounds(sightsData.map(s => [parseFloat(s.lat), parseFloat(s.lon)]));
+            window.KufSightsMapTheme.allowFit(sightsMap, all, getSightsMapFitOptions(sightsMap, false));
+        }
+
         function fitSightsMapToObjects(map, animate) {
             if (!map || typeof L === 'undefined') return false;
             const points = sightsData
@@ -2617,6 +2705,7 @@
             try { map.closePopup(); } catch (e) {}
             // Страховка: общий охват должен считаться без привязки к целым уровням.
             try { map.options.zoomSnap = 0; } catch (e) {}
+            allowSightsOverview();
             map.fitBounds(L.latLngBounds(points), getSightsMapFitOptions(map, animate));
             return true;
         }
@@ -2624,7 +2713,7 @@
 
         /* v217: камера на конкретном объекте и открытая карточка-балун.
            Возвращает true, если объект найден и вид применён: в этом случае
-           стартовый fitBounds по всем 27 объектам не выполняется. */
+           стартовый fitBounds по всем 30 объектам не выполняется. */
         function applyFocusedSightsView(id, animate) {
             if (!sightsMap || typeof L === 'undefined') return false;
             let marker = sightsMarkersMap[id];
@@ -2700,6 +2789,8 @@
             }
         };
 
+        let pendingSightPopup = null;
+
         function syncSightsMapWithSight(id) {
             // Флаг sightsFocusSightId здесь НЕ ставим: выбрать карточку в каталоге —
             // не то же самое, что прийти по ссылке «показать этот объект на карте».
@@ -2707,10 +2798,22 @@
             if (!sightsMap || !sightsMarkersMap[id]) return;
             const marker = sightsMarkersMap[id];
             const latLng = marker.getLatLng();
-            sightsMap.once('moveend', () => marker.openPopup());
+            // При быстром перелистывании открывается только карточка последнего объекта.
+            if (pendingSightPopup) sightsMap.off('moveend', pendingSightPopup);
+            pendingSightPopup = () => {
+                sightsMap.off('moveend', pendingSightPopup);
+                pendingSightPopup = null;
+                if (sightsMarkersMap[id] === marker && marker._map) marker.openPopup();
+            };
             // В системе включено «Уменьшить движение»: без перелёта.
-            if (getScrollBehavior() === 'auto') sightsMap.setView(latLng, 16, { animate: false });
-            else sightsMap.flyTo(latLng, 16, { animate: true, duration: 1.0 });
+            if (getScrollBehavior() === 'auto' || !L.Browser.any3d) {
+                sightsMap.on('moveend', pendingSightPopup);
+                sightsMap.setView(latLng, 16, { animate: false });
+            } else {
+                // Начало перелёта прерывает прежнее движение и само шлёт moveend: ждём следующий.
+                sightsMap.flyTo(latLng, 16, { animate: true, duration: 1.0 });
+                sightsMap.on('moveend', pendingSightPopup);
+            }
         }
 
 
@@ -2745,24 +2848,6 @@
             button.setAttribute('title', aria);
         };
 
-        /* Фото объекта с подписью: автор и лицензия обязательны по условиям CC BY-SA. */
-        const PHOTO_LICENSES = {
-            'CC BY-SA 4.0': { ru: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ru', en: 'https://creativecommons.org/licenses/by-sa/4.0/deed.en' },
-            'CC0': { ru: 'https://creativecommons.org/publicdomain/zero/1.0/deed.ru', en: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en' }
-        };
-
-        function renderSightPhoto(sight) {
-            const photo = sight.photo;
-            if (!photo) return '';
-            const ru = currentLang === 'ru';
-            const external = 'target="_blank" rel="noopener noreferrer"';
-            return `
-                            <figure class="sight-photo">
-                                <img src="images/sights/${sight.id}.webp" width="${photo.w}" height="${photo.h}" alt="${photo.alt[currentLang]}" loading="lazy" decoding="async">
-                                <figcaption>${ru ? 'Фото' : 'Photo'}: ${photo.author}, ${photo.year} • <a href="${photo.page}" ${external}>Wikimedia Commons</a> • <a href="${PHOTO_LICENSES[photo.license][currentLang]}" ${external}>${photo.license}</a></figcaption>
-                            </figure>`;
-        }
-
         function selectSight(id, shouldScroll = false, options = {}) {
             let sight;
             let sightIndex;
@@ -2787,6 +2872,7 @@
             if (typeof syncSightsCustomMenuSelection === 'function') {
                 syncSightsCustomMenuSelection();
             }
+            syncSightsGridSelection();
 
             // Render showcase card
             const showcase = document.getElementById('sight-showcase');
@@ -2974,7 +3060,33 @@
                 if (link) selectSight(link.dataset.sightId, true);
             });
 
-            // Каталог 27 объектов: фильтры, селектор, витрина и интерактивная карта
+            // Каталог 30 объектов: фильтры, селектор, витрина и интерактивная карта
+            on('sights-grid', 'click', (e) => {
+                const tile = e.target.closest('.sight-tile[data-grid-sight]');
+                if (tile) selectSight(tile.dataset.gridSight, true);
+            });
+            // Витрина каталога свёрнута по умолчанию: кнопка разворачивает и сворачивает её.
+            on('sights-grid-toggle', 'click', () => {
+                const grid = document.getElementById('sights-grid');
+                const btn = document.getElementById('sights-grid-toggle');
+                if (!grid || !btn) return;
+                const willOpen = grid.hidden;
+                grid.hidden = !willOpen;
+                btn.classList.toggle('is-open', willOpen);
+                btn.setAttribute('aria-expanded', String(willOpen));
+            });
+            // Горизонтальную витрину на компьютере листают колесом мыши без Shift:
+            // вертикального хода у неё нет, а Shift+колесо остаётся для страниц-фреймов.
+            const sightsGridWheel = document.getElementById('sights-grid');
+            if (sightsGridWheel) {
+                sightsGridWheel.addEventListener('wheel', (e) => {
+                    if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.deltaY === 0) return;
+                    const grid = e.currentTarget;
+                    if (grid.scrollWidth <= grid.clientWidth + 1) return;
+                    e.preventDefault();
+                    grid.scrollLeft += e.deltaY;
+                }, { passive: false });
+            }
             on('sights-cat-filter-tabs', 'click', (e) => {
                 const tab = e.target.closest('.sights-cat-tab[data-cat]');
                 if (tab) filterSightsCategory(tab.dataset.cat);
@@ -3044,6 +3156,8 @@
                 routesGrid.addEventListener('click', (e) => {
                     const btn = e.target.closest('.btn-route-timeline[data-timeline-idx][data-timeline-id]');
                     if (btn) jumpToTimelineEvent(parseInt(btn.dataset.timelineIdx, 10), btn.dataset.timelineId);
+                    const point = e.target.closest('.route-point[data-route-sight]');
+                    if (point) selectSight(point.dataset.routeSight, true);
                 });
             }
             const guideGrid = document.querySelector('#guide .guide-grid');
@@ -3149,7 +3263,7 @@
             // Инициализация языка (автоматически рассчитывает возраст города)
             setLanguage(currentLang, { skipCatalogRender: true });
 
-            // Каталог (21 эпоха + 27 объектов + выпадающие списки) строим отдельными
+            // Каталог (23 эпохи + 30 объектов + выпадающие списки) строим отдельными
             // короткими задачами: раньше всё это шло одним тактом ~0,45 с и давало
             // длинную блокирующую задачу (TBT). Прямая ссылка внутрь страницы
             // (?sight=…, #sights, #timeline) строится синхронно, как раньше,
@@ -3627,11 +3741,12 @@ function getSightsMapViewer() {
             level: 'map-viewer-level',
             mode: 'map',
             min: 0.5,
-            // Жёсткий предел полноэкранного просмотрщика — 4000 %.
-            max: 40,
-            // 25 % до 400 %, дальше шаг 50 % — иначе до предела слишком долго.
+            // Жёсткий предел полноэкранного просмотрщика — 9000 %: 100 % — все 30 объектов,
+            // поэтому улица видна крупно только при большом проценте.
+            max: 90,
+            // 25 % до 400 %, дальше шаг 100 % — иначе до предела слишком долго.
             step: 0.25,
-            stepLarge: 0.5,
+            stepLarge: 1,
             stepLargeFrom: 4,
             getMap: () => currentSightsMap(),
             // 100 % и кнопка сброса — единый охват всех объектов, как на странице.
