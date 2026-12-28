@@ -2979,7 +2979,12 @@ async function ensurePdfMakeLoaded() {
             // телефонах карта «мерцает» пустыми ячейками до отпускания пальца.
             // Запасной ряд тайлов по краям скрывает вспышки при быстром зуме.
             updateWhenIdle: false,
-            keepBuffer: 4
+            keepBuffer: 4,
+            // Во время щипка Leaflet по умолчанию перезагружает тайлы на КАЖДОМ
+            // промежуточном целом уровне — на телефонах это лишняя работа и мерцание.
+            updateWhenZooming: false,
+            // Новые клетки проявляются плавно, а не «выскакивают» поверх карты.
+            className: 'kuf-tile-fade'
         };
         if (options.overview) {
             baseOptions.devicePixelRatio = 1;

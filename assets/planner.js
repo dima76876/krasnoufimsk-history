@@ -5958,7 +5958,8 @@ function findNearestRailStation(city) {
             maxBounds: MAP_BOUNDS,
             maxBoundsViscosity: 0.85,
             scrollWheelZoom: false,
-            zoomSnap: 0,
+            // См. комментарий в index.js: на сенсорных — целые уровни зума.
+            zoomSnap: ('ontouchstart' in window) ? 1 : 0,
             zoomDelta: 1,
             attributionControl: true,
             // Planner's only visible map is the modal viewer; KufViewer already

@@ -182,15 +182,15 @@
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
     <link rel="stylesheet" href="assets/index.min.css?v=248" fetchpriority="high">
-    <link rel="preload" href="assets/sights-map-theme.min.css?v=239" as="style" data-async-css>
-    <noscript><link rel="stylesheet" href="assets/sights-map-theme.min.css?v=239"></noscript>
+    <link rel="preload" href="assets/sights-map-theme.min.css?v=240" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/sights-map-theme.min.css?v=240"></noscript>
     <link rel="stylesheet" href="assets/index-print.css?v=236" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=255" data-page="index" defer></script>
+    <script src="assets/shared.min.js?v=256" data-page="index" defer></script>
     <script src="assets/index-data.min.js?v=243" defer></script>
-    <script src="assets/index.min.js?v=253" defer></script>
+    <script src="assets/index.min.js?v=254" defer></script>
     
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
