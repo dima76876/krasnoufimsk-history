@@ -1154,8 +1154,15 @@ body.dark-mode .passport-reset-btn:disabled,
     }
 }
 
-/* Новые клетки карты проявляются за 180 мс, а не появляются резко.
-   Фон контейнера совпадает с цветом суши, поэтому переход незаметен. */
-.kuf-tile-fade .leaflet-tile { animation: kuf-tile-in .25s ease-out both; }
-@keyframes kuf-tile-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .kuf-tile-fade .leaflet-tile { animation: none; } }
+
+/* На телефонах анимация зума длиннее: слабые устройства успевают отрисовать
+   клетки нового уровня (плотность 1), и подмена в конце анимации не видна. */
+@media (pointer:coarse) {
+    :is(#sights-leaflet-map,#planner-sights-map) .leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: .45s; }
+}
+
+/* Растяжение старого слоя при анимации зума — через GPU-композитор:
+   меньше repaint на слабых телефонах, переход выглядит спокойнее. */
+@media (pointer:coarse) {
+    :is(#sights-leaflet-map,#planner-sights-map) .leaflet-zoom-animated { will-change: transform; }
+}

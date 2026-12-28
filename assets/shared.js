@@ -153,7 +153,7 @@
             if (updateReloadDone || !hadController || !updateReloadEnabled) return;
             // Повторяем проверку в момент фактического reload, а не только в
             // controllerchange: за время ожидания пользователь мог открыть окно.
-            if (isTypingNow() || isModalOpen() || isQuizInProgress() || document.visibilityState === 'hidden') {
+            if (isTypingNow() || isModalOpen() || isQuizInProgress()) {
                 updateReloadPending = true;
                 return;
             }
@@ -165,22 +165,24 @@
 
         function watchPendingUpdate() {
             if (!updateReloadPending || updateReloadDone || updateReloadTimer !== null) return;
-            // Модальные окна не имеют общего события close. Короткий опрос только
-            // пока обновление отложено позволит обновиться после их закрытия.
+            // Обновляем только в фоне (вкладка скрыта): без «мига» перед глазами.
+            // Блокировки ввода/викторины/модалок сохраняются в reloadForUpdate.
             updateReloadTimer = window.setInterval(function () {
                 if (!updateReloadPending || updateReloadDone) {
                     stopUpdateReloadTimer();
                     return;
                 }
+                if (document.visibilityState !== 'hidden') return;
                 reloadForUpdate();
-            }, 500);
+            }, 4000);
         }
 
         if (updateReloadEnabled) {
             navigator.serviceWorker.addEventListener('controllerchange', function () {
                 if (!hadController) return; // первая установка — не перезагружаем
-                reloadForUpdate();
-                watchPendingUpdate();
+                // Не перезагружаем мгновенно: страница обновится в фоне при
+                // сворачивании или переключении вкладки — без видимого «мига».
+                updateReloadPending = true;
             });
             document.addEventListener('focusout', function () {
                 if (!updateReloadPending) return;
@@ -190,7 +192,7 @@
                 }, 600);
             }, true);
             document.addEventListener('visibilitychange', function () {
-                if (document.visibilityState !== 'visible' || !updateReloadPending) return;
+                if (document.visibilityState !== 'hidden' || !updateReloadPending) return;
                 reloadForUpdate();
                 watchPendingUpdate();
             });
