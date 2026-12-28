@@ -2808,7 +2808,9 @@ async function ensurePdfMakeLoaded() {
                 level.el.style.transition = '';
                 level.el.style.opacity = '0';
                 waiting = level;
-                timer = setTimeout(reveal, 1500);   // медленный телефон: показываем, что успело
+                // С плотностью 1 клетки рисуются быстро; ждать полной отрисовки
+                // 1,5 с не нужно — показываем, что успело, раньше (800 мс).
+                timer = setTimeout(reveal, 800);
             } else if (hidden(level)) showFully(level);
             return level;
         };
@@ -2984,10 +2986,10 @@ async function ensurePdfMakeLoaded() {
             // Запасной ряд тайлов по краям скрывает вспышки при быстром зуме.
             updateWhenIdle: false,
             keepBuffer: 4,
-            // Во время щипка Leaflet по умолчанию перезагружает тайлы на КАЖДОМ
-            // промежуточном целом уровне — на телефонах это лишняя работа и мерцание.
+            // Во время щипка не перезагружать тайлы на каждом промежуточном
+            // уровне: лишняя работа (на сенсорных действует свой механизм
+            // отложенного показа ниже). Новые клетки рисуются сразу без анимации.
             updateWhenZooming: false,
-            // Новые клетки проявляются плавно, а не «выскакивают» поверх карты.
             className: 'kuf-tile-fade'
         };
         if (options.overview) {

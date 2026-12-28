@@ -179,16 +179,18 @@
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/shared.min.css?v=235" as="style" data-async-css>
     <noscript><link rel="stylesheet" href="assets/shared.min.css?v=235"></noscript>
-    <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
-         чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/index.min.css?v=248" fetchpriority="high">
+    <!-- v260: главный стиль грузится с высоким приоритетом, но не блокирует
+         первую отрисовку: заставка рисуется из инлайн-стилей, полный стиль
+         применяется boot.js в первые мгновения (схема shared.css/map-theme) -->
+    <link rel="preload" href="assets/index.min.css?v=248" as="style" data-async-css fetchpriority="high">
+    <noscript><link rel="stylesheet" href="assets/index.min.css?v=248"></noscript>
     <link rel="preload" href="assets/sights-map-theme.min.css?v=243" as="style" data-async-css>
     <noscript><link rel="stylesheet" href="assets/sights-map-theme.min.css?v=243"></noscript>
     <link rel="stylesheet" href="assets/index-print.css?v=236" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=258" data-page="index" defer></script>
+    <script src="assets/shared.min.js?v=259" data-page="index" defer></script>
     <script src="assets/index-data.min.js?v=243" defer></script>
     <script src="assets/index.min.js?v=256" defer></script>
     
