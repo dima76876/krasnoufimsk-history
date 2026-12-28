@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-A2g6Z2+Gefv/R6QZ7POKSpbQMETo8iMnqHQGcrguueA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-Zflou5phgOd1JhwSUEor+uThbaF7phtLClwtaqlbVLU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -91,6 +91,10 @@
         'use strict';
 
         var root = document.documentElement;
+        // Скрытие контента до применения стилей (правило html.kuf-pre-css);
+        // снимается после загрузки CSS либо страхующим таймером.
+        root.classList.add('kuf-pre-css');
+        setTimeout(function () { root.classList.remove('kuf-pre-css'); }, 4000);
         var seasons = ['winter', 'spring', 'summer', 'autumn'];
 
         function read(key) {
@@ -174,7 +178,7 @@
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=259" data-page="planner" defer></script>
+    <script src="assets/shared.min.js?v=260" data-page="planner" defer></script>
     <script src="assets/planner.min.js?v=262" defer></script>
 
     <!-- ==========================================================================
