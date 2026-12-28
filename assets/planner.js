@@ -5961,6 +5961,8 @@ function findNearestRailStation(city) {
             // См. комментарий в index.js: на сенсорных — целые уровни зума.
             zoomSnap: ('ontouchstart' in window) ? 1 : 0,
             zoomDelta: 1,
+            // См. index.js: на сенсорных — без анимации зума.
+            zoomAnimation: ('ontouchstart' in window) ? false : true,
             attributionControl: true,
             // Planner's only visible map is the modal viewer; KufViewer already
             // resizes/restores it. Leaflet's window listener otherwise invalidates

@@ -2373,6 +2373,10 @@
                     // прилипает к целому уровню и по краям остаются заметные пустые поля.
                     zoomSnap: ('ontouchstart' in window) ? 1 : 0,
                     zoomDelta: 1,
+                    // На телефонах анимация зума в конце щипка резко подменяет
+                    // клетки — без неё переход происходит сразу с плавным
+                    // проявлением тайлов. На ПК анимация сохранена.
+                    zoomAnimation: ('ontouchstart' in window) ? false : true,
                     attributionControl: true
                 });
                 sightsMap.attributionControl.setPrefix(false);
