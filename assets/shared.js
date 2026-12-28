@@ -2974,7 +2974,12 @@ async function ensurePdfMakeLoaded() {
             bounds: options.bounds,
             maxDataZoom: options.maxDataZoom || 15,
             // Втрое плотнее экрана рисовать незачем: разницы не видно, работы вдвое больше.
-            devicePixelRatio: Math.min(2, window.devicePixelRatio || 1)
+            devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
+            // Тайлы догружаются прямо во время перетаскивания: без этого на
+            // телефонах карта «мерцает» пустыми ячейками до отпускания пальца.
+            // Запасной ряд тайлов по краям скрывает вспышки при быстром зуме.
+            updateWhenIdle: false,
+            keepBuffer: 3
         };
         if (options.overview) {
             baseOptions.devicePixelRatio = 1;
