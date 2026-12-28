@@ -30,7 +30,7 @@
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = 'assets/index-quiz.min.js?v=250';
+        s.src = 'assets/index-quiz.min.js?v=253';
         s.async = true;
         s.onload = onReady;
         s.onerror = function () { state = 'idle'; };
@@ -352,6 +352,10 @@
                     }
                 }
             });
+            // Меню «Достопримечательности» рендерится из данных: при смене языка
+            // перерисовываем список, иначе названия остаются на прежнем языке.
+            if (typeof renderNavSightsDropdown === 'function') renderNavSightsDropdown();
+            if (typeof updateSightsDropdownMenu === 'function') updateSightsDropdownMenu();
             renderPrintMemo(lang);
             // Точки маршрутов называются так же, как объекты в каталоге.
             document.querySelectorAll('.route-point[data-route-sight]').forEach(el => {
@@ -3240,6 +3244,17 @@
         if (typeof window !== 'undefined' && window.addEventListener) {
             window.addEventListener('beforeprint', function () {
                 if (typeof window.kufFlushCatalogRender === 'function') window.kufFlushCatalogRender();
+            });
+            // Ctrl+P сбрасывал прокрутку страницы на начало: запоминаем позицию
+            // перед печатью и возвращаем её после закрытия диалога печати.
+            window.addEventListener('beforeprint', function () {
+                if (typeof window.__kufScrollY === 'undefined') window.__kufScrollY = window.scrollY;
+            });
+            window.addEventListener('afterprint', function () {
+                if (typeof window.__kufScrollY === 'number') {
+                    window.scrollTo(0, window.__kufScrollY);
+                    window.__kufScrollY = undefined;
+                }
             });
         }
 

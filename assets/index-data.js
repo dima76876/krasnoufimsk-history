@@ -131,6 +131,8 @@
                 footerLogo: 'Красноуфимск: Сквозь эпохи',
                 footerProject: 'Выполнен в ходе индивидуального проекта.',
                 footerCopy: 'Красноуфимск • 2026 год. Разработано с гордостью за родной край.',
+footerChipPwa: 'PWA · работает без интернета',
+footerChipA11y: 'Доступность (WCAG)',
                 addressLabel: 'Адрес объекта',
                 btnMap: 'Показать на Яндекс.Картах',
                 btnPrev: '← Предыдущая эпоха',
@@ -371,6 +373,8 @@
                 footerLogo: 'Krasnoufimsk: Through the Ages',
                 footerProject: 'Completed as part of an individual project.',
                 footerCopy: 'Krasnoufimsk • 2026. Built with pride for our homeland.',
+footerChipPwa: 'PWA · works offline',
+footerChipA11y: 'Accessibility (WCAG)',
                 addressLabel: 'Location Address',
                 btnMap: 'Show on Yandex Maps',
                 btnPrev: '← Previous epoch',
@@ -385,7 +389,7 @@
                 // Navigation
                 navSights: 'Sights',
                 sightsMenuLabel: 'Landmarks Menu:',
-                navSightsDropdownHeader: 'Heritage Objects:',
+                navSightsDropdownHeader: "Heritage sites:",
 
                 // Sights & Heritage
                 sightsBadge: '🏛️ Cultural Heritage • Historical, Architectural & Natural Sites',

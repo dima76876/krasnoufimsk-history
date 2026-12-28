@@ -1,8 +1,12 @@
-/* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-23) */
-const CACHE = 'kuf-history-v245-review10';
+/* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-28) */
+const CACHE = 'kuf-history-v249-review14';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 // Столько ждём сеть, если страница ещё не сохранена на устройстве.
 const NAVIGATION_TIMEOUT_MS = 15000;
+// Столько ждём сеть при открытии уже сохранённой страницы: обычно ответ приходит
+// быстрее, и посетитель сразу видит свежую версию сайта. Если сеть медленная или
+// недоступна — мгновенно открываем сохранённую копию.
+const FRESH_NAV_TIMEOUT_MS = 1500;
 const FONT_FILES = [
   'inter-cyrillic-ext-wght-normal.woff2',
   'inter-cyrillic-ext-wght-italic.woff2',
@@ -344,23 +348,42 @@ async function refreshDocument(cache, request, saved) {
   await saveSuccessfulResponse(cache, request, fresh);
 }
 
-/* Сохранённая страница открывается сразу, сеть проверяем в фоне. Раньше открытие
-   ждало ответа сети до трёх секунд. */
-async function cachedDocumentFirst(request, url, finishBackground) {
+/* Открываем страницу из сети (до 1,5 с): свежая версия сайта видна сразу при
+   открытии, без повторной загрузки. Не дождались ответа (медленная сеть, офлайн) —
+   мгновенно показываем сохранённую копию, а свежесть проверяем в фоне, как раньше. */
+async function freshDocumentFirst(request, url, finishBackground) {
   const cache = await caches.open(CACHE).catch(() => null);
   const saved = cache && await cache.match(request, { ignoreSearch: true, ignoreVary: true }).catch(() => null);
-  if (saved) {
-    finishBackground(refreshDocument(cache, request, saved.clone()));
-    return saved;
-  }
   try {
-    const fresh = await fetchNoCacheWithTimeout(request, NAVIGATION_TIMEOUT_MS);
-    // Копию сохраняем в фоне, показ страницы её не ждёт.
-    finishBackground(saveSuccessfulResponse(cache, request, fresh));
-    return fresh;
+    const fresh = await fetchNoCacheWithTimeout(request, FRESH_NAV_TIMEOUT_MS);
+    if (fresh && fresh.status === 200) {
+      // Копию сохраняем в фоне только если она про те же версии файлов: страницу
+      // новой версии кладёт в кеш новый Service Worker при установке.
+      let sameVersions = !saved;
+      if (saved) {
+        try {
+          const [savedText, freshText] = await Promise.all([saved.clone().text(), fresh.clone().text()]);
+          sameVersions = assetVersions(savedText) === assetVersions(freshText);
+        } catch (err) { sameVersions = false; }
+      }
+      finishBackground(sameVersions ? saveSuccessfulResponse(cache, request, fresh) : Promise.resolve());
+      return fresh;
+    }
+    throw new Error('Fresh document unavailable');
   } catch (err) {
-    finishBackground(Promise.resolve());
-    return offlineDocumentFallback(cache, request, url);
+    if (saved) {
+      finishBackground(refreshDocument(cache, request, saved.clone()));
+      return saved;
+    }
+    try {
+      const fresh = await fetchNoCacheWithTimeout(request, NAVIGATION_TIMEOUT_MS);
+      // Копию сохраняем в фоне, показ страницы её не ждёт.
+      finishBackground(saveSuccessfulResponse(cache, request, fresh));
+      return fresh;
+    } catch (err2) {
+      finishBackground(Promise.resolve());
+      return offlineDocumentFallback(cache, request, url);
+    }
   }
 }
 
@@ -427,7 +450,7 @@ self.addEventListener('fetch', event => {
     url.pathname === '/' || /\.html?$/i.test(url.pathname);
   if (isHtml) {
     const finishBackground = createBackgroundCompletion(event);
-    event.respondWith(cachedDocumentFirst(request, url, finishBackground));
+    event.respondWith(freshDocumentFirst(request, url, finishBackground));
     return;
   }
 

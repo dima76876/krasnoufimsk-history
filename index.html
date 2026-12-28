@@ -174,20 +174,23 @@
     <!-- Leaflet загружается локально и лениво при приближении карты к экрану (vendor/leaflet.*) -->
     <!-- Шрифт заголовка героя: без предзагрузки текст сначала рисуется запасным
          шрифтом, а после подгрузки перерисовывается — LCP обновляется на более поздний. -->
+    <!-- Погода запрашивается сразу после открытия: заранее греем соединение с API прогноза. -->
+    <link rel="preconnect" href="https://api.met.no" crossorigin>
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/shared.min.css?v=235" as="style" data-async-css>
     <noscript><link rel="stylesheet" href="assets/shared.min.css?v=235"></noscript>
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
-    <link rel="stylesheet" href="assets/index.min.css?v=246" fetchpriority="high">
-    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=237">
+    <link rel="stylesheet" href="assets/index.min.css?v=247" fetchpriority="high">
+    <link rel="preload" href="assets/sights-map-theme.min.css?v=238" as="style" data-async-css>
+    <noscript><link rel="stylesheet" href="assets/sights-map-theme.min.css?v=238"></noscript>
     <link rel="stylesheet" href="assets/index-print.css?v=236" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=253" data-page="index" defer></script>
-    <script src="assets/index-data.min.js?v=241" defer></script>
-    <script src="assets/index.min.js?v=252" defer></script>
+    <script src="assets/shared.min.js?v=254" data-page="index" defer></script>
+    <script src="assets/index-data.min.js?v=243" defer></script>
+    <script src="assets/index.min.js?v=253" defer></script>
     
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -1155,7 +1158,7 @@
                         <div class="memo-brand-coords">Координаты: 56,6167° с.ш., 57,7667° в.д. | Живописный берег реки Уфы</div>
                     </div>
                     <div class="memo-qr-col">
-                        <img src="images/qr_code_site.png" alt="QR-код сайта krasnoufimsk-history.site" class="memo-qr-img">
+                        <img src="images/qr_code_site.png" alt="QR-код сайта krasnoufimsk-history.site" class="memo-qr-img" loading="lazy" decoding="async">
                         <div class="memo-qr-domain">krasnoufimsk-history.site</div>
                         <div class="memo-qr-hint">Наведите камеру</div>
                     </div>
@@ -1366,6 +1369,8 @@
                 <span class="footer-chip">Vanilla JavaScript</span>
                 <span class="footer-chip">Met.no & Open-Meteo API</span>
                 <span class="footer-chip">Bilingual (RU / EN)</span>
+                <span class="footer-chip" data-i18n="footerChipPwa">PWA · работает без интернета</span>
+                <span class="footer-chip" data-i18n="footerChipA11y">Доступность (WCAG)</span>
             </div>
             <div class="footer-copy" data-i18n="footerCopy">
                 Красноуфимск • 2026 год. Разработано с гордостью за родной край.

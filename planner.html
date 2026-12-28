@@ -168,13 +168,13 @@
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
     <link rel="stylesheet" href="assets/planner.min.css?v=243" fetchpriority="high">
-    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=237">
+    <link rel="stylesheet" href="assets/sights-map-theme.min.css?v=238">
     <link rel="stylesheet" href="assets/planner-print.min.css?v=237" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=253" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=258" defer></script>
+    <script src="assets/shared.min.js?v=254" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=259" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой
@@ -467,7 +467,7 @@
     <!-- Шапка -->
     <div class="header-wrapper">
         <header>
-            <a href="index.html" class="logo-group" title="Перейти на главную страницу">
+            <a href="/" class="logo-group" title="Перейти на главную страницу">
                 <span class="logo-icon">🦅</span>
                 <div class="logo-text">
                     <span class="logo-title" data-lang="headerLogoTitle">Красноуфимск</span>
@@ -477,7 +477,7 @@
 
             <!-- Центр меню: выразительная кнопка на главную с акцентной обводкой -->
             <div class="header-center">
-                <a href="index.html" class="btn-home-pill" title="Вернуться на главный портал города">
+                <a href="/" class="btn-home-pill" title="Вернуться на главный портал города">
                     <span>🏠</span> <span data-lang="navHome">На главную</span>
                 </a>
             </div>
@@ -529,7 +529,7 @@
     <!-- Мобильная панель навигации -->
     <nav class="mobile-panel" id="mobile-nav-panel" aria-label="Мобильная навигация">
         <!-- Кнопка на главную -->
-        <a href="index.html" class="mobile-nav-item">
+        <a href="/" class="mobile-nav-item">
             <span>🏠</span> <span data-lang="navHomeFull">На главную страницу</span>
         </a>
 
@@ -783,6 +783,13 @@
                         <span class="custom-select-arrow">▾</span>
                     </button>
                     <div class="custom-select-menu" id="food-menu" role="listbox" aria-labelledby="label-food">
+                        <div class="custom-select-option" data-val="350" role="option" tabindex="0" aria-selected="false">
+                            <span class="opt-icon">🛒</span>
+                            <div class="opt-text">
+                                <span class="opt-title">Готовим сами: продукты из магазина</span>
+                                <span class="opt-price">~350 ₽ / день</span>
+                            </div>
+                        </div>
                         <div class="custom-select-option" data-val="500" role="option" tabindex="0" aria-selected="false">
                             <span class="opt-icon">☕</span>
                             <div class="opt-text">
@@ -806,6 +813,7 @@
                         </div>
                     </div>
                     <select id="food-select" aria-label="Питание" style="display:none;">
+                        <option value="350">Готовим сами</option>
                         <option value="500">Эконом</option>
                         <option value="950" selected>Стандарт</option>
                         <option value="1600">Рестораны</option>
@@ -945,14 +953,14 @@
     <!-- Подвал -->
     <footer>
         <div class="footer-links">
-            <a href="index.html" class="footer-link" data-lang="footerLinkHome">Главная страница</a>
-            <a href="index.html#timeline" class="footer-link" data-lang="footerLinkTimeline">Лента времени</a>
-            <a href="index.html#sights" class="footer-link" data-lang="footerLinkSights">30 объектов</a>
-            <a href="index.html#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
-            <a href="index.html#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
-            <a href="index.html#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
-            <a href="index.html?from=planner#privacy-modal" class="footer-link" data-open-modal="privacy" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
-            <a href="index.html?from=planner#sources-modal" class="footer-link" data-open-modal="sources" data-lang="footerLinkSources">📚 Источники</a>
+            <a href="/" class="footer-link" data-lang="footerLinkHome">Главная страница</a>
+            <a href="/#timeline" class="footer-link" data-lang="footerLinkTimeline">Лента времени</a>
+            <a href="/#sights" class="footer-link" data-lang="footerLinkSights">30 объектов</a>
+            <a href="/#routes" class="footer-link" data-lang="footerLinkRoutes">Пешие гиды</a>
+            <a href="/#guide" class="footer-link" data-lang="footerLinkGuide">Памятка туриста</a>
+            <a href="/#quiz" class="footer-link" data-lang="footerLinkQuiz">Викторина</a>
+            <a href="/?from=planner#privacy-modal" class="footer-link" data-open-modal="privacy" data-lang="footerLinkPrivacy">🔒 Политика конфиденциальности и 152-ФЗ</a>
+            <a href="/?from=planner#sources-modal" class="footer-link" data-open-modal="sources" data-lang="footerLinkSources">📚 Источники</a>
         </div>
         <p data-lang="footerCopy">© 2026 «Красноуфимск: Сквозь эпохи». Выполнен в ходе индивидуального проекта.</p>
     </footer>
@@ -1045,7 +1053,7 @@
         <div class="planner-notice-content"><span aria-hidden="true">🍪</span><span data-lang="cookieNotice">Сайт сохраняет настройки и достижения в памяти браузера и обращается к внешним сервисам. Кнопка «Понятно» только скрывает уведомление. Подробнее — в политике конфиденциальности.</span></div>
         <div class="planner-notice-actions">
             <button type="button" class="planner-notice-accept" data-lang="cookieAccept">Понятно</button>
-            <a class="planner-notice-info" href="index.html?from=planner#privacy-modal" data-open-modal="privacy" data-lang="cookieInfo">Подробнее</a>
+            <a class="planner-notice-info" href="/?from=planner#privacy-modal" data-open-modal="privacy" data-lang="cookieInfo">Подробнее</a>
         </div>
     </div>
     <!-- Печатная версия сметы и памятки поездки (Ctrl+P / кнопка печати, по стилю как памятка на главной) -->

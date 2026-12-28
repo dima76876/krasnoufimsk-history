@@ -1543,6 +1543,7 @@ function findNearestRailStation(city) {
                 hotelGuest: '🏡 Гостевой дом / Квартира (~1 600 ₽)',
                 hotelStandard: '🏨 Гостиница «Центральная» / «Ковчег» (~2 800 ₽)',
                 hotelComfort: '⭐ Комфорт / Отель с завтраком (~4 200 ₽)',
+                foodSelf: '🛒 Готовим сами: продукты из магазина (~350 ₽)',
                 foodEconomy: '☕ Эконом: выпечка, столовые (~500 ₽)',
                 foodStandard: '🍽️ Стандарт: уютные кафе на Советской (~950 ₽)',
                 foodGourmet: '🍷 Рестораны и уральская кухня (~1 600 ₽)',
@@ -1656,6 +1657,7 @@ function findNearestRailStation(city) {
                 hotelGuest: '🏡 Guesthouse / Apartment (~1,600 ₽)',
                 hotelStandard: '🏨 Hotel "Tsentralnaya" / "Kovcheg" (~2,800 ₽)',
                 hotelComfort: '⭐ Comfort / Hotel with breakfast (~4,200 ₽)',
+                foodSelf: '🛒 Self-catering: groceries from the shop (~350 ₽)',
                 foodEconomy: '☕ Economy: bakeries, canteens (~500 ₽)',
                 foodStandard: '🍽️ Standard: cozy cafes on Sovetskaya (~950 ₽)',
                 foodGourmet: '🍷 Restaurants & Ural cuisine (~1,600 ₽)',
@@ -1839,9 +1841,10 @@ function findNearestRailStation(city) {
             // Опции питания
             const foodSelect = document.getElementById('food-select');
             if (foodSelect && foodSelect.options.length >= 3) {
-                foodSelect.options[0].textContent = dict.foodEconomy;
-                foodSelect.options[1].textContent = dict.foodStandard;
-                foodSelect.options[2].textContent = dict.foodGourmet;
+                foodSelect.options[0].textContent = dict.foodSelf;
+                foodSelect.options[1].textContent = dict.foodEconomy;
+                foodSelect.options[2].textContent = dict.foodStandard;
+                foodSelect.options[3].textContent = dict.foodGourmet;
             }
 
             // Обновляем кастомные выпадающие списки (отель и питание)
@@ -2103,6 +2106,17 @@ function findNearestRailStation(city) {
             savePlannerDraft();
             renderPlannerPrintSheet();
             window.addEventListener('beforeprint', renderPlannerPrintSheet);
+            // Печать не должна уводить страницу к началу: как на главной,
+            // возвращаем позицию прокрутки после закрытия диалога печати.
+            window.addEventListener('beforeprint', function () {
+                if (typeof window.__kufScrollY === 'undefined') window.__kufScrollY = window.scrollY;
+            });
+            window.addEventListener('afterprint', function () {
+                if (typeof window.__kufScrollY === 'number') {
+                    window.scrollTo(0, window.__kufScrollY);
+                    window.__kufScrollY = undefined;
+                }
+            });
 
             // Плавное появление секций и карточек при скролле (Scroll Reveal)
             initScrollReveal();
@@ -3958,6 +3972,11 @@ function findNearestRailStation(city) {
         };
 
         const FOOD_OPTIONS_DATA = {
+            350: {
+                icon: '🛒',
+                ru: { title: 'Готовим сами: продукты из магазина', price: '~350 ₽ / день', short: 'Готовим сами (~350 ₽)' },
+                en: { title: 'Cook ourselves: groceries from the shop', price: '~350 ₽ / day', short: 'Self-catering (~350 ₽)' }
+            },
             500: {
                 icon: '☕',
                 ru: { title: 'Эконом: выпечка, столовые', price: '~500 ₽ / день', short: 'Эконом: столовые (~500 ₽)' },
@@ -5560,7 +5579,7 @@ function findNearestRailStation(city) {
             return Promise.resolve(mapData);
         }
         if (dataPromise) return dataPromise;
-        dataPromise = loadScript('assets/index-data.min.js?v=241', getSightsData)
+        dataPromise = loadScript('assets/index-data.min.js?v=243', getSightsData)
             .then(function () {
                 mapData = getSightsData();
                 if (!mapData || !mapData.length) throw new Error('Attraction data is unavailable');
