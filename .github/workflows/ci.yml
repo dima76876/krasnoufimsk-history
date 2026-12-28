@@ -139,7 +139,7 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=256' in index_sources and 'assets/shared.min.js?v=256' in planner_sources
+          assert 'assets/shared.min.js?v=257' in index_sources and 'assets/shared.min.js?v=257' in planner_sources
           assert 'assets/shared.min.css?v=235' in pages['index.html'] and 'assets/shared.min.css?v=235' in pages['planner.html']
           assert 'assets/index.min.css?v=248' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
           assert 'assets/planner.min.css?v=244' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
@@ -157,12 +157,12 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=240' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=240' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=241' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=241' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v253-review18'" in sw_text, 'New release must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v254-review19'" in sw_text, 'New release must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
