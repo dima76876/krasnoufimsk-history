@@ -2973,8 +2973,10 @@ async function ensurePdfMakeLoaded() {
             attribution: options.attribution || '© OpenStreetMap contributors',
             bounds: options.bounds,
             maxDataZoom: options.maxDataZoom || 15,
-            // Втрое плотнее экрана рисовать незачем: разницы не видно, работы вдвое больше.
-            devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
+            // На телефонах рисуем клетки в плотности 1: при 2 отрисовка вчетверо
+            // тяжелее, и на слабых устройствах клетки появляются с задержкой —
+            // это заметно при зуме. Карта чуть менее чёткая, зато без «пустых» секунд.
+            devicePixelRatio: ('ontouchstart' in window) ? 1 : Math.min(2, window.devicePixelRatio || 1),
             // Тайлы догружаются прямо во время перетаскивания: без этого на
             // телефонах карта «мерцает» пустыми ячейками до отпускания пальца.
             // Запасной ряд тайлов по краям скрывает вспышки при быстром зуме.

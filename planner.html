@@ -168,13 +168,13 @@
     <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
          чтобы первый экран не ждал, пока скачаются JS-файлы -->
     <link rel="stylesheet" href="assets/planner.min.css?v=244" fetchpriority="high">
-    <link rel="preload" href="assets/sights-map-theme.min.css?v=240" as="style" data-async-css>
-<link rel="stylesheet" href="assets/sights-map-theme.min.css?v=240">
+    <link rel="preload" href="assets/sights-map-theme.min.css?v=241" as="style" data-async-css>
+<link rel="stylesheet" href="assets/sights-map-theme.min.css?v=241">
     <link rel="stylesheet" href="assets/planner-print.min.css?v=237" media="print">
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=256" data-page="planner" defer></script>
+    <script src="assets/shared.min.js?v=257" data-page="planner" defer></script>
     <script src="assets/planner.min.js?v=261" defer></script>
 
     <!-- ==========================================================================
