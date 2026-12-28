@@ -139,7 +139,7 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=258' in index_sources and 'assets/shared.min.js?v=258' in planner_sources
+          assert 'assets/shared.min.js?v=259' in index_sources and 'assets/shared.min.js?v=259' in planner_sources
           assert 'assets/shared.min.css?v=235' in pages['index.html'] and 'assets/shared.min.css?v=235' in pages['planner.html']
           assert 'assets/index.min.css?v=248' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
           assert 'assets/planner.min.css?v=244' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
@@ -162,7 +162,7 @@ jobs:
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v256-review21'" in sw_text, 'New release must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v258-review23'" in sw_text, 'New release must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
