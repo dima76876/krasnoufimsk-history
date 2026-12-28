@@ -266,7 +266,7 @@ body.dark-mode .planner-map-filter-bar .map-filter-btn.active .cat-filter-ico,
 #planner-sights-map {
     width: 100%;
     height: 100%;
-    background: #f4f1ea;
+    background: #eae7db;
     z-index: 1;
 }
 #sights-leaflet-map.map-base-unavailable,
@@ -274,7 +274,7 @@ body.dark-mode .planner-map-filter-bar .map-filter-btn.active .cat-filter-ico,
     background: linear-gradient(135deg, #dbeafe, #e2e8f0);
 }
 body.dark-theme #sights-leaflet-map,
-body.dark-mode #planner-sights-map { background: #2a3138; }
+body.dark-mode #planner-sights-map { background: #222930; }
 body.dark-theme #sights-leaflet-map.map-base-unavailable,
 body.dark-mode #planner-sights-map.planner-map-base-unavailable {
     background: linear-gradient(135deg, #111827, #1e293b);

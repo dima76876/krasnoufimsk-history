@@ -6172,7 +6172,7 @@
             filter: none;
         }
         body.dark-theme #sights-leaflet-map {
-            background: #2a3138;
+            background: #222930;
         }
         #sights-leaflet-map.map-base-unavailable {
             background: linear-gradient(135deg, #dbeafe, #e2e8f0);
@@ -6795,7 +6795,7 @@
         #sights-leaflet-map {
             width: 100%;
             height: 100%;
-            background: #f4f1ea; /* цвет суши на карте: незагруженный край не выглядит серым */
+            background: #eae7db; /* цвет суши на карте: незагруженный край не выглядит серым */
             z-index: 1;
         }
 

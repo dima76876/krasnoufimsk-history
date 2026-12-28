@@ -2979,7 +2979,7 @@ async function ensurePdfMakeLoaded() {
             // телефонах карта «мерцает» пустыми ячейками до отпускания пальца.
             // Запасной ряд тайлов по краям скрывает вспышки при быстром зуме.
             updateWhenIdle: false,
-            keepBuffer: 3
+            keepBuffer: 4
         };
         if (options.overview) {
             baseOptions.devicePixelRatio = 1;
