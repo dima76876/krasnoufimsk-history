@@ -139,10 +139,10 @@ jobs:
           index_sources = script_sources(pages['index.html'])
           planner_sources = script_sources(pages['planner.html'])
           error_sources = script_sources(pages['404.html'])
-          assert 'assets/shared.min.js?v=254' in index_sources and 'assets/shared.min.js?v=254' in planner_sources
+          assert 'assets/shared.min.js?v=255' in index_sources and 'assets/shared.min.js?v=255' in planner_sources
           assert 'assets/shared.min.css?v=235' in pages['index.html'] and 'assets/shared.min.css?v=235' in pages['planner.html']
-          assert 'assets/index.min.css?v=247' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
-          assert 'assets/planner.min.css?v=243' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
+          assert 'assets/index.min.css?v=248' in pages['index.html'] and 'index-v228' not in pages['index.html'], 'Index CSS must use the canonical minified path without a duplicate versioned alias'
+          assert 'assets/planner.min.css?v=244' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
           assert 'assets/index-data.min.js?v=243' in index_sources, 'Index page must load catalog data it uses'
@@ -157,12 +157,12 @@ jobs:
               html = pages[filename]
               assert 'boot-head' not in html and 'boot.min.js' not in html
               assert 'sights-map-theme.min.js' not in html
-          assert 'assets/sights-map-theme.min.css?v=238' in pages['index.html']
-          assert 'assets/sights-map-theme.min.css?v=238' in pages['planner.html']
+          assert 'assets/sights-map-theme.min.css?v=239' in pages['index.html']
+          assert 'assets/sights-map-theme.min.css?v=239' in pages['planner.html']
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v249-review14'" in sw_text, 'New release must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v251-review16'" in sw_text, 'New release must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
