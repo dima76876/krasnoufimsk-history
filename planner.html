@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-hpFlsWcYSUtjP5/tiHvAv9awN4PSzdBy5hbgo5j0UMc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-w234Creczjw5MNfQhz4bi6fjnUqz4bmE0GKuC99jEm0='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -132,6 +132,37 @@
         root.setAttribute('data-boot-season', season);
         root.setAttribute('data-boot-theme', theme);
         root.setAttribute('data-pl-lang', language);
+        if (page === 'index' || page === 'planner') {
+            // Заставка: вертикальная позиция фиксируется по размеру окна на
+            // момент первого кадра. На мобильных вьюпорт во время загрузки
+            // меняет высоту (URL-бар), и при перецентровке по «живому»
+            // вьюпорту текст заставки слегка «поднимается» — фиксируем раз.
+            (function lockSplash() {
+                var tries = 0;
+                (function step() {
+                    var inner = document.querySelector('.kuf-preloader-inner');
+                    if (!inner) {
+                        if (++tries > 60) return;
+                        requestAnimationFrame(step);
+                        return;
+                    }
+                    inner.style.top = '0px';
+                    inner.style.height = window.innerHeight + 'px';
+                    inner.style.marginTop = '0px';
+                })();
+            })();
+            // Фон первого экрана — крупнейший элемент: греем его сразу,
+            // как только стал известен сезон (LCP).
+            if (page === 'index') {
+                try {
+                    var hero = { winter: 'bg_winter.webp', spring: 'bg_spring.webp', summer: 'bg_summer.webp', autumn: 'unsplash.webp' };
+                    var hl = document.createElement('link');
+                    hl.rel = 'preload'; hl.as = 'image'; hl.fetchpriority = 'high';
+                    hl.href = 'images/' + (hero[season] || 'unsplash.webp');
+                    document.head.appendChild(hl);
+                } catch (e) {}
+            }
+        }
     })();
 </script>
 
@@ -222,7 +253,13 @@
             pointer-events: none;
         }
 
+        /* Позиционирование от фактического окна (fixed + margin:auto),
+           чтобы содержимое было по центру на любом экране, включая широкий. */
         .kuf-preloader-inner {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            justify-content: center;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -264,7 +301,7 @@
         }
 
         .kuf-preloader-title {
-            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-family: Georgia, 'Times New Roman', serif;
             font-size: clamp(1.12rem, 4.2vw, 1.5rem);
             font-weight: 700;
             line-height: 1.3;
@@ -279,8 +316,9 @@
 
         .kuf-preloader-note {
             margin-top: 10px;
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
             font-size: 0.74rem;
+            line-height: 1.2;
             font-weight: 600;
             letter-spacing: 0.12em;
             text-transform: uppercase;

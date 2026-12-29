@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hpFlsWcYSUtjP5/tiHvAv9awN4PSzdBy5hbgo5j0UMc=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w234Creczjw5MNfQhz4bi6fjnUqz4bmE0GKuC99jEm0=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
     <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
@@ -102,6 +102,37 @@
         root.setAttribute('data-boot-season', season);
         root.setAttribute('data-boot-theme', theme);
         root.setAttribute('data-pl-lang', language);
+        if (page === 'index' || page === 'planner') {
+            // Заставка: вертикальная позиция фиксируется по размеру окна на
+            // момент первого кадра. На мобильных вьюпорт во время загрузки
+            // меняет высоту (URL-бар), и при перецентровке по «живому»
+            // вьюпорту текст заставки слегка «поднимается» — фиксируем раз.
+            (function lockSplash() {
+                var tries = 0;
+                (function step() {
+                    var inner = document.querySelector('.kuf-preloader-inner');
+                    if (!inner) {
+                        if (++tries > 60) return;
+                        requestAnimationFrame(step);
+                        return;
+                    }
+                    inner.style.top = '0px';
+                    inner.style.height = window.innerHeight + 'px';
+                    inner.style.marginTop = '0px';
+                })();
+            })();
+            // Фон первого экрана — крупнейший элемент: греем его сразу,
+            // как только стал известен сезон (LCP).
+            if (page === 'index') {
+                try {
+                    var hero = { winter: 'bg_winter.webp', spring: 'bg_spring.webp', summer: 'bg_summer.webp', autumn: 'unsplash.webp' };
+                    var hl = document.createElement('link');
+                    hl.rel = 'preload'; hl.as = 'image'; hl.fetchpriority = 'high';
+                    hl.href = 'images/' + (hero[season] || 'unsplash.webp');
+                    document.head.appendChild(hl);
+                } catch (e) {}
+            }
+        }
     })();
 </script>
     <style>
