@@ -11,7 +11,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-uIR0V2OilMo5O2SOqee4DdOu+pjHxYELV+N9YKfe1yM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-p2LUT4CJn9Y620bq02zKsQAqaik6RzN4BccIPKwZMjs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Красноуфимск: Сквозь эпохи — Интерактивный путеводитель</title>
     <meta name="description"
@@ -102,10 +102,6 @@
         'use strict';
 
         var root = document.documentElement;
-        // Скрытие контента до применения стилей (правило html.kuf-pre-css);
-        // снимается после загрузки CSS либо страхующим таймером.
-        root.classList.add('kuf-pre-css');
-        setTimeout(function () { root.classList.remove('kuf-pre-css'); }, 4000);
         var seasons = ['winter', 'spring', 'summer', 'autumn'];
 
         function read(key) {
@@ -218,11 +214,6 @@
             background-color: #0b1324;
             color: #f1f5f9;
         }
-        /* Пока главный стиль не применился, содержимое скрыто: заставка уже
-           на экране, поэтому для посетителя ничего не меняется, а скачков
-           вёрстки (CLS) не возникает. Класс снимает shared.js после
-           применения стилей; страховка — таймер в boot-скрипте ниже. */
-        html.kuf-pre-css body > :not(.kuf-preloader) { visibility: hidden; }
     </style>
 
 
@@ -234,11 +225,11 @@
     <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/shared.min.css?v=235" as="style" data-async-css>
     <noscript><link rel="stylesheet" href="assets/shared.min.css?v=235"></noscript>
-    <!-- v260: главный стиль грузится с высоким приоритетом, но не блокирует
-         первую отрисовку: заставка рисуется из инлайн-стилей, полный стиль
-         применяется boot.js в первые мгновения (схема shared.css/map-theme) -->
-    <link rel="preload" href="assets/index.min.css?v=248" as="style" data-async-css fetchpriority="high">
-    <noscript><link rel="stylesheet" href="assets/index.min.css?v=248"></noscript>
+    <!-- v216: главный стиль важнее отложенных скриптов — поднимаем приоритет загрузки,
+         чтобы первый экран не ждал, пока скачаются JS-файлы. Синхронная загрузка:
+         без index.min.css первые кадры рисуются без центровки заставки и в полуголом
+         состоянии (регрессия async-загрузки, откат). -->
+    <link rel="stylesheet" href="assets/index.min.css?v=248" fetchpriority="high">
     <link rel="preload" href="assets/sights-map-theme.min.css?v=243" as="style" data-async-css>
     <noscript><link rel="stylesheet" href="assets/sights-map-theme.min.css?v=243"></noscript>
     <link rel="stylesheet" href="assets/index-print.css?v=236" media="print">

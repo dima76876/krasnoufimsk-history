@@ -64,33 +64,16 @@
         }
     })();
 
-    // Shared CSS остаётся async ради первого рендера. Critical reset и positioning
-    // skip-link уже inlining в HTML, поэтому поздняя активация не меняет геометрию.
+    // Shared CSS и map-theme остаются async ради первого рендера (критический reset
+    // и positioning skip-link уже инлайн в HTML). index.min.css грузится синхронно
+    // (откат async-оптимизации: без него первый кадр и заставка ломаются).
     // Noscript-вариант в HTML покрывает отключённый JavaScript.
     try {
         var asyncCss = document.querySelectorAll('link[data-async-css]');
-        var cssPending = 0;
-        var cssDone = function () {
-            if (--cssPending > 0) return;
-            var cls = document.documentElement.className;
-            document.documentElement.className = cls.replace(/\s*\bkuf-pre-css\b/g, '').trim();
-        };
         for (var i = 0; i < asyncCss.length; i++) {
-            (function (link) {
-                cssPending++;
-                if (link.sheet) { cssDone(); return; }
-                link.addEventListener('load', cssDone);
-                link.addEventListener('error', cssDone);
-                var cssPoll = setInterval(function () {
-                    if (link.sheet) { clearInterval(cssPoll); cssDone(); }
-                }, 50);
-                setTimeout(function () { clearInterval(cssPoll); }, 5000);
-            })(asyncCss[i]);
             asyncCss[i].rel = 'stylesheet';
         }
-    } catch (e) {
-        document.documentElement.className = document.documentElement.className.replace(/\s*\bkuf-pre-css\b/g, '').trim();
-    }
+    } catch (e) {}
 
     var currentScript = document.currentScript;
     var page = currentScript && currentScript.getAttribute('data-page');

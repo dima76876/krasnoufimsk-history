@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uIR0V2OilMo5O2SOqee4DdOu+pjHxYELV+N9YKfe1yM=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-p2LUT4CJn9Y620bq02zKsQAqaik6RzN4BccIPKwZMjs=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
     <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
@@ -61,10 +61,6 @@
         'use strict';
 
         var root = document.documentElement;
-        // Скрытие контента до применения стилей (правило html.kuf-pre-css);
-        // снимается после загрузки CSS либо страхующим таймером.
-        root.classList.add('kuf-pre-css');
-        setTimeout(function () { root.classList.remove('kuf-pre-css'); }, 4000);
         var seasons = ['winter', 'spring', 'summer', 'autumn'];
 
         function read(key) {
