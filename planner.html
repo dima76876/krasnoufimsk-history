@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-KFVXV5JfO/HCFxxmmZS18EAaT4XXiW2CL3ZC2bXzUok='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-uIR0V2OilMo5O2SOqee4DdOu+pjHxYELV+N9YKfe1yM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -139,24 +139,28 @@
             // заставка следует за вьюпортом и всегда по центру, после —
             // позиция зафиксирована, и текст больше не «поднимается».
             (function lockSplash() {
-                var tries = 0, lastVh = -1, lastChange = 0, pinned = false, t0 = Date.now();
+                var tries = 0, lastVh = -1;
                 (function step() {
-                    if (pinned) return;
                     var inner = document.querySelector('.kuf-preloader-inner');
                     var vh = window.innerHeight;
-                    if (vh !== lastVh) { lastVh = vh; lastChange = Date.now(); }
+                    // Следуем за вьюпортом непрерывно: высота блока всегда
+                    // соответствует текущей высоте окна, поэтому содержимое
+                    // держится по центру на каждом кадре, даже когда URL-бар
+                    // мобильного браузера меняет высоту в начале загрузки.
+                    if (vh !== lastVh) {
+                        lastVh = vh;
+                        if (inner) {
+                            inner.style.top = '0px';
+                            inner.style.height = vh + 'px';
+                            inner.style.marginTop = '0px';
+                        }
+                    }
                     if (!inner) {
-                        if (++tries > 120) return;
+                        if (++tries > 240) return;
                         requestAnimationFrame(step);
                         return;
                     }
-                    if (Date.now() - lastChange >= 300 || Date.now() - t0 >= 1200) {
-                        inner.style.top = '0px';
-                        inner.style.height = vh + 'px';
-                        inner.style.marginTop = '0px';
-                        pinned = true;
-                        return;
-                    }
+                    if (inner.closest('.kuf-preloader').classList.contains('is-hidden')) return;
                     requestAnimationFrame(step);
                 })();
             })();
