@@ -2080,7 +2080,8 @@ function findNearestRailStation(city) {
                 darkClass: 'dark-mode',
                 btnElId: 'btn-theme-toggle',
                 iconElId: 'theme-btn-icon',
-                defaultTheme: 'light'
+                defaultTheme: 'light',
+                respectMobilePrefersDark: true
             });
 
             // Дизайн (сезон года)

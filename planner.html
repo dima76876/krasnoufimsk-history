@@ -12,7 +12,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-Zflou5phgOd1JhwSUEor+uThbaF7phtLClwtaqlbVLU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-hpFlsWcYSUtjP5/tiHvAv9awN4PSzdBy5hbgo5j0UMc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Планировщик поездки — Красноуфимск: Сквозь эпохи</title>
     <meta name="description"
@@ -115,8 +115,7 @@
         var bootScript = document.currentScript;
         var page = bootScript && bootScript.getAttribute('data-page');
         var defaultTheme = 'light';
-        if (page === '404' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') &&
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             defaultTheme = 'dark';
         }
         var theme = savedTheme === 'dark' ? 'dark' : (savedTheme === 'light' ? 'light' : defaultTheme);
@@ -140,6 +139,8 @@
         /* Тот же critical reset, что на главной: исключает late layout shift
            до активации async shared.css. */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        /* Запрет автоувеличения текста мобильным Chrome (font boosting) */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         .skip-link {
             position: absolute;
             left: 12px;
@@ -178,8 +179,8 @@
     <!-- v218: минифицированные скрипты страницы объявлены в <head> с defer — они скачиваются
          параллельно с разбором HTML и стилями, но выполняются только после
          построения DOM (как раньше — в самом конце, только без блокировки). -->
-    <script src="assets/shared.min.js?v=260" data-page="planner" defer></script>
-    <script src="assets/planner.min.js?v=262" defer></script>
+    <script src="assets/shared.min.js?v=261" data-page="planner" defer></script>
+    <script src="assets/planner.min.js?v=263" defer></script>
 
     <!-- ==========================================================================
          ЗАСТАВКА (ПРЕЛОАДЕР) v216 — инлайн-CSS, чтобы она рисовалась с первой

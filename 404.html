@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zflou5phgOd1JhwSUEor+uThbaF7phtLClwtaqlbVLU=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hpFlsWcYSUtjP5/tiHvAv9awN4PSzdBy5hbgo5j0UMc=' 'sha256-OmFKBVmp6unmCihZChY7+APlcH8aMQe8Rpq57M0Lzso='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>404 — Страница не найдена | Красноуфимск: Сквозь эпохи</title>
     <meta name="description" id="meta-desc" content="Запрошенная страница не найдена. Вернитесь к интерактивному путеводителю «Красноуфимск: Сквозь эпохи».">
@@ -85,8 +85,7 @@
         var bootScript = document.currentScript;
         var page = bootScript && bootScript.getAttribute('data-page');
         var defaultTheme = 'light';
-        if (page === '404' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') &&
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             defaultTheme = 'dark';
         }
         var theme = savedTheme === 'dark' ? 'dark' : (savedTheme === 'light' ? 'light' : defaultTheme);

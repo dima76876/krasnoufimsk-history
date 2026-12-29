@@ -540,8 +540,9 @@ function initSharedTheme(options = {}) {
     const darkClass = options.darkClass || 'dark-theme';
     let defaultTheme = options.defaultTheme || 'light';
     if (options.respectMobilePrefersDark) {
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // Системная тема уважается на всех устройствах: иначе boot рисует
+        // тёмную, а shared.js возвращает светлую — виден обратный «миг».
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             defaultTheme = 'dark';
         }
     }
