@@ -11,7 +11,7 @@
       ========================================================================== 
     -->
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-w234Creczjw5MNfQhz4bi6fjnUqz4bmE0GKuC99jEm0='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-KFVXV5JfO/HCFxxmmZS18EAaT4XXiW2CL3ZC2bXzUok='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.met.no https://api.open-meteo.com https://geocoding-api.open-meteo.com https://router.project-osrm.org; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Красноуфимск: Сквозь эпохи — Интерактивный путеводитель</title>
     <meta name="description"
@@ -144,22 +144,31 @@
         root.setAttribute('data-boot-theme', theme);
         root.setAttribute('data-pl-lang', language);
         if (page === 'index' || page === 'planner') {
-            // Заставка: вертикальная позиция фиксируется по размеру окна на
-            // момент первого кадра. На мобильных вьюпорт во время загрузки
-            // меняет высоту (URL-бар), и при перецентровке по «живому»
-            // вьюпорту текст заставки слегка «поднимается» — фиксируем раз.
+            // Заставка: центровка держится за текущим вьюпортом, но высота
+            // блока фиксируется только после стабилизации вьюпорта (URL-бар
+            // мобильного браузера меняет высоту в начале загрузки): до этого
+            // заставка следует за вьюпортом и всегда по центру, после —
+            // позиция зафиксирована, и текст больше не «поднимается».
             (function lockSplash() {
-                var tries = 0;
+                var tries = 0, lastVh = -1, lastChange = 0, pinned = false, t0 = Date.now();
                 (function step() {
+                    if (pinned) return;
                     var inner = document.querySelector('.kuf-preloader-inner');
+                    var vh = window.innerHeight;
+                    if (vh !== lastVh) { lastVh = vh; lastChange = Date.now(); }
                     if (!inner) {
-                        if (++tries > 60) return;
+                        if (++tries > 120) return;
                         requestAnimationFrame(step);
                         return;
                     }
-                    inner.style.top = '0px';
-                    inner.style.height = window.innerHeight + 'px';
-                    inner.style.marginTop = '0px';
+                    if (Date.now() - lastChange >= 300 || Date.now() - t0 >= 1200) {
+                        inner.style.top = '0px';
+                        inner.style.height = vh + 'px';
+                        inner.style.marginTop = '0px';
+                        pinned = true;
+                        return;
+                    }
+                    requestAnimationFrame(step);
                 })();
             })();
             // Фон первого экрана — крупнейший элемент: греем его сразу,
