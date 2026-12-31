@@ -2959,6 +2959,16 @@ function findNearestRailStation(city) {
             const currentQuery = query.trim().slice(0, 80);
             resetGeoSearchFlags();
 
+            // Без сети сразу показываем «нет подключения к сети», а не крутим спиннер
+            // до бесконечности: запрос в любом случае не дойдёт до сервиса.
+            if (navigator.onLine === false) {
+                geoSearchFailed = true;
+                externalGeoResults = [];
+                isGeoSearching = false;
+                renderCitySearchDropdown(currentQuery);
+                return;
+            }
+
             try {
                 const langParam = (currentLang === 'en') ? 'en' : 'ru';
                 if (navigator.onLine === false) {
@@ -2970,7 +2980,16 @@ function findNearestRailStation(city) {
                     throw new Error('Offline and this geocoding query has not been cached');
                 }
                 const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(currentQuery)}&count=6&language=${langParam}&format=json`;
-                const res = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+                // Таймаут: если сервис не отвечает, не крутим спиннер до бесконечности,
+                // а сразу показываем, что поиск недоступен.
+                const fetchPromise = fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+                const res = await Promise.race([
+                    fetchPromise,
+                    new Promise((_, reject) => setTimeout(() => {
+                        controller.abort();
+                        reject(new Error('Geocoding request timeout'));
+                    }, 8000))
+                ]);
                 if (!res.ok) throw new Error('Geocoding status ' + res.status);
                 const data = await res.json();
                 if (generation !== geoSearchGeneration) return;
@@ -3157,6 +3176,9 @@ function findNearestRailStation(city) {
 
         function getCityNotFoundText() {
             const en = currentLang === 'en';
+            if (navigator.onLine === false) {
+                return en ? 'No internet connection. Connect to the network to search for cities, or choose a city from the list.' : 'Нет подключения к интернету. Подключитесь к сети для поиска городов или выберите город из списка.';
+            }
             if (geoDestinationMatched) {
                 return en ? 'Krasnoufimsk is your destination. Enter the town you are travelling from.' : 'Красноуфимск — пункт назначения. Введите город, из которого вы едете.';
             }
@@ -4260,7 +4282,8 @@ function findNearestRailStation(city) {
             { id: 'braviy-kazak', re: /бравый казак|brave cossack/i, ru: 'Бравый казак', en: 'Brave Cossack' },
             { id: 'perekrestok-vremen', re: /перекрёсток времён|crossroads of times|центральн.*площад|central square/i, ru: 'Площадь и часы', en: 'Square and Clock' },
             { id: 'girl-airplane', re: /девочк.*самол[её]т|girl with a plane/i, ru: 'Девочка с самолётиком', en: 'Girl with a Plane' },
-            { id: 'innokentiy', re: /иннокент|innokent/i, ru: 'Церковь Иннокентия', en: 'St Innocent Church' },
+            { id: 'ploshchad-iskusstv', re: /площад.*искусств|arts square/i, ru: 'Площадь искусств', en: 'Arts Square' },
+            { id: 'polk-volodarskogo', re: /полк.*володарского|володарского полк|volodarsky/i, ru: 'Здание полка Володарского', en: 'Volodarsky Regiment Building' },
             { id: 'dom-stasovoy', re: /стасов|stasov/i, ru: 'Дом Стасовой', en: 'Stasova House' },
             { id: 'dom-senkevicha', re: /сенкевич|senkevich/i, ru: 'Дом Сенкевича', en: 'Senkevich House' },
             { id: 'gorupra', re: /винокурен|distiller/i, ru: 'Винокуренный завод', en: 'Distillery Building' },
