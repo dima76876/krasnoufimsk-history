@@ -552,8 +552,9 @@
         function renderPhotoCredit(photo) {
             const ru = currentLang === 'ru';
             if (photo.own) {
+                const year = photo.year ? `, ${photo.year}` : '';
                 const retouched = photo.retouched ? (ru ? ', ретушь' : ', retouched') : '';
-                return `${ru ? 'Фото автора проекта' : 'Photo by the project author'}, ${photo.year}${retouched}`;
+                return `${ru ? 'Фото автора проекта' : 'Photo by the project author'}${year}${retouched}`;
             }
             const external = 'target="_blank" rel="noopener noreferrer"';
             const parts = [];

@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-28) */
-const CACHE = 'kuf-history-v273-anniversary-audit-fixes';
+const CACHE = 'kuf-history-v276-photo-catalog-1736-plaque-q80';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 // Столько ждём сеть, если страница ещё не сохранена на устройстве.
 const NAVIGATION_TIMEOUT_MS = 15000;
@@ -40,6 +40,22 @@ const CORE = [
   '/images/sights/thumbs/gorupra.webp', '/images/sights/thumbs/kazachya-izba.webp', '/images/sights/thumbs/mizerov.webp', '/images/sights/thumbs/perekrestok-vremen.webp', '/images/sights/thumbs/sobor.webp',
   '/images/sights/thumbs/sosnovye-bory.webp', '/images/sights/thumbs/uchilische.webp', '/images/sights/thumbs/viaduct.webp', '/images/sights/thumbs/vokzal.webp', '/images/sights/thumbs/watchtower.webp',
   '/images/sights/thumbs/zemstvo.webp',
+  // Photo assets added 2027-01-01.
+  '/images/epochs/fortress-plaque.webp',
+  '/images/sights/museum.webp',
+  '/images/sights/polk-volodarskogo.webp',
+  '/images/sights/dom-stasovoy.webp',
+  '/images/sights/naberezhnaya.webp',
+  '/images/sights/ploshchad-iskusstv.webp',
+  '/images/sights/braviy-kazak.webp',
+  '/images/sights/alleya-pamyati.webp',
+  '/images/sights/thumbs/museum.webp',
+  '/images/sights/thumbs/polk-volodarskogo.webp',
+  '/images/sights/thumbs/dom-stasovoy.webp',
+  '/images/sights/thumbs/naberezhnaya.webp',
+  '/images/sights/thumbs/ploshchad-iskusstv.webp',
+  '/images/sights/thumbs/braviy-kazak.webp',
+  '/images/sights/thumbs/alleya-pamyati.webp',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/protomaps-leaflet.js', '/vendor/pmtiles.js',
   '/vendor/pdfmake.min.js', '/vendor/vfs_fonts.js'
 ];
@@ -128,6 +144,22 @@ const STATIC_HASHES = {
   '/images/sights/zemstvo.webp': 'ec80c39c49ffb5e0',
   '/images/unsplash-960.webp': 'de5c517e6994c5b1',
   '/images/unsplash.webp': '11ef19d4ca6699d6',
+  // Photo assets added 2027-01-01.
+  '/images/epochs/fortress-plaque.webp': '5558bf438b553f42',
+  '/images/sights/museum.webp': '31a94a6777d0116b',
+  '/images/sights/polk-volodarskogo.webp': '87a6e49ea8dc4c8f',
+  '/images/sights/dom-stasovoy.webp': '9939aee85e86d40e',
+  '/images/sights/naberezhnaya.webp': '1600de7cc88cd17e',
+  '/images/sights/ploshchad-iskusstv.webp': 'c8275b32f67a5e61',
+  '/images/sights/braviy-kazak.webp': '51db3e7b923dbf1b',
+  '/images/sights/alleya-pamyati.webp': '9864889252a16f41',
+  '/images/sights/thumbs/museum.webp': '670a39ef60230907',
+  '/images/sights/thumbs/polk-volodarskogo.webp': '03ae7001db8ec4c1',
+  '/images/sights/thumbs/dom-stasovoy.webp': 'c183a08318f12624',
+  '/images/sights/thumbs/naberezhnaya.webp': '8e68905fb6b8422f',
+  '/images/sights/thumbs/ploshchad-iskusstv.webp': '42a8ec7974cc4463',
+  '/images/sights/thumbs/braviy-kazak.webp': '06196844e8a24ff1',
+  '/images/sights/thumbs/alleya-pamyati.webp': '506a7af8a750380b',
   '/vendor/leaflet.css': '3fcc175dd39dea86',
   '/vendor/leaflet.js': 'db49d009c841f5ca',
   '/vendor/pdfmake.min.js': '21af5bb8ba1561f9',
