@@ -145,9 +145,9 @@ jobs:
           assert 'assets/planner.min.css?v=244' in pages['planner.html'], 'Planner CSS must use the bottom-clearance candidate URL'
           assert 'fonts.css' not in pages['index.html'] and 'fonts.css' not in pages['planner.html']
           assert 'data-page="index"' in pages['index.html'] and 'data-page="planner"' in pages['planner.html']
-          assert 'assets/index-data.min.js?v=243' in index_sources, 'Index page must load catalog data it uses'
-          assert 'assets/index.min.js?v=258' in index_sources
-          assert 'assets/planner.min.js?v=263' in planner_sources, 'Planner must use its consolidated bundle'
+          assert 'assets/index-data.min.js?v=276' in index_sources, 'Index page must load catalog data it uses'
+          assert 'assets/index.min.js?v=259' in index_sources
+          assert 'assets/planner.min.js?v=266' in planner_sources, 'Planner must use its consolidated bundle'
           assert 'class="planner-hero"' in pages['planner.html'] and 'class="planner-hero reveal-on-scroll"' not in pages['planner.html'], 'Planner hero text must be visible before JavaScript scroll-reveal runs'
           assert 'assets/fonts/inter-cyrillic-wght-normal.woff2' in pages['planner.html'], 'Preload the first-screen body font'
           assert not any('index-data' in src or 'index-quiz' in src for src in planner_sources), 'Planner must not load catalog/quiz until needed'
@@ -162,7 +162,7 @@ jobs:
 
           with open('sw.js', 'r', encoding='utf-8') as f:
               sw_text = f.read()
-          assert "const CACHE = 'kuf-history-v273-anniversary-audit-fixes'" in sw_text, 'New release must invalidate earlier Cache API storage'
+          assert "const CACHE = 'kuf-history-v276-photo-catalog-1736-plaque-q80'" in sw_text, 'New release must invalidate earlier Cache API storage'
           assert 'fonts.css' not in sw_text and '404.js' not in sw_text
           assert "'/assets/shared.min.css'" in sw_text
           assert "'/assets/index.min.css'" in sw_text and 'index-v228' not in sw_text, 'SW must precache only the canonical catalog stylesheet'
@@ -272,7 +272,7 @@ jobs:
           assert 'stage.scrollLeft += currentX - (sr.left + sr.width / 2);' in shared_text and 'stage.scrollTop += currentY - (sr.top + sr.height / 2);' in shared_text, 'Image zoom must compensate actual post-layout geometry'
           assert 'if (Math.abs(offsetX) <= 2) x = 0.5;' in shared_text and 'if (Math.abs(offsetY) <= 2) y = 0.5;' in shared_text, 'Subpixel rounding must not accumulate while intentional pan remains preserved'
           assert "#sight-showcase" in planner_text and "index.html?sight=' + encodeURIComponent(String(sight.id))" in planner_text
-          assert 'assets/index-data.min.js?v=243' in planner_text, 'Planner should fetch map data only when its map opens'
+          assert 'assets/index-data.min.js?v=276' in planner_text, 'Planner should fetch map data only when its map opens'
           assert 'withVisibleLabel(raspVisibleText, raspContext)' in planner_text and 'withVisibleLabel(routeVisibleText, routeContext)' in planner_text, 'Planner accessible names must start with their current visible labels'
           assert 'sights-map-theme.min.js' not in planner_text, 'Map theme must come from shared.js, not another request'
           assert 'PLANNER_MAP_OVERVIEW_MARKER_SIZE = 26' in planner_text and 'PLANNER_MAP_DETAIL_MARKER_SIZE = 36' in planner_text
