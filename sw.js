@@ -1,5 +1,5 @@
 /* Красноуфимск: Сквозь эпохи — Service Worker (офлайн-кеш и модули по запросу, 2026-12-28) */
-const CACHE = 'kuf-history-v270-review31';
+const CACHE = 'kuf-history-v273-anniversary-audit-fixes';
 const PMTILES_PATH = '/assets/maps/krasnoufimsk.pmtiles';
 // Столько ждём сеть, если страница ещё не сохранена на устройстве.
 const NAVIGATION_TIMEOUT_MS = 15000;
@@ -322,7 +322,19 @@ async function offlineDocumentFallback(cache, request, url) {
         ? '/index.html'
         : '/404.html';
       const fallback = await cache.match(fallbackPath, { ignoreSearch: true, ignoreVary: true });
-      if (fallback) return fallback;
+      if (fallback) {
+        // /404.html сама по себе отдаётся Hosting как обычная статическая страница 200.
+        // Для неизвестного offline-навигационного URL сохраняем семантику не найденного документа.
+        if (fallbackPath === '/404.html') {
+          const body = await fallback.clone().arrayBuffer();
+          return new Response(body, {
+            status: 404,
+            statusText: 'Not Found',
+            headers: fallback.headers
+          });
+        }
+        return fallback;
+      }
     } catch (err) { /* Cache API недоступен — ниже вернём контролируемый ответ 503. */ }
   }
   return new Response('Страница не сохранена для офлайн-доступа. Подключитесь к интернету и откройте её ещё раз.', {

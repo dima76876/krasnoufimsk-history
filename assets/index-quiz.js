@@ -8,7 +8,7 @@
 
    ========================================================================== */
 
-// 90 вопросов. Лежат здесь, а не в index-data.js: первому экрану они не нужны.
+// 99 вопросов. Лежат здесь, а не в index-data.js: первому экрану они не нужны.
 
 const quizDataMaster = [
 
@@ -130,7 +130,7 @@ const quizDataMaster = [
 
     { difficulty: 'medium', q: { ru: 'Как в открытом списке наследия названо кирпичное здание на ул. Мизерова, 66?', en: 'How is the brick building at 66 Mizerova St. listed in the open heritage register?' }, options: [{ t: { ru: 'Корпус винокуренного завода', en: 'A distillery building' }, correct: true }, { t: { ru: 'Дом купца Шевелина', en: 'Merchant Shevelin\'s house' }, correct: false }, { t: { ru: 'Пожарное депо', en: 'A fire depot' }, correct: false }, { t: { ru: 'Дом врача Сенкевича', en: 'Dr Senkevich\'s house' }, correct: false }], explainer: { ru: 'Здание начала XX века названо корпусом винокуренного завода; в публикациях встречается и версия о винном погребе — историческое назначение уточняется.', en: 'The early-20th-century building is listed as a distillery; publications also call it a wine cellar, so its historic purpose is still being clarified.' } },
 
-    // --- HARD (43 вопроса, в игру идёт 20) ---
+    // --- HARD (44 вопроса, в игру идёт 20) ---
 
     { difficulty: 'hard', q: { ru: 'Что утратил Свято-Троицкий собор в советские годы?', en: 'What did the Holy Trinity Cathedral lose in Soviet times?' }, options: [{ t: { ru: 'Колокольню и купол', en: 'The bell tower and dome' }, correct: true }, { t: { ru: 'Трапезную и притвор', en: 'The refectory and porch' }, correct: false }, { t: { ru: 'Фрески и иконостас', en: 'The frescoes and iconostasis' }, correct: false }, { t: { ru: 'Ограду и ворота', en: 'The fence and gates' }, correct: false }], explainer: { ru: 'Храм перестроили: высокая ярусная колокольня и купол были утрачены, а приход вновь зарегистрировали только в 2001 году.', en: 'The church was rebuilt: its tall tiered bell tower and dome were lost, and the parish was registered again only in 2001.' } },
 

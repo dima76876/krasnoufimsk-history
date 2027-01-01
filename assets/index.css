@@ -4580,6 +4580,9 @@
             align-items: stretch;
             gap: 10px;
             box-sizing: border-box;
+            max-height: calc(100vh - 40px);
+            max-height: calc(100dvh - 40px);
+            overflow: hidden;
             color: var(--text-main, #0f172a);
             animation: sightsMenuFade 0.3s ease;
         }
@@ -4589,6 +4592,9 @@
             align-items: flex-start;
             gap: 10px;
             flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .cookie-banner-icon {
@@ -4673,6 +4679,8 @@
                 right: 12px;
                 width: auto;
                 padding: 12px 14px;
+                max-height: calc(100vh - 24px);
+                max-height: calc(100dvh - 24px);
             }
             .cookie-banner-actions {
                 display: grid;

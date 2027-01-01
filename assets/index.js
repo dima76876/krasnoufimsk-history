@@ -5,6 +5,7 @@
    До загрузки работают заглушки renderQuiz()/renderPrintMemo(). */
 (function () {
     var state = 'idle';           // idle | loading | ready
+    var requestedOpen = false;    // пользователь нажал «Начать викторину» во время загрузки
     var wantPrintMemo = false;
     var printLang = 'ru';
 
@@ -17,23 +18,56 @@
         if (lang) printLang = lang;
     };
 
+    function openRequestedQuiz() {
+        if (!requestedOpen) return;
+        requestedOpen = false;
+        var quizBody = document.getElementById('quiz-body');
+        if (!quizBody) return;
+        var isHidden = quizBody.style.display === 'none' || getComputedStyle(quizBody).display === 'none';
+        if (!isHidden) return;
+        // В модуле уже есть обработчик, который обновляет текст, класс и прокрутку.
+        if (typeof toggleQuiz === 'function') {
+            try { toggleQuiz(); return; } catch (e) {}
+        }
+        // Запасной путь не должен оставлять панель скрытой, если модуль загрузился
+        // до привязки его обработчиков.
+        quizBody.style.display = 'block';
+        var toggleBtn = document.getElementById('btn-toggle-quiz');
+        if (toggleBtn) toggleBtn.classList.add('expanded');
+        var toggleText = document.getElementById('quiz-toggle-text');
+        if (toggleText && typeof i18n !== 'undefined' && typeof currentLang !== 'undefined') {
+            var dict = i18n[currentLang] || i18n.ru;
+            if (dict) toggleText.textContent = dict.btnCollapseQuiz;
+        }
+    }
+
     function onReady() {
         state = 'ready';
         try { if (typeof renderQuiz === 'function') renderQuiz(); } catch (e) {}
+        openRequestedQuiz();
         if (wantPrintMemo && typeof renderPrintMemo === 'function') {
             try { renderPrintMemo(printLang); } catch (e) {}
         }
         try { document.dispatchEvent(new CustomEvent('kuf:quiz-ready')); } catch (e) {}
     }
 
-    function load() {
+    function load(openQuiz) {
+        // requestIdleCallback и beforeprint передают в load свой event/deadline;
+        // открывать панель нужно только при явном вызове load(true).
+        if (openQuiz === true && state !== 'ready') requestedOpen = true;
         if (state !== 'idle') return;
         state = 'loading';
         var s = document.createElement('script');
         s.src = 'assets/index-quiz.min.js?v=253';
         s.async = true;
         s.onload = onReady;
-        s.onerror = function () { state = 'idle'; };
+        s.onerror = function () {
+            state = 'idle';
+            requestedOpen = false;
+            // Не накапливать tags с неудачными запросами: следующий click
+            // должен сделать один новый запрос, а не дублировать module.
+            if (s.parentNode) s.parentNode.removeChild(s);
+        };
         (document.head || document.documentElement).appendChild(s);
     }
     window.kufLoadQuiz = load;
@@ -48,7 +82,11 @@
     document.addEventListener('click', function (e) {
         var t = e.target;
         if (!t || !t.closest) return;
-        if (t.closest('#btn-toggle-quiz, a[href="#quiz"], [data-scroll-target="quiz"], [data-mobile-target="quiz"]')) load();
+        if (t.closest('#btn-toggle-quiz')) {
+            load(true);
+            return;
+        }
+        if (t.closest('a[href="#quiz"], [data-scroll-target="quiz"], [data-mobile-target="quiz"]')) load();
     }, true);
 
     // 2b. Собирается печатать (Ctrl+P или кнопка печати) — викторина нужна для памятки
@@ -256,9 +294,9 @@
 
         /* ==========================================================================
            ФУНКЦИЯ [0]: ДИНАМИЧЕСКИЙ РАСЧЕТ ВОЗРАСТА КРАСНОУФИМСКА
-           Красноуфимск основан в 1736 году. Возраст автоматически высчитывается
-           из текущего года (в 2026 году = 290 лет, в 2027 = 291 год и т.д.).
-           Правила склонения (лет / год / года) полностью соблюдены для RU и EN.
+           Годовщина основания — 19 июля. До этой даты учитывается прошлая
+           годовщина, с 19 июля — текущая. Правила склонения (лет / год / года)
+           полностью соблюдены для RU и EN.
            ========================================================================== */
         
 
@@ -268,8 +306,9 @@
         
 
         function updateCityAge() {
-            const currentYear = new Date().getFullYear();
-            const age = Math.max(0, currentYear - 1736);
+            const now = new Date();
+            const anniversary = new Date(now.getFullYear(), 6, 19);
+            const age = Math.max(0, now.getFullYear() - 1736 - (now < anniversary ? 1 : 0));
             const statEl = document.getElementById('city-age-stat');
             if (!statEl) return;
 
